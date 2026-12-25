@@ -1,0 +1,48 @@
+MIT License
+
+Copyright (c) 2026 Dominick Caponi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+THIRD-PARTY MATERIAL
+================================================================================
+
+The MIT grant above covers the original work in this repository: the notebooks,
+the code, the book's prose and figures, and the Larkfield data in `data/`.
+All persons, companies and products in that data are invented.
+
+One set of files is redistributed here under its own terms:
+
+    book/vendor/katex/    KaTeX, https://katex.org
+    MIT License. Copyright (c) 2013-2020 Khan Academy and other contributors.
+    The full notice is at book/vendor/katex/LICENSE.
+
+The notebooks download these at run time. They are not in this repository, and
+each has its own license:
+
+    BANKING77    CC BY 4.0          PolyAI, https://github.com/PolyAI-LDN/task-specific-datasets
+    GSM8K        MIT                OpenAI, https://github.com/openai/grade-school-math
+    SciFact      CC BY-NC 2.0       Allen Institute for AI, https://github.com/allenai/scifact
+                                    Not for commercial use.
+    Qwen3-1.7B, SmolLM2-135M-Instruct, all-MiniLM-L6-v2,
+    ms-marco-MiniLM-L6-v2           Apache 2.0, from https://huggingface.co
+
+The executed solution notebooks and Chapter 03 of the book show a few single
+sentences of these data sets as examples.

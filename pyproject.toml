@@ -1,0 +1,23 @@
+[project]
+name = "context-engineering-training"
+version = "0.1.0"
+description = "Twelve hands-on chapters on context engineering: prompts, retrieval, fine-tuning, tools and agents, on a laptop with local models"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "ipykernel>=7.2.0",
+    "jupyter>=1.1.1",
+    "jsonschema>=4.23",
+    "matplotlib>=3.10",
+    "nbconvert>=7.17",
+    "nbformat>=5.10",
+    "numpy>=2.2",
+    "scikit-learn>=1.6",
+    "torch>=2.9",
+    "transformers>=4.57",
+    "peft>=0.18",
+    "bm25s>=0.2",
+    "mcp>=2.4",
+    "pypdf>=6",
+    "reportlab>=4.2",
+]

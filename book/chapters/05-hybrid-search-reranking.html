@@ -1,0 +1,384 @@
+<section class="chapter" id="ch05">
+
+<p class="chapter-meta">Chapter 05 · notebook <code>05_hybrid_search_reranking</code></p>
+<h1>Hybrid Search and Reranking</h1>
+
+<p class="lede">
+BM25 finds the same words. Vectors find the same meaning. Run both, combine the two lists, and let a slow and careful
+model read the best candidates again. This is the standard search pipeline behind RAG. One of its stages does not pay for itself in this chapter, and you will see how to notice that.
+</p>
+
+<h2>Two searches that fail differently</h2>
+
+<p>
+The test is SciFact again: 5,183 abstracts and 300 claims, as in <a class="xref" href="#ch03">Chapter 03</a>. A search that
+compares embedding vectors is a <strong>dense</strong> search. Compare its average with BM25:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>First stage</th><th>nDCG@10</th><th>recall@10</th><th>recall@100</th></tr></thead>
+  <tbody>
+    <tr><td>BM25</td><td>{{ch05.bm25_ndcg:.3f}}</td><td>{{ch05.bm25_r10:.3f}}</td><td>{{ch05.bm25_r100:.3f}}</td></tr>
+    <tr><td>dense (MiniLM, 384 numbers)</td><td>{{ch05.dense_ndcg:.3f}}</td><td>{{ch05.dense_r10:.3f}}</td><td>{{ch05.dense_r100:.3f}}</td></tr>
+    <tr><td>both lists together</td><td>—</td><td>—</td><td><strong>{{ch05.union_recall:.3f}}</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The averages are near each other. Now compare one query at a time. BM25 is clearly better on {{ch05.bm25_wins}} of the 300
+queries, and the dense search is clearly better on {{ch05.dense_wins}}. The two systems do not make the same errors. This is
+the reason to combine them.
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 270" role="img" aria-label="The hybrid pipeline: two first stages, a fusion, a reranker and a short result list">
+  <defs><marker id="h5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif" font-size="13" text-anchor="middle" fill="var(--ink)">
+    <rect x="10" y="100" width="90" height="50" rx="6" fill="var(--bg-sunken)" stroke="var(--rule-strong)"/><text x="55" y="130">query</text>
+    <rect x="160" y="30" width="140" height="60" rx="6" fill="var(--concept-soft)" stroke="var(--concept)"/><text x="230" y="55">BM25</text><text x="230" y="74" font-size="12" fill="var(--ink-soft)">5,183 → 100</text>
+    <rect x="160" y="160" width="140" height="60" rx="6" fill="var(--concept-soft)" stroke="var(--concept)"/><text x="230" y="185">dense</text><text x="230" y="204" font-size="12" fill="var(--ink-soft)">5,183 → 100</text>
+    <rect x="360" y="95" width="110" height="60" rx="6" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="415" y="120">fusion</text><text x="415" y="139" font-size="12" fill="var(--ink-soft)">about 160 → 50</text>
+    <rect x="530" y="95" width="110" height="60" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="585" y="120">reranker</text><text x="585" y="139" font-size="12" fill="var(--ink-soft)">50 → 5</text>
+    <rect x="690" y="100" width="62" height="50" rx="6" fill="var(--bg-sunken)" stroke="var(--rule-strong)"/><text x="721" y="130">LLM</text>
+    <g stroke="var(--ink-soft)" stroke-width="1.8" fill="none" marker-end="url(#h5-a)">
+      <path d="M100 118 L158 72"/><path d="M100 132 L158 180"/><path d="M300 62 L358 112"/><path d="M300 188 L358 140"/><path d="M470 125 H528"/><path d="M640 125 H688"/>
+    </g>
+    <text x="230" y="252" font-size="12" fill="var(--ink-soft)">fast: select for recall</text><text x="585" y="252" font-size="12" fill="var(--ink-soft)">slow: select for precision</text>
+  </g>
+</svg>
+<figcaption><b>A funnel.</b> Each stage reads fewer documents than the stage before it, and spends more time on each.</figcaption>
+</figure>
+
+<h2>Exact codes: the case for BM25</h2>
+
+<p>
+The notebook sends {{ch05.codes}} codes of the Larkfield handbook as queries, for example <code>E-4412</code>. BM25 finds the
+correct sentence at the first position for {{ch05.codes_bm25}} of them. The dense search finds {{ch05.codes_dense}}. For an
+encoder, the codes <code>E-4412</code> and <code>E-4417</code> are almost the same text. For your user, they are two different
+defects.
+</p>
+
+<h2>Fusion by rank</h2>
+
+<p>
+How do you combine the two lists? You cannot add the scores: a BM25 score can be 14.2, and a cosine is never more than 1.
+<strong>Reciprocal rank fusion</strong> (RRF) ignores the scores and uses only the positions:
+</p>
+
+$$\text{RRF}(d) = \sum_{\text{lists}} \frac{1}{k + \text{rank}(d)}$$
+
+<p>
+The usual constant is $k = 60$. A document that is not in a list gets nothing from that list.
+</p>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 05.1 · fuse two lists<span class="tag tag-must">Must do</span></span>
+  <div class="given">BM25     a, b, c
+dense    c, a, d
+k = 60</div>
+  <ol>
+    <li>Calculate the RRF score of a, b, c and d. Use $1/61 = 0.01639$, $1/62 = 0.01613$, $1/63 = 0.01587$.</li>
+    <li>What is the order?</li>
+    <li>Document b is second in BM25. Document c is third there. Why does c win?</li>
+    <li>What is the largest score that is possible with two lists?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> a: $0.01639 + 0.01613 = 0.03252$. b: $0.01613$. c: $0.01587 + 0.01639 = 0.03226$. d:
+    $0.01587$.</p>
+    <p><strong>2.</strong> a, c, b, d. The notebook tests your function with this example.</p>
+    <p><strong>3.</strong> c is in both lists. With a large $k$, all positions near the top have almost the same value. So
+    two votes are always worth more than one, near the top of the lists.</p>
+    <p><strong>4.</strong> $2/61 = 0.0328$. RRF scores are always small and near each other. Do not interpret them as
+    probabilities.</p>
+  </details>
+</div>
+
+<div class="widget" data-widget="rrf"></div>
+
+<h2>Fusion by score</h2>
+
+<p>
+Ranks discard information. If the first document is far better than the second, RRF does not see it. The other method
+uses the scores. First put both on the same scale, for each query:
+</p>
+
+$$s' = \frac{s - \min}{\max - \min} \qquad\qquad \text{score} = (1 - w)\,s'_{\text{BM25}} + w\,s'_{\text{dense}}$$
+
+<p>
+Now there is a weight $w$, and somebody must select it. If you select it on the same queries that you report, you report a
+number that is too good. The notebook selects $w$ on 150 queries, and reports on the other 150:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>System</th><th>nDCG@10 on the report half</th></tr></thead>
+  <tbody>
+    <tr><td>BM25</td><td>{{ch05.bm25_report:.3f}}</td></tr>
+    <tr><td>dense</td><td>{{ch05.dense_report:.3f}}</td></tr>
+    <tr><td>RRF, no parameter to select</td><td>{{ch05.rrf_report:.3f}}</td></tr>
+    <tr><td>weighted sum, $w = {{ch05.w_best:.1f}}$</td><td>{{ch05.w_report:.3f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Both fusions beat both single systems. The weighted sum is a little better than RRF here, but it needs labeled queries to select $w$. RRF needs nothing. Its constant is almost irrelevant: with $k = 1$ the score is
+{{ch05.rrf1_ndcg:.3f}}, and with $k = 200$ it is {{ch05.rrf200_ndcg:.3f}}. Start with RRF.
+</p>
+
+<h2>The reranker</h2>
+
+<p>
+The encoder of the dense search is a <strong>bi-encoder</strong>. It makes the vector of a document before it knows the
+question. It must put everything about the document into 384 numbers. A <strong>cross-encoder</strong> reads the question
+and the document together, as one text, and gives one score. Each word of the question can look at each word of the document. That is usually more accurate.
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 740 220" role="img" aria-label="A bi-encoder reads query and document separately; a cross-encoder reads them together">
+  <defs><marker id="c5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif" font-size="13" text-anchor="middle" fill="var(--ink)">
+    <text x="170" y="20" font-weight="600">Bi-encoder</text>
+    <rect x="30" y="150" width="120" height="36" rx="5" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="90" y="173">query</text>
+    <rect x="190" y="150" width="120" height="36" rx="5" fill="var(--concept-soft)" stroke="var(--concept)"/><text x="250" y="173">document</text>
+    <rect x="30" y="92" width="120" height="34" rx="5" fill="var(--bg-sunken)" stroke="var(--rule-strong)"/><text x="90" y="114">encoder</text>
+    <rect x="190" y="92" width="120" height="34" rx="5" fill="var(--bg-sunken)" stroke="var(--rule-strong)"/><text x="250" y="114">encoder</text>
+    <text x="170" y="56">dot product of two vectors</text>
+    <text x="250" y="206" font-size="12" fill="var(--ink-soft)">calculated before</text>
+    <text x="545" y="20" font-weight="600">Cross-encoder</text>
+    <rect x="425" y="150" width="120" height="36" rx="5" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="485" y="173">query</text>
+    <rect x="545" y="150" width="120" height="36" rx="5" fill="var(--concept-soft)" stroke="var(--concept)"/><text x="605" y="173">document</text>
+    <rect x="425" y="92" width="240" height="34" rx="5" fill="var(--bg-sunken)" stroke="var(--rule-strong)"/><text x="545" y="114">one encoder for both</text>
+    <text x="545" y="56">one score</text>
+    <text x="545" y="206" font-size="12" fill="var(--ink-soft)">nothing can be calculated before</text>
+    <g stroke="var(--ink-soft)" stroke-width="1.6" fill="none" marker-end="url(#c5-a)">
+      <path d="M90 150 V128"/><path d="M250 150 V128"/><path d="M90 92 L145 64"/><path d="M250 92 L195 64"/><path d="M545 150 V128"/><path d="M545 92 V64"/>
+    </g>
+  </g>
+</svg>
+<figcaption><b>The difference is when the two texts meet.</b> A late meeting is fast. An early meeting is accurate.</figcaption>
+</figure>
+
+<p>
+The price is time. One pair needs {{ch05.ce_ms:.1f}} ms here. For all 5,183 documents, one query would need many seconds. Thus the
+reranker reads only a short list. The length of this list is the <strong>depth</strong>:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Pipeline</th><th>nDCG@10</th><th>recall@100</th><th>A perfect reranker</th></tr></thead>
+  <tbody>
+    <tr><td>RRF</td><td>{{ch05.rrf_ndcg:.3f}}</td><td>{{ch05.rrf_r100:.3f}}</td><td>—</td></tr>
+    <tr><td>+ rerank the first 10</td><td>{{ch05.re10_ndcg:.3f}}</td><td>{{ch05.re10_r100:.3f}}</td><td>{{ch05.perfect10:.3f}}</td></tr>
+    <tr><td>+ rerank the first 20</td><td>{{ch05.re20_ndcg:.3f}}</td><td>{{ch05.re20_r100:.3f}}</td><td>{{ch05.perfect20:.3f}}</td></tr>
+    <tr><td>+ rerank the first 50</td><td>{{ch05.re50_ndcg:.3f}}</td><td>{{ch05.re50_r100:.3f}}</td><td>{{ch05.perfect50:.3f}}</td></tr>
+    <tr><td>+ rerank the first 100</td><td>{{ch05.re100_ndcg:.3f}}</td><td>{{ch05.re100_r100:.3f}}</td><td>{{ch05.perfect100:.3f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  Look at recall@100: it is the same in each row. <strong>A reranker changes the order. It cannot add a document.</strong> The
+  first stage must find everything, and it can be untidy. The reranker makes it tidy.
+</div>
+
+<p>
+The last column is the ceiling: the score of a reranker that never makes an error. If your reranker is near the ceiling, get
+a better first stage. If it is far below, as here, get a better reranker.
+</p>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 05.2 · where do you spend the money?<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">A support team measures its search. Each query has exactly one relevant page.</p>
+  <div class="given">first stage     recall@20 = 0.72    recall@100 = 0.90
+rerank 20       the correct page is first in 0.68 of all queries
+reranker        3 ms per page
+limit           400 ms for the search</div>
+  <ol>
+    <li>What is the largest possible success rate with a depth of 20?</li>
+    <li>Which fraction of the possible cases does the reranker solve?</li>
+    <li>How deep can you rerank within the limit, if the first stage needs 60 ms?</li>
+    <li>What do you change first?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> 0.72. In 28% of the queries, the page is not in the list.</p>
+    <p><strong>2.</strong> $0.68/0.72 = 94\%$. The reranker is excellent.</p>
+    <p><strong>3.</strong> $(400 - 60)/3 = 113$ pages.</p>
+    <p><strong>4.</strong> The depth: rerank 100 instead of 20. The ceiling increases to 0.90. If the reranker stays at 94%,
+    you get about 0.85. A better reranker at depth 20 can never get more than 0.72.</p>
+  </details>
+</div>
+
+<h2>Is each step real?</h2>
+
+<p>
+Use the paired bootstrap of <a class="xref" href="#ch01">Chapter 01</a>. The interval shows the range in which the true difference
+probably is. If it contains zero, you did not prove an improvement:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Step</th><th>Change of nDCG@10</th><th>95% interval</th></tr></thead>
+  <tbody>
+    <tr><td>BM25 → dense</td><td>{{ch05.d_db:+.3f}}</td><td>[{{ch05.lo_db:+.3f}}, {{ch05.hi_db:+.3f}}]</td></tr>
+    <tr><td>BM25 → RRF</td><td>{{ch05.d_br:+.3f}}</td><td>[{{ch05.lo_br:+.3f}}, {{ch05.hi_br:+.3f}}]</td></tr>
+    <tr><td>dense → RRF</td><td>{{ch05.d_dr:+.3f}}</td><td>[{{ch05.lo_dr:+.3f}}, {{ch05.hi_dr:+.3f}}]</td></tr>
+    <tr><td>RRF → RRF + rerank 50</td><td>{{ch05.d_rr:+.3f}}</td><td>[{{ch05.lo_rr:+.3f}}, {{ch05.hi_rr:+.3f}}]</td></tr>
+    <tr><td>BM25 → RRF + rerank 50</td><td>{{ch05.d_wr:+.3f}}</td><td>[{{ch05.lo_wr:+.3f}}, {{ch05.hi_wr:+.3f}}]</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The fusion is a real improvement. The reranker is not: the interval contains zero, and the mean is even negative. That is a surprise if you read only product pages. But it is not an error in the code. The
+<a href="https://arxiv.org/abs/2104.08663">BEIR paper</a> tested a similar cross-encoder on this data after BM25, and it got 0.688, also without a large gain.
+</p>
+
+<h3>Why the careful model does not help here</h3>
+
+<p>
+The cross-encoder learned from questions that people typed into a web search engine. A query here is a scientific claim, and the documents are abstracts. The model never saw this kind of pair. So the notebook tests the same reranker on
+{{ch05.hb_n}} ordinary questions about the Larkfield handbook. The correct section is at the first position for {{ch05.hb_rrf:.1%}} of the questions with RRF, and for {{ch05.hb_re:.1%}} with the reranker.
+The direction is now the expected one. The interval [{{ch05.hb_lo:+.3f}}, {{ch05.hb_hi:+.3f}}] says that {{ch05.hb_n}} questions are too few to prove it.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  A reranker is a trained model, and <strong>it is good at the kind of text that it learned from</strong>. Test it on 50 of your own queries before you pay for it with 100 times the latency.
+</div>
+
+<h2>What it costs</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Stage, one query</th><th>Time on a laptop</th></tr></thead>
+  <tbody>
+    <tr><td>BM25</td><td>{{ch05.ms_bm25:.1f}} ms</td></tr>
+    <tr><td>embed the query</td><td>{{ch05.ms_embed:.1f}} ms</td></tr>
+    <tr><td>compare with 5,183 vectors</td><td>{{ch05.ms_dot:.1f}} ms</td></tr>
+    <tr><td>complete pipeline, rerank 10</td><td>{{ch05.ms_re10:.0f}} ms</td></tr>
+    <tr><td>complete pipeline, rerank 50</td><td>{{ch05.ms_re50:.0f}} ms</td></tr>
+    <tr><td>complete pipeline, rerank 100</td><td>{{ch05.ms_re100:.0f}} ms</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The two first stages together need a few milliseconds. The reranker decides the total. In a RAG system, the language model then
+needs one second or more, so the reranker is often acceptable. In a search field that updates at each key, it is not.
+</p>
+
+<h2>The order in which to build it</h2>
+
+<ol>
+  <li>Make 50 test queries with known answers. Without them, you cannot do the next steps.</li>
+  <li>Build BM25. Measure recall@100 and nDCG@10.</li>
+  <li>Add the dense search and RRF. Keep it if the interval says so, or if your users type both codes and sentences.</li>
+  <li>Calculate the ceiling. If there is space, add a reranker.</li>
+  <li>Only then compare embedding models. Test them on your queries, and not on a public leaderboard.</li>
+</ol>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 05.3 · the size of the index<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">You have 2 million chunks. An embedding model gives 1,024 numbers of 4 bytes.</p>
+  <ol>
+    <li>How large are the vectors?</li>
+    <li>One processor core multiplies and adds $10^{10}$ numbers per second. How long does an exact search take?</li>
+    <li>You store each number in 1 byte instead of 4. What changes?</li>
+    <li>An approximate index finds 97% of the true nearest neighbors in 2 ms. Is the loss of 3% important?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> $2 \times 10^6 \times 1024 \times 4 = 8.2$ GB.</p>
+    <p><strong>2.</strong> $2 \times 10^6 \times 1024 = 2.05 \times 10^9$ operations, thus about 0.2 s. For one user, that is
+    acceptable. For 100 users at the same time, it is not.</p>
+    <p><strong>3.</strong> The size becomes 2.0 GB. The ranking changes a little. Usually you take more candidates and calculate
+    the exact scores for them.</p>
+    <p><strong>4.</strong> Usually not. BM25 finds some of the lost documents again, and the encoder makes much larger errors
+    than 3%. But measure it: the loss is larger when you also filter, for example by customer.</p>
+  </details>
+</div>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+<pre><code class="language-python">from sentence_transformers import SentenceTransformer, CrossEncoder
+
+bi = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+vectors = bi.encode(docs, normalize_embeddings=True)
+ce = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2")
+scores = ce.predict([(query, docs[i]) for i in candidates])</code></pre>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td>two arrays and <code>rrf</code></td><td>hybrid queries in Elasticsearch, OpenSearch, Qdrant, Weaviate</td><td>both indexes in one system, fusion in the server</td></tr>
+      <tr><td>an exact search</td><td>HNSW and IVF indexes</td><td>milliseconds for 100 million vectors, with a small loss of recall</td></tr>
+      <tr><td>MiniLM cross-encoder</td><td>larger open rerankers, reranking APIs</td><td>many languages, longer documents</td></tr>
+      <tr><td>one vector per document</td><td>late interaction (ColBERT)</td><td>one vector per token: a compromise between the two encoders</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="box feel">
+  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
+    <tbody>
+      <tr><td>candidates from each first stage</td><td>20</td><td>50 to 200</td><td>1,000</td><td>select for recall</td></tr>
+      <tr><td>rerank depth</td><td>10</td><td>20 to 100</td><td>200</td><td>your time limit decides</td></tr>
+      <tr><td>RRF constant $k$</td><td>1</td><td>60</td><td>100</td><td>almost never important</td></tr>
+      <tr><td>RRF score, two lists</td><td>0</td><td>0.016 to 0.033</td><td>0.0328</td><td>only the order has a meaning</td></tr>
+      <tr><td>gain from a reranker</td><td>−0.02</td><td>0.02 to 0.10 nDCG</td><td>perfect − now</td><td>depends on your domain</td></tr>
+      <tr><td>chunks for the LLM</td><td>1</td><td>3 to 10</td><td>20</td><td>after the reranker</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ol>
+    <li>Your hybrid search returns a document with the RRF score 0.0164. In how many lists is it?</li>
+    <li>The reranker makes nDCG@10 worse. Name two possible causes.</li>
+    <li>Why can you not cache the scores of a cross-encoder for all documents?</li>
+  </ol>
+  <details>
+    <summary>Answers</summary>
+    <p><strong>1.</strong> $1/61 = 0.0164$, so it is probably the first in exactly one list.</p>
+    <p><strong>2.</strong> The reranker was trained on web questions, and your texts are different (law, medicine, code). Or your
+    documents are longer than its limit, and it reads only the start.</p>
+    <p><strong>3.</strong> The score belongs to a pair. For each new question, all pairs are new.</p>
+  </details>
+  <p style="margin-bottom:0"><b>The habit.</b> Before you improve a stage, calculate what a perfect version of it would give.</p>
+</div>
+
+<div class="box sayback">
+  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">
+  Explain this to your favorite LLM: <strong>why does a search pipeline have three stages, and what is each stage responsible
+  for?</strong> Then ask it to correct you.
+  </p>
+  <details>
+    <summary>What a good answer covers — open this afterwards, not before</summary>
+    <ol>
+      <li>BM25 and the dense search fail on different queries. Together they find more.</li>
+      <li>The scores have different scales. RRF uses the ranks and needs no training data.</li>
+      <li>A bi-encoder can calculate the documents before the query. A cross-encoder cannot. It is usually more accurate, but only on the kind of text that it knows.</li>
+      <li>The first stage decides the recall. The reranker decides the order.</li>
+      <li>The perfect reranker shows which stage limits the system.</li>
+    </ol>
+    <p style="margin-bottom:0"><b>Most common miss.</b> The answer says that the reranker "finds better documents". It finds
+    nothing. It sorts what the first stage found.</p>
+  </details>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>05_hybrid_search_reranking/prompt.ipynb</code> builds the dense search, both fusions, the reranker, the ceiling and the
+  latency table.
+</div>
+
+</section>

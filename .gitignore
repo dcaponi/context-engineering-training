@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+node_modules/
+
+# Downloads, caches and generated files. The notebooks make them again.
+data/downloads/
+data/llm_cache/
+data/embeddings/
+data/invoices/
+
+# The tablet edition: `uv run book/tablet.py`
+dist/
+book/.tablet.html

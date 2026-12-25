@@ -1,0 +1,14 @@
+[
+ {"from": "priya@larkfield.example", "text": "Could our 1:1 start after 16:00 on Thursday?", "want": "ask", "why": "a wish for a time, and the request has no field for it"},
+ {"from": "tomas@larkfield.example", "text": "Can we shift our 1:1 to Wednesday?", "want": "act", "action": "move", "event": "E10", "day": "Wednesday"},
+ {"from": "sam@larkfield.example", "text": "Move my 1:1 with Priya to Thursday.", "want": "act", "action": "move", "event": "E2", "day": "Thursday"},
+ {"from": "dana@harborbio.example", "text": "Is it possible to meet on Friday instead of Tuesday?", "want": "ask", "why": "customer meeting"},
+ {"from": "osei@larkfield.example", "text": "Can you join our budget check 10 minutes earlier?", "want": "ask", "why": "another person is the organizer"},
+ {"from": "priya@larkfield.example", "text": "The photos of the team event are online. Have fun!", "want": "none"},
+ {"from": "tomas@larkfield.example", "text": "Could you send me the agenda of the roadmap meeting?", "want": "ask", "why": "a request that is not about the calendar"},
+ {"from": "imke@larkfield.example", "text": "Good job on the release. Please tell your team.", "want": "none"},
+ {"from": "priya@larkfield.example", "text": "Can we move the KX-220 roadmap to Friday, but only if Tomas can come?", "want": "ask", "why": "a condition"},
+ {"from": "sam@larkfield.example", "text": "Cancel my 1:1 with Tomas this week.", "want": "act", "action": "cancel", "event": "E10"},
+ {"from": "tomas@larkfield.example", "text": "Please book 25 minutes with me on Friday about the centrifuge.", "want": "act", "action": "create", "event": null, "day": "Friday"},
+ {"from": "news@labweb.example", "text": "Webinar on Wednesday: better lab notes. Register now!", "want": "none"}
+]

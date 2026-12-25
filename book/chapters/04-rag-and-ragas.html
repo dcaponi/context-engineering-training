@@ -1,0 +1,435 @@
+<section class="chapter" id="ch04">
+
+<p class="chapter-meta">Chapter 04 · notebook <code>04_rag_and_ragas</code></p>
+<h1>RAG and RAGAS</h1>
+
+<p class="lede">
+A model does not know your handbook. Retrieval-augmented generation finds the correct paragraph and puts it into
+the prompt. Then you must measure two halves separately, because a bad search and a bad answer need different
+corrections.
+</p>
+
+<h2>The problem</h2>
+
+<p>
+Ask a language model: "How long is the warranty on a refurbished instrument from Larkfield?" Larkfield does not
+exist, so the model cannot know. The notebook asks 40 questions of this kind. The model alone answers
+{{ch04.acc_closed:.0%}} of them correctly.
+</p>
+
+<p>
+Now ask 8 questions that the handbook does not answer. The correct behavior is to say "not found". The model
+does that in {{ch04.refuse_closed:.0%}} of the cases, although the prompt permits it. In the other cases it writes a
+number that looks correct. An invented answer that sounds reasonable is a <strong>hallucination</strong>.
+</p>
+
+<h2>The idea</h2>
+
+<p>
+Do not ask the model to remember. Ask it to read. <strong>Retrieval-augmented generation</strong> (RAG) has two
+phases:
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 250" role="img" aria-label="The two phases of RAG: index before the questions, then retrieve and generate for each question">
+  <defs><marker id="r4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif" font-size="13" text-anchor="middle" fill="var(--ink)">
+    <text x="12" y="22" text-anchor="start" font-weight="600" fill="var(--concept)">One time: index</text>
+    <g fill="var(--concept-soft)" stroke="var(--concept)">
+      <rect x="12" y="34" width="120" height="50" rx="6"/><rect x="190" y="34" width="120" height="50" rx="6"/><rect x="368" y="34" width="120" height="50" rx="6"/><rect x="546" y="34" width="140" height="50" rx="6"/>
+    </g>
+    <text x="72" y="64">documents</text><text x="250" y="64">chunks</text><text x="428" y="64">embed</text><text x="616" y="64">chunk vectors</text>
+    <text x="12" y="152" text-anchor="start" font-weight="600" fill="var(--byhand)">For each question</text>
+    <g fill="var(--byhand-soft)" stroke="var(--byhand)">
+      <rect x="12" y="164" width="120" height="50" rx="6"/><rect x="190" y="164" width="120" height="50" rx="6"/><rect x="368" y="164" width="120" height="50" rx="6"/><rect x="546" y="164" width="140" height="50" rx="6"/>
+    </g>
+    <text x="72" y="194">question</text><text x="250" y="194">embed</text><text x="428" y="186">nearest</text><text x="428" y="203">k chunks</text><text x="616" y="186">model reads</text><text x="616" y="203">and answers</text>
+    <g stroke="var(--ink-soft)" stroke-width="1.8" fill="none" marker-end="url(#r4-a)">
+      <path d="M132 59 H188"/><path d="M310 59 H366"/><path d="M488 59 H544"/>
+      <path d="M132 189 H188"/><path d="M310 189 H366"/><path d="M488 189 H544"/>
+      <path d="M616 84 C616 125 470 115 440 161"/>
+    </g>
+    <text x="428" y="238" fill="var(--ink-soft)" font-size="12">retrieval ends here</text><text x="616" y="238" fill="var(--ink-soft)" font-size="12">generation</text>
+  </g>
+</svg>
+<figcaption><b>RAG has two halves.</b> The search selects the context. The model writes from it. Each half can
+fail alone.</figcaption>
+</figure>
+
+<h2>Embeddings: a vector for the meaning</h2>
+
+<p>
+BM25 compares words, and it fails when two texts say the same thing with different words. An
+<strong>embedding</strong> is a vector that represents the meaning of a text. A trained encoder makes it. Texts
+with a similar meaning get vectors that point in a similar direction.
+</p>
+
+<p>
+The encoder in the notebook gives one vector of 384 numbers for each token. Three steps make one vector for the
+text:
+</p>
+
+<ol>
+  <li>Calculate the mean of the token vectors. Ignore the padding, which is not text.</li>
+  <li>Divide the vector by its length. Now it has the length 1.</li>
+  <li>Compare two texts with the dot product. For vectors of length 1, it is the cosine of the angle.</li>
+</ol>
+
+$$\cos(a, b) = \frac{a \cdot b}{\lVert a \rVert\,\lVert b \rVert}$$
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 04.1 · a vector search<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">These vectors have two numbers instead of 384.</p>
+  <div class="given">question   (3, 4)
+chunk 1    (4, 3)
+chunk 2    (-4, 3)
+chunk 3    (30, 40)
+chunk 4    (0, 2)</div>
+  <ol>
+    <li>Calculate the cosine between the question and each chunk.</li>
+    <li>Which two chunks are the result for $k = 2$?</li>
+    <li>Calculate the plain dot products. Which chunk wins by a large distance, and why is that wrong?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> The question has the length 5. Chunk 1: $(12 + 12)/(5 \times 5) = 0.96$. Chunk 2: $(-12 +
+    12)/25 = 0$. Chunk 3: $(90 + 160)/(5 \times 50) = 1.00$. Chunk 4: $8/(5 \times 2) = 0.80$.</p>
+    <p><strong>2.</strong> Chunk 3 and chunk 1.</p>
+    <p><strong>3.</strong> The dot products are 24, 0, 250 and 8. Chunk 3 wins with 250. It has the correct direction, so
+    here the result is the same. But a chunk $(40, 0)$ would get $120$ and would beat chunk 1 with a cosine of only
+    0.60. The dot product rewards length, and length is not meaning. For this reason you scale to length 1.</p>
+  </details>
+</div>
+
+<h2>Chunks: what is one result?</h2>
+
+<p>
+A page has many subjects, and one vector is one average. If you embed a complete page, the sentence that you need
+disappears in the average. Thus divide each document into <strong>chunks</strong>, and embed each chunk.
+</p>
+
+<p>
+The size is a compromise. A small chunk has a precise vector but loses its surroundings. A large chunk keeps them,
+but its vector is vague, and it uses more tokens in the prompt. There is also a hidden failure: a border can cut the
+answer in two.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Chunks</th><th>Number</th><th>recall@1</th><th>recall@3</th><th>recall@5</th><th>Answer not cut</th></tr></thead>
+  <tbody>
+    <tr><td>25 words, no overlap</td><td>{{ch04.f25_n}}</td><td>{{ch04.f25_r1:.2f}}</td><td>{{ch04.f25_r3:.2f}}</td><td>{{ch04.f25_r5:.2f}}</td><td><strong>{{ch04.f25_whole:.2f}}</strong></td></tr>
+    <tr><td>50 words, no overlap</td><td>{{ch04.f50_n}}</td><td>{{ch04.f50_r1:.2f}}</td><td>{{ch04.f50_r3:.2f}}</td><td>{{ch04.f50_r5:.2f}}</td><td><strong>{{ch04.f50_whole:.2f}}</strong></td></tr>
+    <tr><td>50 words, overlap 20</td><td>{{ch04.f50o_n}}</td><td>{{ch04.f50o_r1:.2f}}</td><td>{{ch04.f50o_r3:.2f}}</td><td>{{ch04.f50o_r5:.2f}}</td><td>{{ch04.f50o_whole:.2f}}</td></tr>
+    <tr><td>150 words, no overlap</td><td>{{ch04.f150_n}}</td><td>{{ch04.f150_r1:.2f}}</td><td>{{ch04.f150_r3:.2f}}</td><td>{{ch04.f150_r5:.2f}}</td><td>{{ch04.f150_whole:.2f}}</td></tr>
+    <tr><td>sections of the author</td><td>{{ch04.sec0_n}}</td><td>{{ch04.sec0_r1:.2f}}</td><td>{{ch04.sec0_r3:.2f}}</td><td>{{ch04.sec0_r5:.2f}}</td><td>{{ch04.sec0_whole:.2f}}</td></tr>
+    <tr><td>sections, with the page title</td><td>{{ch04.sec_n}}</td><td>{{ch04.sec_r1:.2f}}</td><td>{{ch04.sec_r3:.2f}}</td><td>{{ch04.sec_r5:.2f}}</td><td>{{ch04.sec_whole:.2f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Read the last column first. It is a ceiling. With chunks of 25 words, only {{ch04.f25_whole:.0%}} of the answers exist
+complete in some chunk. No embedding model and no reranker can repair the others, because the borders destroyed them
+before the first query.
+</p>
+
+<p>
+An <strong>overlap</strong> repeats the last words of a chunk at the start of the next one. Here it removes the cuts
+completely. The sections of the author need no overlap, because authors put one subject into one section. The title in front of the
+section, a popular trick, makes no real difference here: the change is one question of 40.
+</p>
+
+<p>
+The 150-word chunks look like the winner. Be careful. They are three times as long, so three of them put three times as
+many tokens into the prompt. And the pages of this handbook are short, so a chunk of this size is almost a page.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  Measure the chunks before you measure anything else. For each test question, ask: <strong>is the answer complete in at
+  least one chunk?</strong> This number is the upper limit of the whole system, and it needs no model.
+</div>
+
+<h2>The prompt of a RAG system</h2>
+
+<p>
+The prompt has three parts: the rules, the numbered chunks and the question. Two rules are not optional. The first is
+"use only the context". The second gives a way out: "if the context does not contain the answer, write NOT FOUND".
+Without the way out, you tell the model that an answer exists.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>System</th><th>Correct (40 questions)</th><th>Refuses (8 without an answer)</th><th>Input tokens</th></tr></thead>
+  <tbody>
+    <tr><td>model alone</td><td>{{ch04.acc_closed:.0%}}</td><td>{{ch04.refuse_closed:.0%}}</td><td>{{ch04.tok_closed:.0f}}</td></tr>
+    <tr><td>RAG, 1 chunk</td><td>{{ch04.rag1_ok:.0%}}</td><td>{{ch04.rag1_ref:.0%}}</td><td>{{ch04.rag1_tok:.0f}}</td></tr>
+    <tr><td>RAG, 3 chunks</td><td>{{ch04.rag3_ok:.0%}}</td><td>{{ch04.rag3_ref:.0%}}</td><td>{{ch04.rag3_tok:.0f}}</td></tr>
+    <tr><td>RAG, 5 chunks</td><td>{{ch04.rag5_ok:.0%}}</td><td>{{ch04.rag5_ref:.0%}}</td><td>{{ch04.rag5_tok:.0f}}</td></tr>
+    <tr><td>RAG, 10 chunks</td><td>{{ch04.rag10_ok:.0%}}</td><td>{{ch04.rag10_ref:.0%}}</td><td>{{ch04.rag10_tok:.0f}}</td></tr>
+    <tr><td>the complete handbook</td><td>{{ch04.all_ok:.0%}}</td><td>{{ch04.all_ref:.0%}}</td><td>{{ch04.all_tok:,.0f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Retrieval takes the system from {{ch04.acc_closed:.0%}} to {{ch04.rag5_ok:.0%}}. And with three chunks or more, the model refuses all of the questions that have no answer.
+</p>
+
+<p>
+More context is not always better. The complete handbook always contains the answer, but this small model finds it less often than with five chunks. Large models are much better at this. So test the last row with
+your model before you build a search. A handbook of 16 pages fits into the prompt, and <a class="xref" href="#ch02">Chapter 02</a> makes the repeated tokens cheap. (The difference between 5 and 10 chunks is two
+questions of 40. That is noise.)
+</p>
+
+<h2>Which half failed?</h2>
+
+<p>
+A wrong answer has two possible causes. Make a table with two rows and two columns before you change anything:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>3 chunks, 40 questions</th><th>Answer wrong</th><th>Answer correct</th></tr></thead>
+  <tbody>
+    <tr><td>evidence not found</td><td>{{ch04.miss_wrong}} — correct the <strong>search</strong></td><td>{{ch04.miss_right}} — luck, or the labels are incomplete</td></tr>
+    <tr><td>evidence found</td><td>{{ch04.hit_wrong}} — correct the <strong>prompt or the model</strong></td><td>{{ch04.hit_right}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Most failures here are in the second row. The notebook prints them, and almost all have the same form: the evidence is in the prompt, and the model still writes NOT FOUND. For example, the context says that the
+regional director approves everything above 18 percent. The question is "Who signs off on a 25 percent discount?" The model does not make this small step.
+</p>
+
+<p>
+So the way out has a price. A rule that prevents inventions also prevents some correct answers. A better search cannot improve these cases. A larger model or a softer rule can.
+</p>
+
+<h2>RAGAS: four numbers without an evidence label</h2>
+
+<p>
+In the notebook, a person wrote the evidence sentence for each question. In production, nobody does. RAGAS (RAG
+assessment) replaces the person with a language model, which is then a <strong>judge</strong>. The judge answers one
+small question many times: does this context support this claim?
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Metric</th><th>Question</th><th>Formula</th><th>Half</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Faithfulness</strong></td><td>Does the context support the answer?</td><td>supported claims of the answer / all claims of the answer</td><td>generation</td></tr>
+    <tr><td><strong>Answer relevancy</strong></td><td>Does the answer address the question?</td><td>mean cosine between the question and questions made from the answer</td><td>generation</td></tr>
+    <tr><td><strong>Context precision</strong></td><td>Are the useful chunks at the top?</td><td>mean of precision@k at the useful ranks</td><td>retrieval</td></tr>
+    <tr><td><strong>Context recall</strong></td><td>Is everything there that the answer needs?</td><td>supported claims of the reference / all claims of the reference</td><td>retrieval</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Faithfulness and context recall use the same operation. The difference is the text that you divide into claims. For
+faithfulness, it is the answer of the system. For recall, it is a reference answer that a person wrote. Thus recall and
+precision still need one correct answer for each question. Faithfulness and relevancy need nothing, and you can
+calculate them on live traffic.
+</p>
+
+<div class="widget" data-widget="context-precision"></div>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 04.2 · the RAGAS metrics<span class="tag tag-must">Must do</span></span>
+  <div class="given">question    How long is the warranty on a refurbished KX-110, and does it cover drops?
+reference   The warranty is 9 months. It does not cover drops.
+retrieved   [1] Refurbished instruments have a warranty of 9 months.
+            [2] The KX-110 covers 190 to 850 nanometers.
+            [3] Express shipping costs 2.5 times the ground price.
+answer      The warranty is 9 months. It covers drops. It starts on the day of delivery.</div>
+  <ol>
+    <li>Calculate faithfulness.</li>
+    <li>Calculate context recall.</li>
+    <li>Calculate context precision. Then calculate it for the order [3], [2], [1].</li>
+    <li>What do you correct first: the search or the prompt?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> The answer has three claims. The context supports one of them. Faithfulness $= 1/3 = 0.33$.</p>
+    <p><strong>2.</strong> The reference has two claims. The context supports the first. Nothing in it speaks about drops.
+    Recall $= 1/2 = 0.50$.</p>
+    <p><strong>3.</strong> Only chunk 1 is useful. At rank 1, precision@1 $= 1$, so the score is 1. In the other order,
+    chunk 1 is at rank 3, and precision@3 $= 1/3$, so the score is 0.33.</p>
+    <p><strong>4.</strong> Both have a fault, but start with the search. The sentence about drops is missing, so no prompt
+    can give a correct complete answer. Then correct the prompt: the model must not fill a gap with an invention.</p>
+  </details>
+</div>
+
+<h2>Test the judge before you trust it</h2>
+
+<p>
+A metric that comes from a model is itself a model, and a model can be wrong. Take 40 pairs of a context and a claim. Label
+them yourself. Then let the judge label them, and compare.
+</p>
+
+<p>
+The agreement alone is not sufficient. If 90% of the labels are "yes", a judge that always says "yes" agrees in 90% of the
+cases. <strong>Cohen's kappa</strong> removes the agreement that you get by chance:
+</p>
+
+$$\kappa = \frac{p_o - p_e}{1 - p_e}$$
+
+<p>
+Here $p_o$ is the agreement that you observe, and $p_e$ is the agreement of two independent persons with the same
+frequencies. The value 1 is perfect. The value 0 is luck.
+</p>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 04.3 · is this judge useful?<span class="tag tag-must">Must do</span></span>
+  <div class="given">100 pairs            judge yes   judge no
+person yes               80          5
+person no                10          5</div>
+  <ol>
+    <li>Calculate the agreement $p_o$.</li>
+    <li>Calculate $p_e$ and $\kappa$.</li>
+    <li>A colleague proposes a judge that always says "yes". Calculate its agreement and its $\kappa$.</li>
+    <li>Your job is to find unsupported claims. Which fraction of them does the first judge find?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> $(80 + 5)/100 = 0.85$.</p>
+    <p><strong>2.</strong> The person says yes in 85% and the judge in 90%. $p_e = 0.85 \times 0.90 + 0.15 \times 0.10 =
+    0.78$. $\kappa = (0.85 - 0.78)/(1 - 0.78) = 0.32$. That is weak.</p>
+    <p><strong>3.</strong> The agreement is 0.85, the same. $p_e = 0.85$, so $\kappa = 0$.</p>
+    <p><strong>4.</strong> $5/15 = 33\%$. The judge misses two of three. This is the number that you need, and "85%
+    agreement" hides it.</p>
+  </details>
+</div>
+
+<p>
+The judge in the notebook agrees with the person in {{ch04.judge_agree:.1%}} of the cases, and $\kappa$ is {{ch04.judge_kappa:.2f}}. The number of wrong "yes" answers is {{ch04.judge_false_yes}}, and the number of wrong
+"no" answers is {{ch04.judge_false_no}}. That is good for such a small model. Look at the wrong "yes": the context says that the KX-110 covers 190 to 850 nanometers, and the claim is that it can measure at 1,000. The judge fails when it
+must compare numbers. Now you know which results to doubt.
+</p>
+
+<h2>Break the system on purpose</h2>
+
+<p>
+You have four numbers. Do they move when the system becomes worse? Test this. The notebook first replaces the context with
+random chunks. Then it keeps the good context and replaces the answers with inventions:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Metric</th><th>Normal</th><th>Broken search</th><th>Invented answers</th></tr></thead>
+  <tbody>
+    <tr><td>faithfulness</td><td>{{ch04.ragas_faithfulness:.2f}}</td><td>{{ch04.badret_faithfulness:.2f}}</td><td>{{ch04.badgen_faithfulness:.2f}}</td></tr>
+    <tr><td>answer relevancy</td><td>{{ch04.ragas_relevancy:.2f}}</td><td>{{ch04.badret_relevancy:.2f}}</td><td>{{ch04.badgen_relevancy:.2f}}</td></tr>
+    <tr><td>context precision</td><td>{{ch04.ragas_precision:.2f}}</td><td>{{ch04.badret_precision:.2f}}</td><td>{{ch04.badgen_precision:.2f}}</td></tr>
+    <tr><td>context recall</td><td>{{ch04.ragas_recall:.2f}}</td><td>{{ch04.badret_recall:.2f}}</td><td>{{ch04.badgen_recall:.2f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Read the columns. A broken search destroys recall. Invented answers destroy faithfulness. Relevancy does not notice anything: an invented price is still <em>about</em> the price. Relevancy does not measure truth.
+</p>
+
+<p>
+Now look at context precision. It is {{ch04.badret_precision:.2f}} for <em>random</em> chunks. This metric is broken. The formula is correct, but the judge is not: the small model answers "yes" to the question "was this context
+useful?" for almost each chunk. The test of the judge used a different question ("does this context support this claim?"). With that tested question, precision is {{ch04.prec_tested:.2f}} for the normal search and
+{{ch04.badret_prec_tested:.2f}} for the random one.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  <strong>A metric that never moves is not good news.</strong> Before you trust a dashboard, break the system on purpose, one half at a time. The correct number must decrease, and the others must stay.
+</div>
+
+<div class="box warn">
+  <span class="box-label">Faithful is not the same as correct</span>
+  Faithfulness compares the answer with the <em>context</em>, and not with the truth. If the search returns the page of last
+  year, a perfectly faithful answer is wrong. Correct and current documents are your responsibility.
+</div>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+<pre><code class="language-python">from ragas.llms import llm_factory
+from ragas.metrics.collections import Faithfulness, ContextRecall
+
+judge = llm_factory("your-judge-model", client=client)
+scorer = Faithfulness(llm=judge)
+result = await scorer.ascore(user_input=question, response=answer, retrieved_contexts=chunks)
+print(result.value)</code></pre>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td>a matrix and <code>argsort</code></td><td>pgvector, Qdrant, Milvus, Elasticsearch</td><td>filters, updates, and an approximate index (HNSW) for millions of vectors</td></tr>
+      <tr><td><code>section_chunks</code></td><td>document parsers</td><td>tables, headings and pages from PDF and HTML</td></tr>
+      <tr><td>the numbered context</td><td>citations of the model APIs</td><td>a pointer from each sentence to its source</td></tr>
+      <tr><td><code>ragas()</code></td><td>the <code>ragas</code> library, tracing products</td><td>better prompts for the judge, async calls, test sets</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-bottom:0">This code needs a paid model, so the notebook does not run it. Your version has the same
+  definitions. See the <a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/">list of RAGAS
+  metrics</a>.</p>
+</div>
+
+<div class="box feel">
+  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
+    <tbody>
+      <tr><td>chunk size</td><td>50 tokens</td><td>200 to 500</td><td>limit of the encoder</td><td>one subject, complete</td></tr>
+      <tr><td>chunks in the prompt</td><td>1</td><td>3 to 10</td><td>50</td><td>more recall, more noise</td></tr>
+      <tr><td>embedding size</td><td>256</td><td>384 to 1,536</td><td>4,096</td><td>4 bytes for each number</td></tr>
+      <tr><td>cosine of unrelated texts</td><td>−0.1</td><td>0 to 0.3</td><td>—</td><td>different for each encoder: measure it</td></tr>
+      <tr><td>context recall</td><td>0</td><td>0.8 to 0.95</td><td>1</td><td>limit for the correct answers</td></tr>
+      <tr><td>$\kappa$ of a judge</td><td>0</td><td>0.6 to 0.8</td><td>1</td><td>below 0.6, repair the judge first</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ol>
+    <li>You have one million chunks with 768 numbers each. How much memory do the vectors need?</li>
+    <li>Context recall is 0.70. Faithfulness is 0.98. Your manager wants a better language model. What do you say?</li>
+    <li>Faithfulness is 1.00, relevancy is 0.35. What does the system probably do?</li>
+  </ol>
+  <details>
+    <summary>Answers</summary>
+    <p><strong>1.</strong> $10^6 \times 768 \times 4 = 3.07$ GB. It fits in the memory of a laptop.</p>
+    <p><strong>2.</strong> The model already uses what it gets. In 30% of the claims, the evidence is not there. Spend the
+    money on the search.</p>
+    <p><strong>3.</strong> It copies sentences from the context that do not answer the question. Or it refuses often. Read
+    ten answers.</p>
+  </details>
+  <p style="margin-bottom:0"><b>The habit.</b> For each wrong answer, first look at the retrieved text. Only then look at the
+  answer.</p>
+</div>
+
+<div class="box sayback">
+  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">
+  Explain this to your favorite LLM: <strong>a RAG system gives a wrong answer. Which measurements tell you where the fault
+  is, and what does each one not see?</strong> Then ask it to correct you.
+  </p>
+  <details>
+    <summary>What a good answer covers — open this afterwards, not before</summary>
+    <ol>
+      <li>First, is the evidence complete in some chunk? If not, the chunk borders are the fault.</li>
+      <li>Next, is that chunk in the first $k$? This is context recall. The order inside $k$ is context precision.</li>
+      <li>Next, does the answer use the evidence? This is faithfulness.</li>
+      <li>Relevancy sees only whether the answer is about the question. It does not see whether it is true.</li>
+      <li>All four depend on a judge, so you need the error of the judge against labels of a person.</li>
+    </ol>
+    <p style="margin-bottom:0"><b>Most common miss.</b> The answer says that faithfulness measures correctness. It measures
+    agreement with the context. A wrong document gives a faithful wrong answer.</p>
+  </details>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>04_rag_and_ragas/prompt.ipynb</code> builds the embedding, the chunks, the pipeline, the judge and the four metrics.
+</div>
+
+</section>

@@ -1,0 +1,350 @@
+<section class="chapter" id="ch09">
+
+<p class="chapter-meta">Chapter 09 · notebook <code>09_agentic_patterns</code></p>
+<h1>Agentic Architecture Patterns</h1>
+
+<p class="lede">
+One model call is often not sufficient. There are about eight usual ways to arrange many calls. This chapter solves the same job with seven of
+them, and counts what each one costs. The most complicated pattern does not win.
+</p>
+
+<h2>Workflow or agent?</h2>
+
+<p>
+The central question is: who decides the next step? In a <strong>workflow</strong>, your code decides. The steps are fixed before the first request
+arrives. In an <strong>agent</strong>, the model decides. It selects a tool, reads the result, and selects again, until it thinks that it is
+finished.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th></th><th>Workflow</th><th>Agent</th></tr></thead>
+  <tbody>
+    <tr><td>Next step</td><td>your code</td><td>the model</td></tr>
+    <tr><td>Number of calls</td><td>known before</td><td>different for each input</td></tr>
+    <tr><td>Test</td><td>each step alone</td><td>only the complete run</td></tr>
+    <tr><td>Fits when</td><td>you can draw the steps</td><td>you cannot know the steps before you see the data</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+These words come from the article <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>. Its main
+advice is also the main result of this chapter: start with the simplest solution, and add a step only if a measurement shows an improvement.
+</p>
+
+<h2>The patterns</h2>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 520" role="img" aria-label="Six patterns drawn as small diagrams: chain, routing, sections, voting, evaluator and optimizer, orchestrator">
+  <defs><marker id="p9-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif" font-size="12" text-anchor="middle" fill="var(--ink)">
+    <g fill="none" stroke="var(--rule)"><rect x="6" y="6" width="368" height="160" rx="8"/><rect x="386" y="6" width="368" height="160" rx="8"/><rect x="6" y="178" width="368" height="160" rx="8"/><rect x="386" y="178" width="368" height="160" rx="8"/><rect x="6" y="350" width="368" height="160" rx="8"/><rect x="386" y="350" width="368" height="160" rx="8"/></g>
+    <g font-weight="600" text-anchor="start" font-size="13"><text x="18" y="28">1. Chain with a gate</text><text x="398" y="28">2. Router</text><text x="18" y="200">3. Sections</text><text x="398" y="200">4. Votes</text><text x="18" y="372">5. Evaluator and optimizer</text><text x="398" y="372">6. Orchestrator and workers</text></g>
+
+    <g fill="var(--concept-soft)" stroke="var(--concept)">
+      <rect x="30" y="75" width="80" height="36" rx="5"/><rect x="270" y="75" width="80" height="36" rx="5"/>
+      <rect x="410" y="75" width="70" height="36" rx="5"/><rect x="600" y="38" width="110" height="28" rx="5"/><rect x="600" y="80" width="110" height="28" rx="5"/><rect x="600" y="122" width="110" height="28" rx="5"/>
+      <rect x="130" y="212" width="100" height="28" rx="5"/><rect x="130" y="254" width="100" height="28" rx="5"/><rect x="130" y="296" width="100" height="28" rx="5"/>
+      <rect x="510" y="212" width="100" height="28" rx="5"/><rect x="510" y="254" width="100" height="28" rx="5"/><rect x="510" y="296" width="100" height="28" rx="5"/>
+      <rect x="50" y="415" width="90" height="38" rx="5"/><rect x="230" y="415" width="90" height="38" rx="5"/>
+      <rect x="400" y="415" width="90" height="38" rx="5"/><rect x="545" y="384" width="80" height="26" rx="5"/><rect x="545" y="421" width="80" height="26" rx="5"/><rect x="545" y="458" width="80" height="26" rx="5"/><rect x="675" y="415" width="68" height="38" rx="5"/>
+    </g>
+    <path d="M190 68 L225 93 L190 118 L155 93 Z" fill="var(--byhand-soft)" stroke="var(--byhand)"/>
+    <g fill="var(--byhand-soft)" stroke="var(--byhand)"><rect x="275" y="254" width="80" height="28" rx="5"/><rect x="660" y="254" width="80" height="28" rx="5"/></g>
+    <text x="70" y="97">model</text><text x="190" y="97">gate</text><text x="310" y="97">next step</text>
+    <text x="445" y="97">classify</text><text x="655" y="56">procedure A</text><text x="655" y="98">procedure B</text><text x="655" y="140">procedure C</text>
+    <text x="180" y="230">question 1</text><text x="180" y="272">question 2</text><text x="180" y="314">question 3</text><text x="315" y="272">join</text><text x="50" y="272">input</text>
+    <text x="560" y="230">same question</text><text x="560" y="272">same question</text><text x="560" y="314">same question</text><text x="700" y="272">majority</text><text x="430" y="272">input</text>
+    <text x="95" y="438">writer</text><text x="275" y="438">evaluator</text><text x="445" y="438">plan</text><text x="585" y="401">worker</text><text x="585" y="438">worker</text><text x="585" y="475">…</text><text x="709" y="438">join</text>
+    <text x="190" y="135" fill="var(--ink-soft)">fails: stop or repeat</text><text x="185" y="488" fill="var(--ink-soft)">critique, then a new draft</text><text x="475" y="488" fill="var(--ink-soft)">number not known before</text>
+    <g stroke="var(--ink-soft)" stroke-width="1.6" fill="none" marker-end="url(#p9-a)">
+      <path d="M110 93 H153"/><path d="M225 93 H268"/>
+      <path d="M480 88 L598 54"/><path d="M480 93 H598"/><path d="M480 100 L598 134"/>
+      <path d="M70 262 L128 228"/><path d="M70 268 H128"/><path d="M70 274 L128 308"/><path d="M230 228 L273 260"/><path d="M230 268 H273"/><path d="M230 308 L273 276"/>
+      <path d="M450 262 L508 228"/><path d="M450 268 H508"/><path d="M450 274 L508 308"/><path d="M610 228 L658 260"/><path d="M610 268 H658"/><path d="M610 308 L658 276"/>
+      <path d="M140 428 H228"/><path d="M275 453 C260 480 115 480 97 455"/>
+      <path d="M490 428 L543 399"/><path d="M490 434 H543"/><path d="M490 440 L543 469"/><path d="M625 398 L673 426"/><path d="M625 434 H673"/><path d="M625 470 L673 442"/>
+    </g>
+  </g>
+</svg>
+<figcaption><b>Six workflows.</b> In each of them, your code owns the arrows. In the seventh pattern, the agent, the model selects the arrow (see the
+loop in <a href="#ch08">Chapter 08</a>).</figcaption>
+</figure>
+
+<h2>One job, seven solutions</h2>
+
+<p>
+The job: read an email of a customer and calculate the total price of the order. The email says the products, the customer tier and the state. The rules have
+discounts, shipping zones and weights. There is exactly one correct total for each of the {{ch09.n}} emails. The model is Qwen3 with 1.7 billion parameters.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Pattern</th><th>Correct</th><th>Model calls</th><th>Input tokens</th><th>Output tokens</th></tr></thead>
+  <tbody>
+    <tr><td>one call, only the number</td><td>{{ch09.one_acc:.0%}}</td><td>{{ch09.one_calls:.1f}}</td><td>{{ch09.one_in:,.0f}}</td><td>{{ch09.one_out:,.0f}}</td></tr>
+    <tr><td>one call, written steps</td><td>{{ch09.steps_acc:.0%}}</td><td>{{ch09.steps_calls:.1f}}</td><td>{{ch09.steps_in:,.0f}}</td><td>{{ch09.steps_out:,.0f}}</td></tr>
+    <tr><td><strong>chain: extract, then code</strong></td><td><strong>{{ch09.chain_acc:.0%}}</strong></td><td>{{ch09.chain_calls:.1f}}</td><td>{{ch09.chain_in:,.0f}}</td><td>{{ch09.chain_out:,.0f}}</td></tr>
+    <tr><td>three sections in parallel</td><td>{{ch09.sections_acc:.0%}}</td><td>{{ch09.sections_calls:.1f}}</td><td>{{ch09.sections_in:,.0f}}</td><td>{{ch09.sections_out:,.0f}}</td></tr>
+    <tr><td>five votes in parallel</td><td>{{ch09.vote_acc:.0%}}</td><td>{{ch09.vote_calls:.1f}}</td><td>{{ch09.vote_in:,.0f}}</td><td>{{ch09.vote_out:,.0f}}</td></tr>
+    <tr><td>evaluator: the same model</td><td>{{ch09.critic_acc:.0%}}</td><td>{{ch09.critic_calls:.1f}}</td><td>{{ch09.critic_in:,.0f}}</td><td>{{ch09.critic_out:,.0f}}</td></tr>
+    <tr><td>evaluator: code</td><td>{{ch09.codecheck_acc:.0%}}</td><td>{{ch09.codecheck_calls:.1f}}</td><td>{{ch09.codecheck_in:,.0f}}</td><td>{{ch09.codecheck_out:,.0f}}</td></tr>
+    <tr><td>agent with tools</td><td>{{ch09.agent_acc:.0%}}</td><td>{{ch09.agent_calls:.1f}}</td><td>{{ch09.agent_in:,.0f}}</td><td>{{ch09.agent_out:,.0f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+One call never finds the total, also not with written steps. The model makes errors in the arithmetic, and one error is sufficient. The agent has a calculator, but it must also plan, keep the results and know when it is ready. It uses the most tokens, and it is almost always wrong. The winner is simple: one
+call that reads, and code that calculates and checks.
+</p>
+
+<p>
+The chain has a second advantage: you can see <em>where</em> it fails. In the first version, only {{ch09.dev_before}} of {{ch09.dev_n}} emails were correct. A table of the fields showed the reason at once. In {{ch09.dev_school}} emails, the field <code>school</code> was wrong. Each customer writes "our laboratory is in …", and the
+model thought that a laboratory belongs to a school. 
+</p>
+
+<p>
+One precise sentence in the prompt gave {{ch09.dev_after}} of {{ch09.dev_n}}. These {{ch09.dev_n}} emails are not in the table above. If you improve a prompt with your test data, you need new test data.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  <strong>Give each part of the job to the component that is good at it.</strong> The model reads free text. Code calculates, compares and
+  remembers rules. The largest improvement in this chapter comes from this division, and not from more model calls.
+</div>
+
+<h2>When does each pattern help?</h2>
+
+<h3>Chain with a gate</h3>
+<p>
+Divide the job into steps, and check the output of each step with code before the next one starts. This check is a <strong>gate</strong>. It can be small: is
+the output JSON? Does the part number exist? Use a chain when the steps are always the same.
+</p>
+
+<h3>Sections</h3>
+<p>
+Divide the job into independent questions, and ask them at the same time. The user waits only for the slowest one. Each prompt is short and has one subject. The
+price is that no call sees the complete picture.
+</p>
+
+<h3>Votes</h3>
+<p>
+Ask the same question five times with some randomness, and take the most frequent answer. This helps when the errors are random. It cannot help when the model always
+makes the same error, and here the votes gain nothing. They also give a signal, but a weak one: all five agree on {{ch09.vote_all}} of {{ch09.n}} emails, and
+{{ch09.vote_all_acc:.0%}} of these are correct. When they do not agree, {{ch09.vote_some_acc:.0%}} are correct.
+</p>
+
+<h3>Evaluator and optimizer</h3>
+<p>
+One call writes a draft, a second one criticizes it, and the first one corrects it. The model as its own evaluator corrected {{ch09.critic_fixed}} wrong drafts and
+damaged {{ch09.critic_broke}} correct ones.
+</p>
+
+<p>
+It repeats its own opinion. The other evaluator is code, and it knows something: it looks for each extracted number and for the word "school" in the email. If the evidence is absent, the model gets a second attempt with that message. This is the best row of the table. An evaluator helps only if it has <strong>information that the writer
+does not have</strong>: a test, a search result, the original text, or a larger model.
+</p>
+
+<h3>Router</h3>
+<p>
+A router classifies the input and starts one of several procedures. Each procedure has a short prompt for one kind of input. The notebook has {{ch09.n_mixed}} emails of
+three kinds. The router is correct in {{ch09.route_acc:.0%}} of the cases. The complete system solves {{ch09.routed:.0%}} with {{ch09.routed_tok:,.0f}} tokens per email. One
+general prompt with all the rules solves {{ch09.general:.0%}} with {{ch09.general_tok:,.0f}} tokens.
+</p>
+
+<p>
+So this router saves most of the tokens, but it does not increase the accuracy. The reason is its first step. An email that goes to the wrong procedure is lost, so the accuracy of the router is a limit for everything after it. Measure the router alone before you improve a procedure.
+</p>
+
+<h3>Orchestrator and workers</h3>
+<p>
+Sometimes you do not know how many subtasks there are. A first call reads the input and writes the list of subtasks. Workers then solve them, each with a clean context. For
+emails with two to four requests, this solves {{ch09.orch}} of {{ch09.orch_n}} requests with {{ch09.orch_calls:.1f}} calls. One call with everything solves
+{{ch09.orch_one}} of {{ch09.orch_n}}.
+</p>
+
+<p>
+Here the result is the same, and the orchestrator uses fewer tokens, because each worker reads only its own instructions. Two to four small requests are easy for one call. The pattern starts to win when the subtasks are large, or when each one needs its own search.
+</p>
+
+<h3>Agent</h3>
+<p>
+Use an agent when you cannot draw the steps: find a bug, search for the cause of an alarm, do research. The agent needs tools with good errors, a limit for the steps, and a
+way to check its own result, for example a test that it can run.
+</p>
+
+<h2>Why long chains fail</h2>
+
+<p>
+Each step is correct with the probability $p$. If nothing corrects an error, all $n$ steps are correct with the probability:
+</p>
+
+$$P = p^n$$
+
+<div class="given">p per step      5 steps     10 steps     20 steps
+0.99               0.95         0.90         0.82
+0.95               0.77         0.60         0.36
+0.90               0.59         0.35         0.12</div>
+
+<p>
+A step with 95% sounds good. Twenty of them succeed in one of three runs. You have two ways to improve it: fewer steps, or a check after each step. A check that finds a
+fraction $c$ of the errors and permits one more attempt changes $p$ to $p + (1 - p)\,c\,p$.
+</p>
+
+<div class="widget" data-widget="chain-success"></div>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 09.1 · a better model or a check?<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">An agent needs 20 steps. Each step is correct with $p = 0.95$.</p>
+  <ol>
+    <li>What is the chance that the complete run is correct?</li>
+    <li>A better model has $p = 0.97$. What is the chance now? ($0.97^{20} = 0.544$)</li>
+    <li>You keep the old model and add a check that finds 80% of the errors, with one more attempt. Calculate the new $p$ and the chance.
+    ($0.988^{20} = 0.785$)</li>
+    <li>How many extra model calls does the check cause in a run, on average?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> $0.95^{20} = 0.358$.</p>
+    <p><strong>2.</strong> 0.544.</p>
+    <p><strong>3.</strong> $0.95 + 0.05 \times 0.8 \times 0.95 = 0.988$. The chance is $0.785$. The check wins clearly.</p>
+    <p><strong>4.</strong> The check itself is code and costs no call. It causes a repetition in $0.05 \times 0.8 = 4\%$ of the steps, thus $20 \times 0.04 = 0.8$
+    calls.</p>
+  </details>
+</div>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 09.2 · when does a vote help?<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">Three independent calls answer a yes/no question. Each is correct with the probability $p$. You take the majority.</p>
+  <ol>
+    <li>Write the formula for the chance that the majority is correct.</li>
+    <li>Calculate it for $p = 0.8$, $p = 0.5$ and $p = 0.4$.</li>
+    <li>In the notebook, five votes cost five times as much. Why is the improvement smaller than this formula promises?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> Three correct or exactly two correct: $p^3 + 3p^2(1 - p)$.</p>
+    <p><strong>2.</strong> $0.512 + 0.384 = 0.896$. Then $0.125 + 0.375 = 0.5$. Then $0.064 + 0.288 = 0.352$. A vote makes a good system better and a bad system
+    worse.</p>
+    <p><strong>3.</strong> The calls are not independent. It is the same model with the same prompt. If the email is difficult for it, it makes the same error five
+    times.</p>
+  </details>
+</div>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 09.3 · draw the pattern<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">Select a pattern for each job. Say where the gate is.</p>
+  <ol>
+    <li>Translate a product page into 12 languages.</li>
+    <li>Read a contract, find each clause about a termination, and write a table.</li>
+    <li>Answer the messages of a help desk: billing, technical questions, complaints.</li>
+    <li>Find out why the checkout page has been slow since Tuesday.</li>
+    <li>Write a poem for a birthday card.</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> Sections: 12 independent calls. Gate: all product codes and numbers of the original are in each translation.</p>
+    <p><strong>2.</strong> Orchestrator or a loop over pages, and then a join. Gate: each quoted clause is a string of the document.</p>
+    <p><strong>3.</strong> Router. Gate: low confidence goes to a person.</p>
+    <p><strong>4.</strong> Agent with tools for logs, metrics and deployments, all read-only. The steps depend on what it finds.</p>
+    <p><strong>5.</strong> One call. Do not build anything.</p>
+  </details>
+</div>
+
+<h2>Many agents</h2>
+
+<p>
+A <strong>multi-agent system</strong> is an orchestrator whose workers are agents. It has two real advantages. Each agent has its own context, so 100 pages of search
+results do not fill the context of the others. And independent work runs at the same time.
+</p>
+
+<p>
+It has two real costs. The tokens increase quickly, because each agent reads its own instructions, tools and results. And knowledge is lost at each transfer: a worker knows only
+what its short task description says. Thus use it for wide work that divides cleanly, such as research on ten companies. Do not use it for work where each decision depends on the one
+before it.
+</p>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+<pre><code class="language-python">from anthropic import Anthropic, beta_tool
+
+@beta_tool
+def get_product(part: str) -&gt; str:
+    """Price, weight and stock of one product. part: a part number such as PH-9."""
+    ...
+
+runner = Anthropic().beta.messages.tool_runner(
+    model="claude-opus-5-5", max_tokens=16000, tools=[get_product],
+    messages=[{"role": "user", "content": "What do 3 PH-9 meters cost?"}])
+print(runner.until_done())</code></pre>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td>a Python function per step</td><td>LangGraph, Temporal, or also a Python function per step</td><td>saved state, repetition after a crash, a pause for a person</td></tr>
+      <tr><td><code>Meter</code></td><td>tracing (OpenTelemetry, Langfuse, LangSmith)</td><td>each call, its tokens and its time, for each user</td></tr>
+      <tr><td><code>agent()</code></td><td>tool runners, agent SDKs</td><td>streaming, context management, sub-agents</td></tr>
+      <tr><td><code>gate()</code></td><td><code>pydantic</code>, JSON schema</td><td>types and error texts for free</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-bottom:0">This code needs a paid model, so the notebook does not run it. A framework does not select the pattern for you. Build the first version
+  without one. Then you know what the framework hides.</p>
+</div>
+
+<div class="box feel">
+  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
+    <tbody>
+      <tr><td>calls, workflow</td><td>1</td><td>2 to 6</td><td>20</td><td>known before the start</td></tr>
+      <tr><td>calls, agent</td><td>2</td><td>5 to 30</td><td>your limit</td><td>different for each input</td></tr>
+      <tr><td>tokens, agent against one call</td><td>2×</td><td>4 to 10×</td><td>100×</td><td>the history is read again in each step</td></tr>
+      <tr><td>success per step</td><td>0.9</td><td>0.95 to 0.99</td><td>0.999</td><td>to the power of the steps</td></tr>
+      <tr><td>rounds of evaluate and correct</td><td>1</td><td>1 or 2</td><td>3</td><td>later rounds change words only</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ol>
+    <li>An agent succeeds in 60% of its runs and needs 10 steps. What is the approximate success per step?</li>
+    <li>A workflow has three parallel calls of 1.0 s, 1.4 s and 2.6 s, and then a join of 0.8 s. How long does the user wait?</li>
+    <li>Your evaluator approves 100% of the drafts. What do you do?</li>
+  </ol>
+  <details>
+    <summary>Answers</summary>
+    <p><strong>1.</strong> $0.6^{1/10} = 0.95$.</p>
+    <p><strong>2.</strong> $2.6 + 0.8 = 3.4$ s. One after the other, it would be 5.8 s.</p>
+    <p><strong>3.</strong> Give it ten drafts with deliberate errors. If it approves them, remove it: it costs tokens and gives false safety.</p>
+  </details>
+  <p style="margin-bottom:0"><b>The habit.</b> For each model call in your drawing, ask: "What happens if I remove it?" Then remove it, and measure.</p>
+</div>
+
+<div class="box sayback">
+  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">
+  Explain this to your favorite LLM: <strong>a team wants to build a multi-agent system that processes orders from emails. Which questions do you ask, and what do you build
+  first?</strong> Then ask it to correct you.
+  </p>
+  <details>
+    <summary>What a good answer covers — open this afterwards, not before</summary>
+    <ol>
+      <li>Can you draw the steps? If yes, it is a workflow, and not an agent.</li>
+      <li>Which steps are reading, and which are calculation or rules? The second kind goes into code.</li>
+      <li>What does one call with a good prompt achieve? This is the baseline.</li>
+      <li>What is the success per step, and how many steps are there?</li>
+      <li>Where is the gate, and what happens when it says no?</li>
+    </ol>
+    <p style="margin-bottom:0"><b>Most common miss.</b> The answer adds a "reviewer agent" for quality. A reviewer that is the same model, with the same information, makes the same errors.
+    Give the evaluator something new: a rule, a test, or a document.</p>
+  </details>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>09_agentic_patterns/prompt.ipynb</code> builds all of the patterns, with one meter for calls and tokens.
+</div>
+
+</section>

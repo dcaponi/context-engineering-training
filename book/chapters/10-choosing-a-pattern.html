@@ -1,0 +1,382 @@
+<section class="chapter" id="ch10">
+
+<p class="chapter-meta">Chapter 10 · notebook <code>10_choosing_a_pattern</code></p>
+<h1>Choosing the Right Pattern</h1>
+
+<p class="lede">
+You have a prompt, a cache, a search, an adapter, tools and agents. Which one does your project need? This chapter gives you a ladder, five small calculations and a
+one-page form. You can finish all of it before you write the first line of code.
+</p>
+
+<h2>Find the failure first</h2>
+
+<p>
+Do not start with the question "should we use RAG or fine-tuning?" Start with one good prompt and 30 real cases. Read each wrong answer, and write down why it is wrong. The kind of
+failure selects the technique:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>What you see</th><th>What is missing</th><th>Technique</th></tr></thead>
+  <tbody>
+    <tr><td>It misunderstands the task or the format</td><td>instructions, examples</td><td>prompt (<a href="#ch01">01</a>)</td></tr>
+    <tr><td>It does not know our facts, or invents them</td><td>knowledge</td><td>documents in the prompt (<a href="#ch02">02</a>), or RAG (<a href="#ch04">04</a>)</td></tr>
+    <tr><td>It uses our words with a different meaning</td><td>definitions</td><td>a context layer (<a href="#ch13">13</a>)</td></tr>
+    <tr><td>It gets the wrong document</td><td>search quality</td><td>hybrid search, reranking (<a href="#ch05">05</a>)</td></tr>
+    <tr><td>The numbers are wrong</td><td>arithmetic</td><td>code (<a href="#ch09">09</a>)</td></tr>
+    <tr><td>It knows what to do but cannot do it</td><td>access</td><td>tools (<a href="#ch08">08</a>)</td></tr>
+    <tr><td>The task has many parts, and it forgets some</td><td>structure</td><td>a workflow (<a href="#ch09">09</a>)</td></tr>
+    <tr><td>The style is never correct, with 20 examples in the prompt</td><td>behavior</td><td>fine-tuning (<a href="#ch06">06</a>, <a href="#ch07">07</a>)</td></tr>
+    <tr><td>It is correct but too expensive or too slow</td><td>efficiency</td><td>cache (<a href="#ch02">02</a>), a cascade, a smaller tuned model</td></tr>
+    <tr><td>It is usually correct, but an error is a disaster</td><td>control</td><td>gates and a person (<a href="#ch12">12</a>)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  RAG and fine-tuning are not two solutions of the same problem. <strong>RAG changes what the model knows now. Fine-tuning changes how it behaves.</strong> Many projects need one of
+  them, some need both, and many need neither.
+</div>
+
+<h2>The ladder</h2>
+
+<p>
+Each step costs more to build and more to operate than the one below it. Start at the bottom. Go up only if you have a measured failure that the next step corrects.
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 740 330" role="img" aria-label="A ladder with seven steps, from ordinary code to many agents">
+  <g font-family="ui-sans-serif, sans-serif" font-size="13.5" fill="var(--ink)">
+    <g stroke="var(--accent)" fill="var(--accent-soft)">
+      <rect x="20" y="278" width="330" height="36" rx="5"/><rect x="60" y="236" width="330" height="36" rx="5"/><rect x="100" y="194" width="330" height="36" rx="5"/><rect x="140" y="152" width="330" height="36" rx="5"/><rect x="180" y="110" width="330" height="36" rx="5"/><rect x="220" y="68" width="330" height="36" rx="5"/><rect x="260" y="26" width="330" height="36" rx="5"/>
+    </g>
+    <text x="34" y="301">0  Ordinary code, SQL, a form</text><text x="74" y="259">1  One prompt, with examples</text><text x="114" y="217">2  + facts: in the prompt, or RAG</text><text x="154" y="175">3  + tools that read</text><text x="194" y="133">4  A workflow with gates</text><text x="234" y="91">5  An agent, with tools that write</text><text x="274" y="49">6  Many agents</text>
+    <g fill="var(--ink-soft)" font-size="12"><text x="362" y="301">tests: normal unit tests</text><text x="402" y="259">tests: 30 to 200 labeled cases</text><text x="442" y="217">+ recall of the search</text><text x="482" y="175">+ each call and its arguments</text><text x="522" y="133">+ each step alone</text><text x="562" y="91">+ state of the system</text><text x="602" y="49">+ cost per run</text></g>
+  </g>
+</svg>
+<figcaption><b>The ladder.</b> A step is not better than the one below it. It only solves problems that the lower one cannot solve. On the right: what you must test in
+addition.</figcaption>
+</figure>
+
+<p>
+Fine-tuning is not on the ladder. It is a change that you can make at any step, after the prompt works and when you have the examples.
+</p>
+
+<div class="widget" data-widget="pattern-chooser"></div>
+
+<h2>Calculation 1: the price per correct answer</h2>
+
+<p>
+The price of a request is simple: count tokens and multiply. Large hosted models cost about 4 dollars per million input tokens and 20 dollars per million output tokens (December 2026). The
+useful number is the price divided by the fraction of correct answers. Take the token counts from <a class="xref" href="#ch09">Chapter 09</a>:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Pattern</th><th>Correct</th><th>$ per 1,000 emails</th><th>$ per 1,000 correct</th></tr></thead>
+  <tbody>
+    <tr><td>one call, written steps</td><td>{{ch09.steps_acc:.0%}}</td><td>{{ch10.usd_steps:.2f}}</td><td>no correct answer</td></tr>
+    <tr><td>chain: extract, then code</td><td>{{ch09.chain_acc:.0%}}</td><td>{{ch10.usd_chain:.2f}}</td><td><strong>{{ch10.usd_ok_chain:.2f}}</strong></td></tr>
+    <tr><td>three sections</td><td>{{ch09.sections_acc:.0%}}</td><td>{{ch10.usd_sections:.2f}}</td><td>{{ch10.usd_ok_sections:.2f}}</td></tr>
+    <tr><td>five votes</td><td>{{ch09.vote_acc:.0%}}</td><td>{{ch10.usd_vote:.2f}}</td><td>{{ch10.usd_ok_vote:.2f}}</td></tr>
+    <tr><td>evaluator: the model</td><td>{{ch09.critic_acc:.0%}}</td><td>{{ch10.usd_critic:.2f}}</td><td>{{ch10.usd_ok_critic:.2f}}</td></tr>
+    <tr><td>evaluator: code</td><td>{{ch09.codecheck_acc:.0%}}</td><td>{{ch10.usd_codecheck:.2f}}</td><td>{{ch10.usd_ok_codecheck:.2f}}</td></tr>
+    <tr><td>agent with tools</td><td>{{ch09.agent_acc:.0%}}</td><td>{{ch10.usd_agent:.2f}}</td><td>{{ch10.usd_ok_agent:.2f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The accuracy is that of the small local model, and the price is that of a large hosted one. So compare the shapes, and not the absolute numbers. A large model would solve more emails with
+each pattern. The ratio of the tokens stays.
+</p>
+
+<p>
+The chain has the lowest price per correct answer. The evaluator in code costs a little more, and it solves {{ch09.codecheck_ok}} emails in place of {{ch09.chain_ok}}. Which one is better? That depends on the price of a wrong quote. If a wrong quote costs 5 dollars of work, the few cents for the check are nothing. The agent costs 60 times as much per correct answer as the chain.
+</p>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 10.1 · the monthly bill<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">A help desk gets 2,000 questions per day. Each request has 6,000 input tokens (5,500 are always the same) and 300 output tokens. Prices per million: input 4 dollars, cached input 0.20
+  dollars, output 20 dollars. A month has 30 days.</p>
+  <ol>
+    <li>Calculate the price of one request without a cache, and the price of a month.</li>
+    <li>Calculate both with a cache. Ignore the price of the writes.</li>
+    <li>Somebody proposes a smaller model with prices of 0.10 and 0.50 dollars, without a cache. What is the monthly price?</li>
+    <li>The small model answers 80% correctly, and the large one 92%. A wrong answer costs 3 dollars of work for a person. Which one is cheaper?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> $0.006 \times 4 + 0.0003 \times 20 = 0.024 + 0.006 = 0.030$ dollars. There are 60,000 requests, thus 1,800 dollars.</p>
+    <p><strong>2.</strong> $0.0005 \times 4 + 0.0055 \times 0.2 + 0.006 = 0.0091$ dollars, thus 546 dollars.</p>
+    <p><strong>3.</strong> $0.006 \times 0.1 + 0.0003 \times 0.5 = 0.00075$ dollars, thus 45 dollars.</p>
+    <p><strong>4.</strong> Large: $546 + 60000 \times 0.08 \times 3 = 14{,}946$. Small: $45 + 60000 \times 0.20 \times 3 = 36{,}045$. The model price is almost irrelevant. The price of the errors decides.</p>
+  </details>
+</div>
+
+<h2>Calculation 2: when does fine-tuning pay?</h2>
+
+<p>
+Fine-tuning has a fixed cost: labels, some days of an engineer, and a new test for each new version. In return, each request becomes cheaper, because the long instructions leave the prompt.
+Divide the fixed cost by the saving per request:
+</p>
+
+$$n = \frac{\text{fixed cost}}{\text{price before} - \text{price after}}$$
+
+<p>
+Take the classifier of Chapter 01 with a fixed cost of {{ch10.be_fixed:,.0f}} dollars:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Change</th><th>Requests until it pays</th></tr></thead>
+  <tbody>
+    <tr><td>large model with a long prompt → small tuned model</td><td>{{ch10.be_large:,.0f}}</td></tr>
+    <tr><td>the same, but 90% of the long prompt was already cached</td><td>{{ch10.be_cached:,.0f}}</td></tr>
+    <tr><td>small model with a long prompt → small tuned model</td><td>{{ch10.be_small:,.0f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The cache moves the point far away. A cheap base model moves it even farther. Before you train a model to save money, turn on the cache and try the smallest model that passes your test.
+</p>
+
+<h2>Calculation 3: RAG, or everything in the prompt?</h2>
+
+<p>
+A corpus that fits into the context window can stay in the prompt. With a cache, each request pays the low price for it. RAG pays the normal price, but only for a few chunks. The input costs are equal when:
+</p>
+
+$$\text{corpus} \times p_{\text{cached}} = \text{chunks} \times \text{size} \times p_{\text{in}}$$
+
+<p>
+With 5 chunks of 200 tokens and the prices above, the corpus is $1{,}000 \times 4/0.2 =$ {{ch10.cross:,.0f}} tokens. That is about 30 pages of text. Below this size, RAG saves almost nothing. The cache is not free, because each write costs more and it expires, so with few requests the point moves down.
+</p>
+
+<p>
+Price is not the only reason. In <a class="xref" href="#ch04">Chapter 04</a>, the complete handbook of {{ch04.all_tok:,.0f}} tokens gave {{ch04.all_ok:.0%}} correct answers, and RAG with 5 chunks gave {{ch04.rag5_ok:.0%}}. So the short context was cheaper <em>and</em> not worse. A small model loses facts in a long text. A large model does this less, so test yours.
+</p>
+
+<h2>Calculation 4: the cascade</h2>
+
+<p>
+Most requests are easy. In a <strong>cascade</strong>, a cheap model answers first. If its confidence is high, use the answer. If not, ask the expensive model. The notebook takes the logistic regression of Chapter 06
+as the cheap model, and the language model of Chapter 01 as the expensive one:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>System</th><th>Accuracy</th><th>Messages for the large model</th></tr></thead>
+  <tbody>
+    <tr><td>cheap model alone</td><td>{{ch10.casc_cheap:.3f}}</td><td>0%</td></tr>
+    <tr><td>large model alone</td><td>{{ch10.casc_big:.3f}}</td><td>100%</td></tr>
+    <tr><td><strong>cascade, threshold {{ch10.casc_th}}</strong></td><td><strong>{{ch10.casc_acc:.3f}}</strong></td><td>{{ch10.casc_share:.0%}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Read the names of the rows again. The "cheap" model is <em>better</em> than the "large" one here, because it learned from 960 labeled messages, and the language model saw only a few examples. So a cascade cannot gain much: each message that it sends up goes to a weaker judge. In the notebook, the accuracy falls when more than a few percent of the messages go up. The gain of the best threshold is two messages of 240, and
+the threshold was selected on the same messages. That is noise.
+</p>
+
+<p>
+The lesson is not that cascades are useless. They save money when the expensive model is really better on the difficult cases. Measure both models <strong>on the uncertain cases alone</strong> before you connect them.
+</p>
+
+<h2>Calculation 5: act, or ask a person?</h2>
+
+<p>
+A system is correct with the probability $p$. An error costs $C_{err}$. A question to a person costs $C_{ask}$. Act only if the expected cost of an error is smaller than the cost of the question:
+</p>
+
+$$(1 - p)\,C_{err} < C_{ask} \quad\Rightarrow\quad p > 1 - \frac{C_{ask}}{C_{err}}$$
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Action</th><th>Cost of an error</th><th>Cost of a question</th><th>Act if $p$ is above</th></tr></thead>
+  <tbody>
+    <tr><td>put a tag on a message</td><td>0.50</td><td>1</td><td>always</td></tr>
+    <tr><td>move an internal meeting</td><td>20</td><td>2</td><td>0.90</td></tr>
+    <tr><td>move a meeting with a customer</td><td>500</td><td>2</td><td>0.996</td></tr>
+    <tr><td>pay an invoice</td><td>10,000</td><td>5</td><td>0.9995</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="widget" data-widget="act-or-ask"></div>
+
+<p>
+Look at the last row. No language model gives you 0.9995. For this action, the solution is not a better prompt. It is a check in code, or a person. And there is a condition: the confidence must be honest.
+<a class="xref" href="#ch01">Chapter 01</a> showed a model that says 99% and is correct in {{ch01.conf_top_acc:.0%}} of the cases.
+</p>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 10.2 · the threshold of a refund<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">An assistant can send refunds. A wrong refund costs 40 dollars on average. A person needs 2 minutes to decide one, at 45 dollars per hour.</p>
+  <ol>
+    <li>Calculate the threshold for $p$.</li>
+    <li>The system is correct in 93% of the cases. What does it do?</li>
+    <li>You add a rule: refunds above 25 dollars always go to a person. The mean cost of an error for the others is 12 dollars. What is the new threshold?</li>
+    <li>Which change was better than a better model?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> A question costs $2/60 \times 45 = 1.50$ dollars. The threshold is $1 - 1.5/40 = 0.9625$.</p>
+    <p><strong>2.</strong> $0.93 < 0.9625$, so it must always ask.</p>
+    <p><strong>3.</strong> $1 - 1.5/12 = 0.875$. Now 0.93 is sufficient, and small refunds are automatic.</p>
+    <p><strong>4.</strong> You decreased the price of an error. This is often easier than an increase of $p$: set a limit, make the action reversible, or delay it by one hour.</p>
+  </details>
+</div>
+
+<h2>How many tests do you need?</h2>
+
+<p>
+Two versions of your system give different results on a fraction $d$ of the tests. You want to see an improvement of $\delta$ with a chance of 80%. The approximate number of tests is:
+</p>
+
+$$n \approx \frac{7.85\,d}{\delta^2}$$
+
+<div class="given">20% of the results change (d = 0.2)
+
+improvement        tests
+20 points             {{ch10.n_20:,}}
+10 points            {{ch10.n_10:,}}
+ 5 points            {{ch10.n_5:,}}
+ 2 points          {{ch10.n_2:,}}</div>
+
+<p>
+Thus 30 cases show only large changes. That is sufficient at the start, because the first changes are large. When your changes become smaller, your test set must grow. If you cannot make it larger, stop turning small
+parameters.
+</p>
+
+<h2>Eight projects</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Project</th><th>Start with</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Send support messages to 12 teams; 10,000 old examples</td><td>a small classifier</td><td>closed set of answers, many labels</td></tr>
+    <tr><td>Questions about a handbook of 30 pages</td><td>one prompt with the complete handbook, cached</td><td>it fits</td></tr>
+    <tr><td>Questions about 40,000 service reports</td><td>one prompt + RAG</td><td>it does not fit</td></tr>
+    <tr><td>Calculate a sales tax</td><td>ordinary code</td><td>the rules are exact</td></tr>
+    <tr><td>Read invoices, prepare the payment</td><td>workflow: extract, check, decide (<a href="#ch11">11</a>)</td><td>fixed steps, money</td></tr>
+    <tr><td>Product texts in the voice of the brand; 3,000 old texts</td><td>one prompt, then a LoRA adapter</td><td>behavior, and examples exist</td></tr>
+    <tr><td>Find the cause of an alarm</td><td>an agent with tools that read</td><td>nobody knows the steps before</td></tr>
+    <tr><td>Manage a calendar</td><td>interpreter + policy in code + a person (<a href="#ch12">12</a>)</td><td>it acts for you</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>The one-page form</h2>
+
+<p>
+Fill this form before you build. If you cannot fill a line, that line is your first task.
+</p>
+
+<ol>
+  <li><strong>Job.</strong> One sentence: input, output, user.</li>
+  <li><strong>Today.</strong> Who does it now, how long does it take, and how many errors are there?</li>
+  <li><strong>Test.</strong> Where do 50 real cases with correct answers come from?</li>
+  <li><strong>Errors.</strong> What does each kind of error cost? Which one must never happen?</li>
+  <li><strong>Baseline.</strong> What does the simplest solution achieve?</li>
+  <li><strong>Limits.</strong> The longest waiting time, the highest price per case, and which data must not leave the company.</li>
+  <li><strong>Person.</strong> Who gets the uncertain cases, and how many can they do per day?</li>
+  <li><strong>Stop.</strong> Which result ends the project?</li>
+</ol>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 10.3 · your own project<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">Take a project from your work, or this one: "A clinic wants a system that answers the phone and makes appointments."</p>
+  <ol>
+    <li>Fill the eight lines of the form.</li>
+    <li>Select a step of the ladder.</li>
+    <li>Name the one measurement that would make you go one step up.</li>
+  </ol>
+  <details>
+    <summary>One possible solution for the clinic</summary>
+    <p><strong>1.</strong> Job: a caller says a wish, and the system books a free time. Today: two persons, 4 minutes per call, 3% wrong bookings. Test: 100 old calls with the correct booking. Errors: a wrong time costs 60
+    dollars; an emergency that nobody notices must never happen. Baseline: an online form. Limits: an answer in less than one second, and health data stays in the approved systems. Person: the two persons at the
+    reception. Stop: more than 3% wrong bookings after six weeks.</p>
+    <p><strong>2.</strong> Step 4: a workflow. Recognize an emergency first with a list of words and with a model, and connect to a person at the slightest doubt. Then collect the name, the reason and the day. Code finds the free
+    time. The system reads the booking back, and the caller confirms it.</p>
+    <p><strong>3.</strong> If more than 20% of the callers leave the fixed steps (two appointments, a question in the middle), an agent loop with the same tools and the same gates is worth a test.</p>
+  </details>
+</div>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+<pre><code class="language-python"># The cheapest tool of this chapter: count before you build.
+tokens = client.messages.count_tokens(model="claude-opus-5-5", system=prompt,
+                                      messages=[{"role": "user", "content": sample}])
+print(tokens.input_tokens * 4 / 1e6, "dollars per request, without a cache")</code></pre>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td><code>price()</code></td><td>the usage report of the provider</td><td>the real tokens, with cache reads and writes</td></tr>
+      <tr><td>the cascade</td><td>model routers in gateways (LiteLLM, OpenRouter)</td><td>many providers, a second one if the first fails</td></tr>
+      <tr><td>50 cases in a file</td><td>evaluation products, or a file in the repository</td><td>a history, comparison of versions, labels by many persons</td></tr>
+      <tr><td>—</td><td>batch APIs</td><td>half the price if you can wait for some hours</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-bottom:0">This code needs an account, so the notebook does not run it. Look up the prices again: see the pages for
+  <a href="https://platform.claude.com/docs/en/about-claude/pricing">Claude</a>, <a href="https://openai.com/api/pricing/">OpenAI</a> and <a href="https://ai.google.dev/gemini-api/docs/pricing">Gemini</a>.</p>
+</div>
+
+<div class="box feel">
+  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
+    <tbody>
+      <tr><td>input price, per million tokens</td><td>0.10</td><td>0.50 to 5</td><td>10</td><td>dollars, December 2026</td></tr>
+      <tr><td>output against input price</td><td>4×</td><td>5×</td><td>8×</td><td>short answers save money</td></tr>
+      <tr><td>one page of text</td><td>400</td><td>600</td><td>1,000 tokens</td><td>500 words ≈ 670 tokens</td></tr>
+      <tr><td>first test set</td><td>20</td><td>30 to 100</td><td>500</td><td>real cases, not invented ones</td></tr>
+      <tr><td>labels for a tuned model</td><td>200</td><td>500 to 5,000</td><td>—</td><td>0.10 to 5 dollars each</td></tr>
+      <tr><td>work of a person</td><td>0.30</td><td>0.75 per minute</td><td>2</td><td>usually the largest cost</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ol>
+    <li>A manager asks for "an agent" that sends each customer the same report every Monday. What do you propose?</li>
+    <li>A corpus of 300,000 tokens gets 50 questions per day. RAG, or the complete corpus in the prompt?</li>
+    <li>Two prompts have 84% and 87% on 60 cases. 15% of the results differ. Do you have a winner?</li>
+  </ol>
+  <details>
+    <summary>Answers</summary>
+    <p><strong>1.</strong> A scheduled script. Perhaps one prompt that writes a summary paragraph.</p>
+    <p><strong>2.</strong> RAG. The cache expires between the questions, so you would write it again and again: $0.3 \times 5 = 1.50$ dollars per write (1.25 times 4 dollars per million).</p>
+    <p><strong>3.</strong> No. For 3 points you need $7.85 \times 0.15/0.03^2 = 1{,}308$ tests. Take the shorter prompt.</p>
+  </details>
+  <p style="margin-bottom:0"><b>The habit.</b> Before each meeting about architecture, bring ten wrong answers. The discussion becomes short.</p>
+</div>
+
+<div class="box sayback">
+  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">
+  Explain this to your favorite LLM: <strong>how do you decide between a longer prompt, RAG, fine-tuning and an agent? Use one project of your own as the example.</strong> Then ask it to correct you.
+  </p>
+  <details>
+    <summary>What a good answer covers — open this afterwards, not before</summary>
+    <ol>
+      <li>It starts with the wrong answers of a simple baseline, and not with a technique.</li>
+      <li>Missing knowledge goes to the context. Missing behavior goes to the weights. Missing access goes to tools.</li>
+      <li>It includes the price of an error, and not only the price of tokens.</li>
+      <li>It says which decisions stay in code or with a person.</li>
+      <li>It names a test set and the smallest improvement that this test set can show.</li>
+    </ol>
+    <p style="margin-bottom:0"><b>Most common miss.</b> The option "ordinary code" is absent. For a surprising number of projects, it is the correct answer for more than half of the steps.</p>
+  </details>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>10_choosing_a_pattern/prompt.ipynb</code> has the price table, both break-even points, the cascade, the threshold and the ladder as a function.
+</div>
+
+</section>
