@@ -506,7 +506,7 @@ NO_FEEL = {"preface", "appendix"}
 
 
 def check_drills(chapters: list[Chapter]) -> list[str]:
-    """Every teaching chapter needs a "say it back" and a "feel for the numbers" box.
+    """Every teaching chapter needs a "say it back", a "feel for the numbers" and an interview box.
 
     These are easy to forget when adding a chapter and invisible when missing, which is
     exactly the kind of omission a build check is for.
@@ -517,11 +517,17 @@ def check_drills(chapters: list[Chapter]) -> list[str]:
             problems.append(f'{ch.chap_id}: no <div class="box sayback"> drill')
         if ch.chap_id not in NO_FEEL and 'class="box feel"' not in ch.body:
             problems.append(f'{ch.chap_id}: no <div class="box feel"> drill')
+        if ch.chap_id not in NO_FEEL and 'class="box interview"' not in ch.body:
+            problems.append(f'{ch.chap_id}: no <div class="box interview"> question')
+    # the appendix lists all the interview questions
+    asked = {i for ch in chapters for i in re.findall(r'<div class="box interview" id="([^"]+)"', ch.body)}
+    listed = {i for ch in chapters if ch.chap_id == "appendix" for i in re.findall(r'href="#(iq-[^"]+)"', ch.body)}
+    problems += [f"appendix: the list of interview questions has no {i}" for i in sorted(asked - listed)]
     return problems
 
 
 EXERCISE_BOX_RE = re.compile(
-    r'<div class="box (byhand|feel|sayback)"[^>]*>(.*?)\n</div>', re.DOTALL
+    r'<div class="box (byhand|feel|sayback|interview)"[^>]*>(.*?)\n</div>', re.DOTALL
 )
 LABEL_RE = re.compile(r'<span class="box-label">(.*?)</span>', re.DOTALL)
 

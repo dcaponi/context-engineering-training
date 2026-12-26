@@ -185,6 +185,27 @@ The wrong answers have the same confident form as the correct ones. The training
   second, and hidden from a user who must not see it. A fact in the weights can do none of these things.
 </div>
 
+<div class="box interview" id="iq-support-replies">
+  <span class="box-label">An interviewer asks · 50,000 old replies</span>
+  <p class="iq-question">We have 50,000 old replies of our support team. Do we fine-tune a model on them?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> What is wrong with the answers of the model today: the facts, or the style? Were the old replies good?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Build the baseline first:</strong> a good prompt, five examples and a search in the handbook. Perhaps you are finished.</li>
+      <li><strong>Sort its failures.</strong> Missing facts need a search. A wrong tone or structure is a reason for fine-tuning.</li>
+      <li><strong>Clean the data.</strong> Old replies contain old prices, names of customers and errors, and the model copies all of them. 2,000 good replies are better than 50,000 mixed ones.</li>
+      <li><strong>Divide by time.</strong> Train on the old conversations, and test on the newest ones. If one customer is in both parts, the test is too easy.</li>
+      <li><strong>Compare blind.</strong> A person sees two answers, without the names of the systems, and selects one.</li>
+      <li><strong>Calculate</strong> when the training pays for itself (<a href="#ch10">10</a>).</li>
+    </ol>
+    <p><strong>The trap.</strong> "Then the model knows our products." In this chapter, the trained model answers {{ch06.fact_same:.0%}} of the questions in the words of the training, and {{ch06.fact_other:.0%}} in other words.</p>
+    <p><strong>The next question: The base model is replaced in six months. What is lost?</strong> The trained weights are lost. The clean data, the test and the training script stay. So these three are the investment, and the weights are a product that you can make again.</p>
+  </details>
+</div>
+
 <h2>What the model forgets</h2>
 
 <p>

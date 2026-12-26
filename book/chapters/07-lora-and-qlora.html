@@ -142,6 +142,27 @@ Read these three numbers again. With the adapter on, the damage to ordinary text
   and a switch brings it back.
 </div>
 
+<div class="box interview" id="iq-many-customers">
+  <span class="box-label">An interviewer asks · 200 customers</span>
+  <p class="iq-question">Each of our 200 customers wants an assistant with its own tone and templates. How do you serve 200 fine-tuned models?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> How many examples has each customer? How many of them are active at the same time?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Ask if you need training.</strong> A prompt with five examples per customer, in the cache, is often sufficient.</li>
+      <li><strong>Do the arithmetic.</strong> A model with 8 billion parameters needs 16 GB. 200 merged copies need 3,200 GB. One base model with 200 adapters of about 80 MB needs 32 GB.</li>
+      <li><strong>Select the adapter for each request.</strong> The server keeps one base model, and it can put requests with different adapters into one batch.</li>
+      <li><strong>Take the name of the adapter from the account</strong> that is signed in, and never from the text of the request.</li>
+      <li><strong>Do not mix data.</strong> Train each adapter only on the data of its customer. Otherwise one customer can read the sentences of another.</li>
+      <li><strong>Automate the test.</strong> Nobody reads the results of 200 trainings. Each adapter must be better than the prompt alone, or it is not released.</li>
+    </ol>
+    <p><strong>The trap.</strong> You merge each adapter "because it is faster". Then you have 200 complete models again.</p>
+    <p><strong>The next question: One customer has only 30 examples. What do you offer?</strong> A prompt with the best five of them, and the other 25 as the test. An adapter can come later, when there are some hundred examples.</p>
+  </details>
+</div>
+
 <h2>Four bits: the idea of quantization</h2>
 
 <p>

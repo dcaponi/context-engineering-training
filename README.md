@@ -7,13 +7,16 @@ tool calls, MCP, A2A and agent patterns, two complete projects, and the
 context layer that keeps the facts of a company correct. At the end, your own AI builds three
 products from a brief, and a referee tests them.
 
+**Read the book online: [dcaponi.github.io/context-engineering-training](https://dcaponi.github.io/context-engineering-training/)**
+
 Two halves that are meant to be used together:
 
 - **The notebooks**: fourteen lessons. Each one is a pair: a **prompt** notebook with guided
   `TODO`s and tests, and a **solution** notebook that is complete and already executed.
 - **The book**: a companion that you keep open next to the notebooks. It explains the
   mechanisms, has interactive figures, and sets pencil-and-paper exercises with worked
-  solutions. A second edition for the reMarkable 2 has space to write under each question.
+  solutions. Each chapter also has a question of a job interview, with a discussion.
+  A second edition for the reMarkable 2 has space to write under each question.
 
 **No API key, and no GPU is required.** The experiments use small open models on your own
 computer. With 16 GB of memory it is comfortable. A GPU (Apple M series or CUDA) makes the
@@ -161,7 +164,7 @@ Edit `notebooks_src/` and `book/chapters/`, and not the generated files. A promp
 uncommitted changes is never overwritten, because those changes are probably your work.
 
 `.github/workflows/pages.yml` builds the book and publishes it to GitHub Pages at each push to
-`main`, if you turn on **Settings → Pages → Source → GitHub Actions**. That page is public.
+`main`. In a fork, first turn on **Settings → Pages → Source → GitHub Actions**. That page is public.
 
 ```
 book/               chapters, the build script, styles, widgets, tests, the tablet edition

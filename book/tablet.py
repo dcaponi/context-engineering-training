@@ -54,7 +54,7 @@ SUBTITLE = "The tablet edition"
 
 # Boxes that need a keyboard.
 DROP_BOXES = {"nbref"}
-EXERCISE_BOXES = {"byhand", "feel", "sayback"}
+EXERCISE_BOXES = {"byhand", "feel", "sayback", "interview"}
 
 
 @dataclass
@@ -172,13 +172,18 @@ def read_exercise(box: Tag, chap: str) -> Exercise:
     if tag:
         tag.decompose()
     raw = label.decode_contents().strip()
-    m = re.match(r"By hand — (?:exercise )?(?P<name>[^·]*?)\s*(?:·\s*(?P<title>.*))?$", raw, re.S)
+    if "interview" in classes(box):
+        name, _, title = (t.strip() for t in raw.partition("·"))
+        key = box["id"]
+        m = None
+    else:
+        m = re.match(r"By hand — (?:exercise )?(?P<name>[^·]*?)\s*(?:·\s*(?P<title>.*))?$", raw, re.S)
     if m and re.match(r"\d", m["name"]):
         key, name, title = m["name"].replace(".", "-"), f"Exercise {m['name']}", m["title"] or ""
     elif m:
         key = f"{chap}-{re.sub(r'[^a-z0-9]+', '-', m['name'].lower()).strip('-')}"
         name, title = m["name"][0].upper() + m["name"][1:], m["title"] or ""
-    else:
+    elif "interview" not in classes(box):
         slug = re.sub(r"[^a-z0-9]+", "-", raw.lower()).strip("-")
         key, name, title = f"{chap}-{slug}", raw, ""
 
@@ -307,6 +312,7 @@ def read_chapter(path: Path) -> TabletChapter | None:
 
 def unlink_missing(html: str) -> str:
     """A link to something that is only on the web becomes plain text."""
+    html = html.replace('href="#iq-', 'href="#ex-iq-')      # an interview box is an exercise here
     soup = BeautifulSoup(html, "html.parser")
     ids = {el["id"] for el in soup.select("[id]")}
     for a in soup.select('a[href^="#"]'):
@@ -325,7 +331,7 @@ FRONT = """
   <h1>{title}</h1>
   <p class="sub">{subtitle}</p>
   <p class="blurb">{tagline}</p>
-  <p class="blurb">Twelve chapters, {n_ex} sets of exercises with space for your pen, and all the
+  <p class="blurb">{n_ch} chapters, {n_ex} sets of exercises with space for your pen, and all the
   worked answers.</p>
 </section>
 <section class="how">
@@ -386,6 +392,7 @@ def render_book(chapters: list[TabletChapter]) -> str:
     n_ex = sum(len(c.exercises) for c in chapters)
     n_q = sum(len(e.parts) for c in chapters for e in c.exercises)
     front = FRONT.format(title=TITLE, subtitle=SUBTITLE, tagline=BOOK_SUBTITLE + ".", n_ex=n_ex, n_q=n_q,
+                         n_ch=sum(c.chap_id.startswith("ch") for c in chapters),
                          contents=page_of("contents"), index=page_of("exercise-index"))
     return unlink_missing(front + render_contents(chapters) + "\n".join(c.html for c in chapters))
 

@@ -270,6 +270,27 @@ parameters.
 </table>
 </div>
 
+<div class="box interview" id="iq-design">
+  <span class="box-label">An interviewer asks · forty minutes and a whiteboard</span>
+  <p class="iq-question">Design an assistant that answers questions of 2,000 employees about 500,000 internal documents. You have 40 minutes.</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Who asks, and what are the 20 most frequent questions? What does a wrong answer cost? Who can read what? How often do documents change?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Minutes 0 to 5: ask.</strong> Use the questions above, and write the answers on the board. They select the design.</li>
+      <li><strong>Minutes 5 to 10: the test.</strong> 100 real questions, each with its correct document. The baseline is the search that the company has today.</li>
+      <li><strong>Minutes 10 to 20: the drawing.</strong> Documents → chunks with rights → two indexes → fusion → reranker → prompt with sources → an answer, or "not found".</li>
+      <li><strong>Minutes 20 to 28: the numbers.</strong> Ten chunks per document are 5 million vectors, or 20 GB with 1,024 numbers of 4 bytes. Five questions per person are 10,000 per day. With 3,000 input and 300 output tokens at the prices of this chapter, this costs 180 dollars per day.</li>
+      <li><strong>Minutes 28 to 35: the failures.</strong> An old document, two documents that disagree, a forbidden document, a question without an answer, an instruction inside a document.</li>
+      <li><strong>Minutes 35 to 40: the release.</strong> 50 users first. Their questions go into the test. Say which result stops the project.</li>
+    </ol>
+    <p><strong>The trap.</strong> You start with boxes and product names. Then the drawing has no reason, and you cannot defend it. The interviewer wants to hear questions, numbers and a decision that you change when a number changes.</p>
+    <p><strong>The next question: You have two weeks, and not three months. What do you remove?</strong> The reranker, a user interface of your own, and most document types. Do not remove the test, the rights and the sources. Without them, you cannot see an error.</p>
+  </details>
+</div>
+
 <h2>The one-page form</h2>
 
 <p>

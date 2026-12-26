@@ -192,6 +192,27 @@ So one of four such products passes. With 100 questions and the same limit of 80
   </details>
 </div>
 
+<div class="box interview" id="iq-no-labels">
+  <span class="box-label">An interviewer asks · no labeled data</span>
+  <p class="iq-question">We release an AI feature in four weeks, and we have no labeled data. How do you know that it is good enough?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> What does each kind of error cost? Who does this job today, and what do they store? Who can say "stop"?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Make 50 cases in the first week.</strong> Take them from the work of today, and add difficult ones on purpose.</li>
+      <li><strong>Let two persons label 30 of them alone.</strong> If they often disagree, the task is not clear. No model can repair that.</li>
+      <li><strong>Write the checks that need no label:</strong> the format, the evidence, the forbidden acts.</li>
+      <li><strong>Use a model as a judge only after a test</strong> against 40 labels of a person (<a href="#ch04">04</a>).</li>
+      <li><strong>Know what 50 cases can say.</strong> 45 of 50 is 90%, and the interval goes from 82% to 98%.</li>
+      <li><strong>Release in steps:</strong> first in the shadow of the old process, then for 5% of the users. Write the rule that stops it before the release.</li>
+    </ol>
+    <p><strong>The trap.</strong> A model writes the questions and also the answers. Then the test contains what a model finds easy, and your product looks excellent.</p>
+    <p><strong>The next question: After the release, which signal do you watch?</strong> Watch what people do: they correct the text, they ask again, they call a person. Few users click on a thumb, and they are not a random sample. In addition, read 50 random cases per week yourself.</p>
+  </details>
+</div>
+
 <h2>What four builders achieved</h2>
 
 <p>

@@ -191,8 +191,12 @@ setTimeout(() => {
         check('every teaching chapter has a feel-for-the-numbers drill', noFeel.length === 0,
               noFeel.join(', '));
 
+        const noAsk = chapters.filter(id => !doc.querySelector(`#${id} .box.interview`));
+        check('every teaching chapter has an interview question', noAsk.length === 0,
+              noAsk.join(', '));
+
         check('answers stay folded until opened',
-              [...doc.querySelectorAll('.box.sayback details')].every(d => !d.open),
+              [...doc.querySelectorAll('.box.sayback details, .box.interview details')].every(d => !d.open),
               'a details element is open by default');
 
         console.log(`\n${pass} passed, ${fail} failed`);

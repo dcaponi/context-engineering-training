@@ -219,6 +219,26 @@ to D.
   </details>
 </div>
 
+<div class="box interview" id="iq-model-change">
+  <span class="box-label">An interviewer asks · the model goes away</span>
+  <p class="iq-question">Our provider switches off our model in eight weeks. We have 30 prompts in production. How do you move them to a new model?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Which prompts touch money or customers? Do we have tests? Do we store real inputs?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Collect.</strong> Take 200 real inputs for each important prompt, with the output of the old model.</li>
+      <li><strong>Compare in pairs.</strong> Run the unchanged prompt on the new model. Look only at the inputs where the two models disagree.</li>
+      <li><strong>Repair what failed.</strong> First remove sentences that corrected a habit of the old model. Then add definitions and examples.</li>
+      <li><strong>Count more than the accuracy.</strong> Count invalid outputs, tokens and time too. Another model can divide the same text into more tokens.</li>
+      <li><strong>Release one prompt at a time.</strong> Send 5% of the requests to the new model. Keep the old one as the way back until the last day.</li>
+    </ol>
+    <p><strong>The trap.</strong> "The new model is better, so we only change the name." The average can increase while one label or one format breaks. Your customers see the broken one.</p>
+    <p><strong>The next question: You have no tests, and no time to label 6,000 outputs. What now?</strong> Use the old output as the reference. If the models disagree on 15% of 200 inputs, a person reads 30 pairs for this prompt, and not 200.</p>
+  </details>
+</div>
+
 <h2>An output that cannot be invalid</h2>
 
 <p>

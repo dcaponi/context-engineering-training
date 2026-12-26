@@ -273,6 +273,26 @@ The two first stages together need a few milliseconds. The reranker decides the 
 needs one second or more, so the reranker is often acceptable. In a search field that updates at each key, it is not.
 </p>
 
+<div class="box interview" id="iq-new-embeddings">
+  <span class="box-label">An interviewer asks · a new embedding model</span>
+  <p class="iq-question">A new embedding model is first on the public leaderboard. Do we change, and how do we move ten million chunks?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> What is wrong with the results today? Do we have test queries of our own?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Test before you move.</strong> Embed the documents of 200 of your own queries, and a sample of the others. Compare recall@100 in pairs, with an interval.</li>
+      <li><strong>Know the hard rule.</strong> Vectors of two models are not comparable. The query and all documents must use the same model, so you need a complete second index.</li>
+      <li><strong>Calculate.</strong> Ten million chunks of 300 tokens are 3 billion tokens. At 0.10 dollars per million, that is 300 dollars. The tokens are cheap. The test and the change are the work.</li>
+      <li><strong>Move without a stop.</strong> Write new documents into both indexes. Fill the second one in the background. Send real queries to both, and compare.</li>
+      <li><strong>Change one setting, and keep the old index for two weeks.</strong> Store the name of the model with each vector.</li>
+    </ol>
+    <p><strong>The trap.</strong> You replace the vectors step by step in one index. During this time, old and new vectors are mixed. No error occurs, and the results are bad.</p>
+    <p><strong>The next question: Your test shows a gain of one point, and the interval contains zero. What do you do?</strong> Stay. Fusion with BM25 gave a real gain in this chapter, and it did not need new vectors. Test such steps first.</p>
+  </details>
+</div>
+
 <h2>The order in which to build it</h2>
 
 <ol>

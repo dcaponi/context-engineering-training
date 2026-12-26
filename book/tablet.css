@@ -24,7 +24,7 @@
   --library: #333; --spec: #222; --source: #222; --sayback: #444; --feel: #333;
   --accent-soft: #eee; --concept-soft: #eee; --byhand-soft: #eee; --notebook-soft: #eee;
   --warn-soft: #eee; --library-soft: #eee; --spec-soft: #eee; --source-soft: #eee;
-  --sayback-soft: #eee; --feel-soft: #eee; --code-bg: #f2f2f2;
+  --sayback-soft: #eee; --feel-soft: #eee; --interview: #333; --interview-soft: #eee; --code-bg: #f2f2f2;
 }
 
 * { box-sizing: border-box; }
@@ -104,6 +104,9 @@ figcaption { font: 8.5pt/1.4 var(--sans); margin-top: 1.5mm; }
 
 .answer { margin: 0 0 7mm; }
 .ans-head { border-bottom: .8pt solid #000; padding-bottom: 1mm; margin-bottom: 2mm; break-after: avoid; }
+
+.iq-question { font-size: 12pt; font-weight: 600; line-height: 1.4; }
+.iq-hint { font: 8.5pt/1.4 var(--sans); }
 
 /* ---- front matter ------------------------------------------------------ */
 

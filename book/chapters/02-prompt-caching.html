@@ -169,6 +169,26 @@ the same prompt in six ways and measures the part of the input that comes from t
   middle of a conversation, add a message at the end.
 </div>
 
+<div class="box interview" id="iq-slow-start">
+  <span class="box-label">An interviewer asks · four seconds of silence</span>
+  <p class="iq-question">Our assistant needs four seconds until the first word, and the bill for input tokens doubled. Where do you look first?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> How long is the prompt? How many turns has a conversation? What does the provider report about the cache?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Read the hit rate</strong> in the usage fields of the responses. This takes five minutes, and it is the most probable cause.</li>
+      <li><strong>Compare two requests that follow each other</strong>, byte by byte. The first difference is the cause: a date, a request number, a tool list in another order.</li>
+      <li><strong>Say what it is worth.</strong> Take a prompt of 12,000 tokens. If 90% comes from the cache at a tenth of the price, you pay for 2,280 tokens. That is five times less.</li>
+      <li><strong>Divide the time into parts:</strong> the queue, the search, the prefill, the hidden reasoning. The cache decreases only the prefill.</li>
+      <li><strong>Only then</strong> shorten the prompt or select a smaller model.</li>
+    </ol>
+    <p><strong>The trap.</strong> "We use a smaller model." It makes the symptom smaller, it can decrease the quality, and the defect stays in the code.</p>
+    <p><strong>The next question: The hit rate is 95%, and the four seconds are still there. What is it?</strong> It is not the prefill. Look at the work before the model starts to write: a search, a tool call, hidden reasoning, or a queue at the provider.</p>
+  </details>
+</div>
+
 <h2>What it costs</h2>
 
 <p>
