@@ -42,6 +42,7 @@ The words, the symbols and the sources of the book in one place.
     <tr><td><strong>Leave-one-out</strong></td><td>remove one part, measure again, and learn what the part is worth</td><td><a href="#ch13">13</a></td></tr>
     <tr><td><strong>LoRA</strong></td><td>low-rank adaptation, a trained correction made of two thin matrices</td><td><a href="#ch07">07</a></td></tr>
     <tr><td><strong>MCP</strong></td><td>Model Context Protocol, a standard to offer tools and data to applications</td><td><a href="#ch08">08</a></td></tr>
+    <tr><td><strong>Mutation testing</strong></td><td>run a test on versions that are bad on purpose, to test the test</td><td><a href="#ch14">14</a></td></tr>
     <tr><td><strong>nDCG</strong></td><td>a score for a ranking; relevant documents near the top count more</td><td><a href="#ch03">03</a></td></tr>
     <tr><td><strong>NF4</strong></td><td>a 4-bit number format with more values near zero</td><td><a href="#ch07">07</a></td></tr>
     <tr><td><strong>Placebo</strong></td><td>a control that has the form of the treatment, but no content</td><td><a href="#ch13">13</a></td></tr>
@@ -52,6 +53,7 @@ The words, the symbols and the sources of the book in one place.
     <tr><td><strong>RAG</strong></td><td>retrieval-augmented generation: search first, then answer from the results</td><td><a href="#ch04">04</a></td></tr>
     <tr><td><strong>RAGAS</strong></td><td>a set of metrics for RAG systems, made with a language model as the judge</td><td><a href="#ch04">04</a></td></tr>
     <tr><td><strong>Recall@k</strong></td><td>the fraction of the relevant documents that are in the first k results</td><td><a href="#ch03">03</a></td></tr>
+    <tr><td><strong>Referee</strong></td><td>a validator with hidden cases, which the builder of the product does not know</td><td><a href="#ch14">14</a></td></tr>
     <tr><td><strong>Reranker</strong></td><td>a slow, accurate model that sorts a short list again</td><td><a href="#ch05">05</a></td></tr>
     <tr><td><strong>RRF</strong></td><td>reciprocal rank fusion, a method to combine rankings</td><td><a href="#ch05">05</a></td></tr>
     <tr><td><strong>Schema</strong></td><td>a description of the permitted fields and types</td><td><a href="#ch08">08</a></td></tr>
@@ -145,6 +147,14 @@ $$P = p^n \qquad\qquad p > 1 - \frac{C_{ask}}{C_{err}}$$
   <li><a href="https://arxiv.org/abs/2611.20976">Living Context Graphs</a> (2026): a context layer that learns from results, tested with and without its graph</li>
 </ul>
 
+<h3>Part VII. Practice</h3>
+<ul>
+  <li><a href="https://github.com/motherduckdb/mcp-server-motherduck">MCP server for DuckDB and MotherDuck</a>; <a href="https://motherduck.com/product/pricing/">plans of MotherDuck</a></li>
+  <li><a href="https://github.com/Kaelio/ktx">ktx</a> and <a href="https://github.com/Canner/WrenAI">WrenAI</a>: context layers with open source code</li>
+  <li><a href="https://hex.tech/pricing/">Hex</a>, <a href="https://omni.co/free-trial">Omni</a> and <a href="https://docs.databricks.com/aws/en/getting-started/free-edition-limitations.md">Databricks Free Edition</a>: plans, read in December 2026</li>
+  <li><a href="https://docs.cloud.google.com/bigquery/docs/sandbox">BigQuery sandbox</a>: limits of the free project</li>
+</ul>
+
 <h2>The data</h2>
 
 <div class="table-wrap">
@@ -155,6 +165,7 @@ $$P = p^n \qquad\qquad p > 1 - \frac{C_{ask}}{C_{err}}$$
     <tr><td>GSM8K, 100 problems</td><td>01, 06, 07</td><td>MIT</td></tr>
     <tr><td>SciFact</td><td>03, 05</td><td>CC BY-NC 2.0 (not for commercial use)</td></tr>
     <tr><td>Larkfield handbook, questions, tasks, messages, invoices, warehouse</td><td>04, 06 to 09, 11 to 13</td><td>part of this repository; all names are invented</td></tr>
+    <tr><td>Fernlight game data, app code, wiki and tickets</td><td>14, 15</td><td>part of this repository; a random generator made the players and purchases</td></tr>
   </tbody>
 </table>
 </div>

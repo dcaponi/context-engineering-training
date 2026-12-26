@@ -1,7 +1,7 @@
 # The commands of this repository. `uv` is the only requirement.
-.PHONY: notebooks solutions book test tablet
+.PHONY: notebooks solutions book test tablet lab
 
-CHAPTERS = 01 02 03 04 05 06 07 08 09 11 12 10 13
+CHAPTERS = 01 02 03 04 05 06 07 08 09 11 12 10 13 14
 
 notebooks:            ## make the prompt and solution notebooks from notebooks_src/, without a run
 	uv run python tools/make_notebooks.py
@@ -18,3 +18,6 @@ test: book            ## check the fragments, and test the single-page app
 
 tablet:               ## make dist/context-engineering-by-hand.pdf for a reMarkable
 	uv run book/tablet.py
+
+lab:                  ## make lab/data/: the warehouse of the invented studio, in four formats
+	uv run lab/make_data.py

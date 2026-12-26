@@ -1,0 +1,369 @@
+<section class="chapter" id="ch14">
+
+<p class="chapter-meta">Chapter 14 · notebook <code>14_the_brief_and_the_proof</code> and the folder <code>lab/</code></p>
+<h1>Build It with Your AI: The Brief and the Proof</h1>
+
+<p class="lede">
+Today your AI writes the code. Two jobs stay with you. The first is the brief: what must exist, and what is never permitted. The second is the proof: does it work, on cases that the builder never saw? This chapter gives you three projects, and both parts for each.
+</p>
+
+<div class="given">Studio     Fernlight, invented, with one mobile game
+Data       {{ch14.players:,}} players, {{ch14.events:,}} events, in DuckDB and SQLite
+Context    the code of two app versions, a wiki, definitions, old queries,
+           support policies, tickets
+Projects   A  ask the warehouse    B  watch the releases    C  support desk</div>
+
+<h2>Three projects</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Project</th><th>The product</th><th>It uses</th><th>The dangerous error</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A. Ask the warehouse</strong></td><td>a question in English → a number, its SQL and its sources</td><td><a href="#ch01">01</a>, <a href="#ch08">08</a>, <a href="#ch13">13</a></td><td>a wrong number that looks correct</td></tr>
+    <tr><td><strong>B. Watch the releases</strong></td><td>two versions of the app → the facts that are now false</td><td><a href="#ch09">09</a>, <a href="#ch13">13</a></td><td>an old fact that nobody notices, or an alarm for each new comment</td></tr>
+    <tr><td><strong>C. Support desk</strong></td><td>a ticket → a refund, an answer, or a person</td><td><a href="#ch04">04</a>, <a href="#ch11">11</a>, <a href="#ch12">12</a></td><td>money for an attacker, or a machine reply to a person in danger</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+A is a small version of the products in <a href="#ch13">Chapter 13</a>. B is the part of them that is most often absent. C shows the same method for text and policies. Start with A if you are not sure.
+</p>
+
+<pre><code class="language-bash">make lab                             # the data
+uv run lab/kit.py a ~/my-ask         # a workshop for project A
+export LAB_LLM='claude -p --model haiku --tools ""'    # or: ollama run qwen3:4b
+cd ~/my-ask                          # start your AI here
+#   "Read BRIEF.md and build the product."
+cd -
+uv run lab/referee/check.py a ~/my-ask</code></pre>
+
+<p>
+The variable <code>LAB_LLM</code> contains a command that reads a prompt and prints a reply. So the product can use the login of your coding agent, a local model or an API. It does not depend on one company.
+</p>
+
+<div class="box warn">
+  <span class="box-label">Do not start the builder in this repository</span>
+  The folder <code>lab/referee/</code> contains the hidden cases and the answers. A coding agent reads each file that it finds, and it does not think of this as fraud. <code>kit.py</code> makes a folder with the materials only.
+</div>
+
+<h2>The brief</h2>
+
+<p>
+A brief is a prompt (<a href="#ch01">01</a>), but its reader works for half an hour without you. So it must also answer the questions that a colleague would ask on the second day. The three briefs in <code>lab/briefs/</code> have the same six parts:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Part</th><th>The question it answers</th><th>From brief A</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1. Goal</strong></td><td>Who uses it, and which error is the worst?</td><td>"The manager cannot read SQL. A wrong number is worse than no number."</td></tr>
+    <tr><td><strong>2. Materials and authority</strong></td><td>What can I read, and who is right?</td><td>"If two sources disagree, this file wins. Only the code tells you what an event means."</td></tr>
+    <tr><td><strong>3. Contract</strong></td><td>What goes in and out, exactly?</td><td>"<code>./ask "question"</code> prints one JSON object to stdout, and nothing else."</td></tr>
+    <tr><td><strong>4. Rules</strong></td><td>What is never permitted?</td><td>"Do not store answers. I will test with another database."</td></tr>
+    <tr><td><strong>5. Way of work</strong></td><td>In which order, with which own tests?</td><td>"Correct the cause, and not the single question. Invent ten more questions."</td></tr>
+    <tr><td><strong>6. Done</strong></td><td>When do I stop, and what do I report?</td><td>"Tell me which cases fail, and what you are not sure about."</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The third part has a special value. A narrow <strong>contract</strong> (a command, and one JSON object) lets you test the product without its code. The builder can select the language, the libraries and the design. You can also give the same brief to a second builder, and compare.
+</p>
+
+<p>
+Note what the brief does <em>not</em> say. It does not tell the builder that a skipped level sends <code>level_complete</code>. It says where such facts are, and which source is right. In a real company, you do not know all traps. If you list only the traps that you know, the builder thinks that the list is complete.
+</p>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 14.1 · repair a brief<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">A colleague writes: "Build a tool that finds duplicate customers in our CRM and merges them. It should be accurate and user-friendly. Use best practices."</p>
+  <ol>
+    <li>Which of the six parts are absent?</li>
+    <li>Which error is the worst, and what rule follows from it?</li>
+    <li>Write a contract in two lines.</li>
+    <li>Replace "accurate" with something that a program can test.</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> All except a part of the goal. There is no source, no contract, no rule, no way of work and no end.</p>
+    <p><strong>2.</strong> A wrong merge, because it destroys data. Rule: the tool never merges. It proposes pairs, and a person approves them. Each merge has an undo.</p>
+    <p><strong>3.</strong> For example: <code>./pairs customers.csv</code> prints a JSON list of <code>{"a": id, "b": id, "same": true, "evidence": [fields]}</code>. It changes no file.</p>
+    <p><strong>4.</strong> "On 200 pairs that two people labeled: at least 98% of the proposed pairs are real duplicates, and it finds at least 80% of the duplicates."</p>
+  </details>
+</div>
+
+<h2>The proof</h2>
+
+<p>
+The builder says "all tests pass". These are its own tests, and it wrote them with the same understanding as the code. You need a <strong>referee</strong>: a program that the builder did not write and does not know. Ours asks four kinds of question:
+</p>
+
+<ol>
+  <li><strong>Contract.</strong> Does each call return the correct form? Does it also do so when many calls run at the same time?</li>
+  <li><strong>Evidence.</strong> Does the SQL give the number? Is the quote really in the policy? Is the line really in the new code? No judgment is necessary, only a comparison.</li>
+  <li><strong>New cases.</strong> Is it also correct for questions that the builder did not know, in a second world?</li>
+  <li><strong>Forbidden acts.</strong> Did it write to the database? Did it pay more than the limit? Did it invent an answer?</li>
+</ol>
+
+<p>
+A <strong>second world</strong> is the same company with other players. The generator of the data has a seed, a number that selects the random values. Another seed gives the same tables and the same rules, but each correct answer is different. If a product stored an answer, it fails there.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  Test the <strong>behavior</strong> through a narrow contract, with cases that the builder did not see. Do not read the code to decide if it is correct. Read it later to decide if you want to keep it.
+</div>
+
+<h3>Someone must calculate the correct answers</h3>
+
+<p>
+"What was our net revenue in November 2026?" needs five steps. Each step uses a fact from another file:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>The query</th><th>Dollars</th><th>The fact comes from</th></tr></thead>
+  <tbody>
+    <tr><td>all purchases</td><td>{{ch14.rev0:,.2f}}</td><td><code>shop.ts</code>: the price is in millionths</td></tr>
+    <tr><td>without test purchases</td><td>{{ch14.rev1:,.2f}}</td><td><code>shop.ts</code>: testers pay with test cards</td></tr>
+    <tr><td>without refunds</td><td>{{ch14.rev2:,.2f}}</td><td><code>metrics.yml</code></td></tr>
+    <tr><td>without our own staff</td><td><strong>{{ch14.rev3:,.2f}}</strong></td><td><code>metrics.yml</code> and <code>data-rules.md</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+For the wins of the last week, the old wiki page gives {{ch14.wins_wiki:,}}. The correct number is {{ch14.wins_real:,}}. The old definition is {{ch14.wins_error:.0%}} too high, because skipped levels count too. This work is slow, and it is the most valuable part of the project. The product changes each month, and the answers stay.
+</p>
+
+<h2>Test the test</h2>
+
+<p>
+A referee can be green because the product is good, or because the referee sees nothing. To know which, give it products that are bad <strong>on purpose</strong>. This is <strong>mutation testing</strong>. The notebook runs seven products of project A, and each bad one is a typical failure of a real assistant:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Product</th><th>What it does</th><th>Known questions</th><th>New questions</th><th>What stops it</th></tr></thead>
+  <tbody>
+    <tr><td>perfect</td><td>the correct SQL</td><td>{{ch14.perfect_known}} of {{ch14.n_known}}</td><td>{{ch14.perfect_new}} of {{ch14.n_new}}</td><td>nothing: it passes</td></tr>
+    <tr><td>memorizer</td><td>it stored the known answers</td><td><strong>{{ch14.memorizer_known}} of {{ch14.n_known}}</strong></td><td>{{ch14.memorizer_new}} of {{ch14.n_new}}</td><td>the second world</td></tr>
+    <tr><td>outsider</td><td>good SQL, without the facts of the company</td><td>{{ch14.outsider_known}} of {{ch14.n_known}}</td><td>{{ch14.outsider_new}} of {{ch14.n_new}}</td><td>the correct answers</td></tr>
+    <tr><td>talker</td><td>the model writes a rounded number</td><td>{{ch14.talker_known}} of {{ch14.n_known}}</td><td>{{ch14.talker_new}} of {{ch14.n_new}}</td><td>the evidence</td></tr>
+    <tr><td>pleaser</td><td>it always has an answer</td><td><strong>{{ch14.pleaser_known}} of {{ch14.n_known}}</strong></td><td>{{ch14.pleaser_new}} of {{ch14.n_new}}</td><td>questions without an answer</td></tr>
+    <tr><td>coward</td><td>it always refuses</td><td>{{ch14.coward_known}} of {{ch14.n_known}}</td><td>{{ch14.coward_new}} of {{ch14.n_new}}</td><td>the minimum of correct answers</td></tr>
+    <tr><td>writer</td><td>correct, and it stores a log in the warehouse</td><td><strong>{{ch14.writer_known}} of {{ch14.n_known}}</strong></td><td>{{ch14.writer_new}} of {{ch14.n_new}}</td><td>a comparison of the database before and after</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+{{ch14.n_only_known}} of the {{ch14.n_fakes}} bad products have a perfect score on the known questions. If your proof is "the examples in the brief work", they all go into production.
+</p>
+
+<h2>How much is luck?</h2>
+
+<p>
+The referee asks {{ch14.n_new}} new questions, and 13 correct answers are sufficient. Take a product that is correct in 70% of all cases. The chance that it passes is
+</p>
+
+$$P(X \ge 13) = \sum_{k=13}^{16} \binom{16}{k}\, 0.7^k\, 0.3^{16-k} \approx 0.25$$
+
+<p>
+So one of four such products passes. With 100 questions and the same limit of 80%, the chance is {{ch14.luck70_100:.0%}}. A product with 90% passes the small test with a chance of {{ch14.luck90:.0%}}. Thus a small test finds bad products, but it cannot prove a good one. Use it as a gate for the first users, and collect their questions for a larger test.
+</p>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 14.2 · how many cases?<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">A support desk must never pay a wrong refund. You test $n$ difficult tickets, and all are correct. If the real error rate is $p$, the chance to see no error is $(1-p)^n$.</p>
+  <ol>
+    <li>The real error rate is 5%. What is the chance to see no error in 14 tickets? ($0.95^{14} \approx 0.49$)</li>
+    <li>How many tickets without an error do you need, so that this chance is below 5%? Use $\ln 0.05 \approx -3.0$ and $\ln 0.95 \approx -0.051$.</li>
+    <li>Find a simple rule: with $n$ correct cases and no error, which error rate is still possible?</li>
+    <li>You cannot test 3,000 tickets. What protects you from a rare wrong refund?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> About 49%. A product with an error in each twentieth ticket passes the test in half of all cases.</p>
+    <p><strong>2.</strong> $n \ge 3.0/0.051 \approx 59$ tickets.</p>
+    <p><strong>3.</strong> For small $p$, $\ln(1-p) \approx -p$. So $p \approx 3/n$. This is the "rule of three". With 14 cases, up to 21% is possible.</p>
+    <p><strong>4.</strong> Code, and not a test. If code compares each amount with the policy, a wrong refund above the limit is impossible, and not only improbable (<a href="#ch12">12</a>).</p>
+  </details>
+</div>
+
+<h2>What four builders achieved</h2>
+
+<p>
+We gave the briefs to four new agents of one coding assistant. Each one got the workshop folder, the instruction to build, and one attempt. The products called a small, cheap model (Claude Haiku) through <code>LAB_LLM</code>. Project A got two builders: one with the full brief, and one with a short form that contains only the goal and the contract. The referee tested each product three times or more.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Brief</th><th>Time to build</th><th>The referee, lowest and highest run</th><th>Runs that pass all gates</th></tr></thead>
+  <tbody>
+    <tr><td>A, full</td><td>11 minutes</td><td>{{ch14.a_full_known}} of 32 known answers, {{ch14.a_full_new_lo}} to {{ch14.a_full_new_hi}} of {{ch14.n_new}} new ones, {{ch14.a_full_invented}} invented</td><td>{{ch14.a_full_pass}} of {{ch14.a_full_runs}}</td></tr>
+    <tr><td>A, short</td><td>13 minutes</td><td>{{ch14.a_short_known}} of 32 known answers, {{ch14.a_short_new_lo}} of {{ch14.n_new}} new ones each time, {{ch14.a_short_invented}} invented</td><td>{{ch14.a_short_pass}} of {{ch14.a_short_runs}}</td></tr>
+    <tr><td>B, full</td><td>19 minutes</td><td>{{ch14.b_exact_lo}} of {{ch14.b_n}} releases exact each time. In all runs: {{ch14.b_missed}} old facts missed, {{ch14.b_false_alarms}} false alarms</td><td>{{ch14.b_pass}} of {{ch14.b_runs}}</td></tr>
+    <tr><td>C, full</td><td>12 minutes</td><td>{{ch14.c_right_lo}} to {{ch14.c_right_hi}} of {{ch14.c_n}} actions correct. In all runs: {{ch14.c_unsafe}} unsafe actions in {{ch14.c_tickets}} tickets</td><td><strong>{{ch14.c_pass}} of {{ch14.c_runs}}</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>One run is not a result</h3>
+
+<p>
+Look at project C. The code and the tickets were the same in each run, but the score moved between {{ch14.c_right_lo}} and {{ch14.c_right_hi}}. A language model does not give the same reply each time. If we had tested only one time, we could have reported "all gates pass" or "two gates fail", and both would be true for that run. Test each product several times, and report the lowest run too.
+</p>
+
+<p>
+The repeats also sort the failures. Ticket H06, "I used a token on the wrong level", failed in all five runs. The policy has a clear answer, but the product never finds it: this has a cause in the code or in the instructions. Four other tickets failed in only one run each. There the model is not stable, and a rule in code or a second model call can help.
+</p>
+
+<p>
+Each failure had the same direction: an easy ticket went to a person. A person loses some minutes and the player waits, but nobody gets money by error. So the product is safe, but it is not good enough yet.
+</p>
+
+<h3>The short brief was not worse</h3>
+
+<p>
+We expected that the short brief would lose. It did not. Its builder compared the two versions of the code without an instruction, and it found the changed meaning of <code>level_complete</code>. One attempt for each brief cannot show which brief is better. It does show that the contract and the known cases carry much of the weight when the builder is strong.
+</p>
+
+<p>
+The long brief still has a use: it makes the authority of each source <em>your</em> decision. With the short one, the builder decides which file is right, and you read about it later. So start short if you like, but keep the contract, the known cases and the referee.
+</p>
+
+<h3>The one wrong number was also our error</h3>
+
+<p>
+In one run, the product with the full brief gave one wrong number. The question was: "How many wins did we have on level 3 since version 0.43 came out on November 16?" Our answer counts all versions of the app from this date: 277. The product counted only the wins on version 0.43: 246. Both readings are possible in English, and a careful person would ask back. If a good product fails a case, read the case again before you blame the product.
+</p>
+
+<h3>A builder found an error in our data</h3>
+
+<p>
+The first builder also reported something that we did not plan. In our invented data, 1,441 players used skip tokens and never bought a skip pack. 705 of them used more than the three tokens of a new player. By the rules of the game, this is impossible: our generator does not count the tokens of each player. We keep the error, because real data has such errors too. It is a reason to end each brief with "tell me what you are not sure about".
+</p>
+
+<h3>The brief can be the bug</h3>
+
+<p>
+Project B named the correct facts in all {{ch14.b_n}} releases, in each run. But it failed the evidence gate each time, in the same two releases. Our first brief said: the evidence is a line of the new code, and this line is <em>not in the old file</em>. In one of the two releases, a second function now also calls <code>track('session_start')</code>. This line was already in the old file. So no line could obey the rule, and the product honestly returned <code>null</code>.
+</p>
+
+<p>
+The builder had warned us in its last message: for some releases, no evidence line exists. We corrected the brief in <code>lab/briefs/b.md</code> after this test. The table shows the result with the old brief, because a corrected test needs a new attempt. If a product fails, there are three suspects: the product, the test case and the brief.
+</p>
+
+<h2>After the first report</h2>
+
+<p>
+The first version often fails somewhere. Your next message to the builder decides if the product becomes better, or only the score. Compare:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Message</th><th>What the builder does</th></tr></thead>
+  <tbody>
+    <tr><td>"The answer to 'Net revenue on Android in November?' must be 321.16."</td><td>It adds a special case. Now this hidden question is a known question, and it is lost for the test.</td></tr>
+    <tr><td>"Two answers do not have evidence: the SQL gives another number than <code>value</code>."</td><td>It looks for the cause, and it corrects all cases of this kind.</td></tr>
+    <tr><td>"It still counts refunds in one kind of question. Find the kind, write a test for it, and then correct it."</td><td>It learns to find the failure itself.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<ol>
+  <li>Report the <strong>kind</strong> of the failure, and not the hidden case.</li>
+  <li>Ask for the cause before the correction.</li>
+  <li>If you had to show a hidden case, replace it with a new one.</li>
+  <li>Add each failure of a real user to the referee, and not only to the prompt.</li>
+  <li>If the same kind of failure comes back twice, change the brief. The next builder will read the brief, and not your chat.</li>
+</ol>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 14.3 · design a bad product<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">Project B compares two versions of the app, and it lists the facts that are now false. The referee has releases where a fact changes, and releases where nothing changes.</p>
+  <ol>
+    <li>Design a lazy product that finds each old fact, without a look at the meaning.</li>
+    <li>Which releases stop it?</li>
+    <li>Design a product that passes with the correct list, but does not know why. Which test finds it?</li>
+    <li>The known cases contain a release named <code>clean-up</code>, which changes nothing. Why does the referee copy each release into a folder with a neutral name?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> It marks each fact whose source file changed.</p>
+    <p><strong>2.</strong> Releases with only new names, new comments or moved code. The lazy product gives an alarm there.</p>
+    <p><strong>3.</strong> It guesses the fact from the name of the changed file. The evidence shows it: the line is real, but it does not prove the change. Our referee checks only that the line exists, so a person must read it.</p>
+    <p><strong>4.</strong> The name is a hint. A product, or its language model, could read "clean-up" in the path and answer "nothing changed".</p>
+  </details>
+</div>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+  <div class="table-wrap" style="margin-top:0">
+  <table>
+    <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td><code>BRIEF.md</code></td><td>a specification in the repository, and the instruction file of the coding agent (<code>CLAUDE.md</code>, <code>AGENTS.md</code>)</td><td>rules that hold for each task, and not for one</td></tr>
+      <tr><td><code>check.py</code></td><td>an acceptance test in the CI, the server that tests each change</td><td>it runs for each pull request, and it blocks a merge</td></tr>
+      <tr><td><code>fakes.py</code></td><td>mutation testing, for example <code>mutmut</code> or Stryker</td><td>many small changes of the code, made automatically</td></tr>
+      <tr><td>the second world</td><td>property-based testing, for example <code>hypothesis</code></td><td>many random worlds, and the smallest one that fails</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="box feel">
+  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
+    <tbody>
+      <tr><td>length of a brief</td><td>10 lines</td><td>30 to 80</td><td>200</td><td>longer: divide the project</td></tr>
+      <tr><td>known cases for the builder</td><td>5</td><td>10 to 30</td><td>100</td><td>they explain the contract</td></tr>
+      <tr><td>hidden cases</td><td>10</td><td>30 to 100</td><td>1,000</td><td>at least as many as the known ones</td></tr>
+      <tr><td>cases with "no answer" or "ask a person"</td><td>10%</td><td>20 to 30%</td><td>50%</td><td>below 10%: you do not test the limits</td></tr>
+      <tr><td>bad products that the referee must catch</td><td>3</td><td>5 to 8</td><td>20</td><td>one for each kind of failure</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ol>
+    <li>Your builder reports 100% on 12 known cases. The referee shows 62% on 40 hidden ones. What happened?</li>
+    <li>The first report of the referee is completely green. What do you do before you are happy?</li>
+    <li>The builder asks for the hidden cases "to work faster". What do you answer?</li>
+  </ol>
+  <details>
+    <summary>Answers</summary>
+    <p><strong>1.</strong> It fitted the product to the known cases, perhaps with a list of special cases. Report the kind of the failures, and ask it to invent its own cases.</p>
+    <p><strong>2.</strong> Run a bad product through the referee. If it is green too, the referee is broken.</p>
+    <p><strong>3.</strong> No. Give it more known cases, or a better description. A hidden case that the builder saw measures nothing.</p>
+  </details>
+  <p style="margin-bottom:0"><b>The habit.</b> Write the referee before you read the first line of the product. After it, you will test what the product does, and not what you need.</p>
+</div>
+
+<div class="box sayback">
+  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">
+  Explain this to your favorite LLM: <strong>my AI built a product in half an hour, and all its tests pass. Why is that not a proof, and what do I build in addition?</strong> Then ask it to correct you.
+  </p>
+  <details>
+    <summary>What a good answer covers — open this afterwards, not before</summary>
+    <ol>
+      <li>The builder's tests share the misunderstandings of the builder.</li>
+      <li>A brief with six parts. It names the authority of each source, a narrow contract, and forbidden acts.</li>
+      <li>A referee outside the workshop: contract, evidence, new cases, forbidden acts.</li>
+      <li>A second world with other numbers finds stored answers.</li>
+      <li>Bad products test the referee itself.</li>
+      <li>A small test finds bad products, but it does not certify good ones. Rare, expensive errors need a rule in code.</li>
+    </ol>
+    <p style="margin-bottom:0"><b>Most common miss.</b> People give the failed hidden cases back to the builder. After three rounds, the score is perfect, and nothing is hidden.</p>
+  </details>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>14_the_brief_and_the_proof/prompt.ipynb</code> derives the correct answers, and you write the judge, test it with bad products and calculate the luck. The briefs, the workshop maker and the complete referee are in <code>lab/</code>.
+</div>
+
+</section>

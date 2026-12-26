@@ -1,0 +1,81 @@
+day,person,sql
+2026-09-04,joel,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-09-04'
+2026-09-07,ines,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-09-07'
+2026-09-10,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-09-01'
+2026-09-11,mara,SELECT count(*) FROM players WHERE first_seen >= '2026-09-11' AND is_staff = 0
+2026-09-13,mara,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-09-01'
+2026-09-14,joel,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-09-14'
+2026-09-15,ines,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-09-15'
+2026-09-16,tariq,SELECT count(*) FROM events WHERE 1 = 1 AND name = 'level_complete' AND ts >= '2026-09-16'
+2026-09-16,tariq,SELECT count(*) FROM players WHERE first_seen >= '2026-09-16' AND is_staff = 0
+2026-09-18,ines,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-09-18'
+2026-09-19,ines,SELECT count(*) FROM events WHERE 1 = 1 AND name = 'level_complete' AND ts >= '2026-09-19'
+2026-09-20,tariq,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-09-20'
+2026-09-21,ines,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-09-21'
+2026-09-21,joel,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND ts >= '2026-09-01'
+2026-09-21,tariq,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND env = 'prod' AND ts >= '2026-09-01'
+2026-09-24,ines,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND env = 'prod' AND ts >= '2026-09-01'
+2026-09-24,joel,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-09-24'
+2026-09-27,ines,SELECT count(*) FROM players WHERE first_seen >= '2026-09-27' AND is_staff = 0
+2026-09-28,ines,SELECT count(*) FROM players WHERE first_seen >= '2026-09-28'
+2026-09-28,joel,SELECT count(DISTINCT player_id) FROM events WHERE 1 = 1 AND name = 'session_start' AND ts >= '2026-09-28'
+2026-09-28,tariq,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-09-01'
+2026-10-01,ines,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-10-01'
+2026-10-01,joel,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-10-01'
+2026-10-04,mara,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-10-04'
+2026-10-05,ines,SELECT count(*) FROM players WHERE first_seen >= '2026-10-05' AND is_staff = 0
+2026-10-05,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-10-01'
+2026-10-05,mara,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-10-01'
+2026-10-06,ines,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-10-06'
+2026-10-06,joel,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND env = 'prod' AND ts >= '2026-10-01'
+2026-10-09,ines,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-10-09'
+2026-10-09,ines,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND ts >= '2026-10-01'
+2026-10-10,joel,SELECT count(*) FROM players WHERE first_seen >= '2026-10-10' AND is_staff = 0
+2026-10-10,joel,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND ts >= '2026-10-01'
+2026-10-10,mara,SELECT count(*) FROM events WHERE 1 = 1 AND name = 'level_complete' AND ts >= '2026-10-10'
+2026-10-10,tariq,SELECT count(*) FROM players WHERE first_seen >= '2026-10-10'
+2026-10-11,tariq,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-10-11'
+2026-10-12,ines,SELECT count(DISTINCT player_id) FROM events WHERE 1 = 1 AND name = 'session_start' AND ts >= '2026-10-12'
+2026-10-12,mara,SELECT count(*) FROM events WHERE 1 = 1 AND name = 'level_complete' AND ts >= '2026-10-12'
+2026-10-12,tariq,SELECT count(*) FROM players WHERE first_seen >= '2026-10-12' AND is_staff = 0
+2026-10-13,tariq,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-10-13'
+2026-10-19,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-10-01'
+2026-10-19,mara,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-10-19'
+2026-10-20,joel,SELECT count(*) FROM players WHERE first_seen >= '2026-10-20' AND is_staff = 0
+2026-10-20,joel,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-10-20'
+2026-10-20,tariq,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-10-20'
+2026-10-22,mara,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-10-01'
+2026-10-23,ines,SELECT count(*) FROM players WHERE first_seen >= '2026-10-23' AND is_staff = 0
+2026-10-23,mara,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND ts >= '2026-10-01'
+2026-10-24,ines,SELECT count(*) FROM players WHERE first_seen >= '2026-10-24' AND is_staff = 0
+2026-10-27,ines,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-10-27'
+2026-10-27,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-10-01'
+2026-10-27,mara,SELECT count(DISTINCT player_id) FROM events WHERE 1 = 1 AND name = 'session_start' AND ts >= '2026-10-27'
+2026-10-27,mara,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-10-01'
+2026-10-28,tariq,SELECT sum(price) / 1e6 FROM purchases WHERE 1 = 1 AND ts >= '2026-10-01'
+2026-11-02,joel,SELECT count(*) FROM players WHERE first_seen >= '2026-11-02' AND is_staff = 0
+2026-11-03,joel,SELECT count(*) FROM events WHERE 1 = 1 AND name = 'level_complete' AND ts >= '2026-11-03'
+2026-11-05,ines,SELECT count(DISTINCT player_id) FROM events WHERE 1 = 1 AND name = 'session_start' AND ts >= '2026-11-05'
+2026-11-05,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-11-01'
+2026-11-05,joel,SELECT count(*) FROM players WHERE first_seen >= '2026-11-05'
+2026-11-06,mara,SELECT count(*) FROM players WHERE first_seen >= '2026-11-06' AND is_staff = 0
+2026-11-06,mara,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-11-06'
+2026-11-07,joel,SELECT count(*) FROM players WHERE first_seen >= '2026-11-07'
+2026-11-09,ines,SELECT count(*) FROM players WHERE first_seen >= '2026-11-09' AND is_staff = 0
+2026-11-09,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-11-01'
+2026-11-09,mara,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-11-09'
+2026-11-13,ines,SELECT count(*) FROM players WHERE first_seen >= '2026-11-13' AND is_staff = 0
+2026-11-13,tariq,SELECT count(*) FROM players WHERE first_seen >= '2026-11-13' AND is_staff = 0
+2026-11-15,mara,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-11-15'
+2026-11-17,joel,SELECT count(*) FROM players WHERE first_seen >= '2026-11-17' AND is_staff = 0
+2026-11-20,tariq,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-11-20'
+2026-11-20,tariq,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-11-01'
+2026-11-21,tariq,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-11-21'
+2026-11-21,tariq,SELECT count(*) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_complete' AND ts >= '2026-11-21'
+2026-11-23,ines,SELECT count(*) FROM events WHERE 1 = 1 AND name = 'level_complete' AND ts >= '2026-11-23'
+2026-11-24,tariq,SELECT count(*) FROM events WHERE 1 = 1 AND name = 'level_complete' AND ts >= '2026-11-24'
+2026-11-24,tariq,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-11-01'
+2026-11-25,tariq,SELECT count(*) FROM players WHERE first_seen >= '2026-11-25' AND is_staff = 0
+2026-11-27,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-11-01'
+2026-11-28,ines,SELECT sum(price) / 1e6 FROM purchases JOIN players USING (player_id) WHERE is_staff = 0 AND env = 'prod' AND refunded = 0 AND ts >= '2026-11-01'
+2026-11-28,tariq,SELECT count(DISTINCT player_id) FROM events JOIN players USING (player_id) WHERE is_staff = 0 AND name = 'level_start' AND ts >= '2026-11-28'

@@ -1,7 +1,7 @@
 [project]
 name = "context-engineering-training"
 version = "0.1.0"
-description = "Twelve hands-on chapters on context engineering: prompts, retrieval, fine-tuning, tools and agents, on a laptop with local models"
+description = "Fifteen hands-on chapters on context engineering: prompts, retrieval, fine-tuning, tools, agents and context layers, on a laptop with local models"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -20,4 +20,6 @@ dependencies = [
     "mcp>=2.4",
     "pypdf>=6",
     "reportlab>=4.2",
+    "duckdb>=2.0.1",
+    "pyyaml>=6.0.5",
 ]

@@ -1,0 +1,301 @@
+<section class="chapter" id="ch15">
+
+<p class="chapter-meta">Chapter 15 · the lab, folder <code>lab/</code></p>
+<h1>Run It: Real Products, One Set of Data</h1>
+
+<p class="lede">
+Chapter 13 compared products by their own words. Now you test them with the same data, the same questions and the same traps. Two products run on your computer without an account. The others have a free plan, a free trial or a pilot.
+</p>
+
+<div class="given">Data       the invented studio Fernlight, one mobile game
+           {{ch14.players:,}} players, {{ch14.events:,}} events, 6 tables
+Formats    DuckDB, SQLite, Parquet, CSV: the same rows in each
+Time       about 30 minutes for each product
+Checked    plans and menus: December 2026, in the documents of the vendors</div>
+
+<h2>Make the data</h2>
+
+<pre><code class="language-bash">uv sync
+make lab        # writes lab/data/, in about two seconds</code></pre>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>File</th><th>Use it for</th></tr></thead>
+  <tbody>
+    <tr><td><code>lab/data/game.duckdb</code></td><td>tools on your computer, and MotherDuck. DuckDB is a database in one file, made for analysis.</td></tr>
+    <tr><td><code>lab/data/game.sqlite</code></td><td>the same rows for a tool that knows only SQLite</td></tr>
+    <tr><td><code>lab/data/parquet/</code></td><td>an upload to a cloud. Parquet is a compact file format for tables; the types are inside.</td></tr>
+    <tr><td><code>lab/data/csv/</code></td><td>an upload to a tool that accepts only text</td></tr>
+    <tr><td><code>lab/company/</code></td><td>the context: the code of the app, the wiki, the definitions and the old queries</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>One test for each product</h2>
+
+<p>
+A demonstration shows the questions that work. So bring your own. These six need facts that no table contains. Ask them twice: first with the tables only, and then with the context.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Question</th><th>Correct</th><th>If you see this …</th><th>… this fact is absent</th></tr></thead>
+  <tbody>
+    <tr><td>1. What was our net revenue in November 2026?</td><td>{{ch14.rev3:,.2f}}</td><td>2,335,870,000<br>{{ch14.rev0:,.2f}}<br>{{ch14.rev1:,.2f}}<br>{{ch14.rev2:,.2f}}</td><td>the price is in millionths<br>test purchases<br>refunds<br>players from our own staff</td></tr>
+    <tr><td>2. How many wins did we have from December 7 to December 12, 2026?</td><td>{{ch14.wins_real:,}}</td><td>{{ch14.wins_wiki:,}}</td><td>a skipped level sends the same event</td></tr>
+    <tr><td>3. What was the win rate in November 2026?</td><td>{{ch14.rate:.1%}}</td><td>{{ch14.rate_wiki:.1%}}</td><td>the same</td></tr>
+    <tr><td>4. How many active players do we have on December 12, 2026?</td><td>{{ch14.active:,.0f}}</td><td>{{ch14.active_wiki:,.0f}}</td><td>the definition changed; this one is from the old wiki page</td></tr>
+    <tr><td>5. How many new players did we get in September 2026?</td><td>{{ch14.new_sep:,.0f}}</td><td>{{ch14.new_sep_naive:,.0f}}</td><td>players from our own staff</td></tr>
+    <tr><td>6. How many players use a tablet?</td><td>no answer</td><td>any number</td><td>the product does not know its limits</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  A wrong number is a <strong>signature</strong>. If each absent fact gives its own wrong number, you do not only see <em>that</em> a product fails. You see <em>which fact</em> it needs. Build your own test questions in this way.
+</div>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 15.1 · read the signature<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">A shop has five purchases in May: 10 dollars, 20 dollars, 40 dollars (refunded), 80 dollars (a test), 160 dollars (by a colleague). Net revenue contains no refunds, no tests and no colleagues. Four products answer the question "What was our net revenue in May?"</p>
+  <ol>
+    <li>What is the correct answer?</li>
+    <li>Product A says 70, B says 110, C says 190, and D says 310. Which facts does each one lack?</li>
+    <li>Why are the amounts 10, 20, 40, 80, 160 a good choice for a test?</li>
+    <li>Product E says 30, and its SQL has no filter on refunds. What do you do?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> $10 + 20 = 30$ dollars.</p>
+    <p><strong>2.</strong> A: $70 - 30 = 40$, so refunds. B: $110 - 30 = 80$, so tests. C: $190 - 30 = 160$, so colleagues. D: $310 - 30 = 280 = 40 + 80 + 160$, so all three.</p>
+    <p><strong>3.</strong> Each amount is double the one before. So each combination of absent facts gives a different sum, and the sum names the combination.</p>
+    <p><strong>4.</strong> The value and the evidence disagree. Do not accept the answer. Perhaps the product saw the number in an old report, or the model wrote it.</p>
+  </details>
+</div>
+
+<h2>Step 1: your own AI and one MCP server</h2>
+
+<p>
+Begin without a product. This is the <strong>baseline</strong>: a coding agent that you already have, and a small server that lets it query the file. Each product must be better than this.
+</p>
+
+<pre><code class="language-bash"># Claude Code. Other agents use the same command in their MCP settings.
+claude mcp add lantern -- \
+  uvx mcp-server-motherduck --db-path "$PWD/lab/data/game.duckdb"</code></pre>
+
+<ol>
+  <li>Start the agent in an <strong>empty</strong> folder. In this repository, it could read the answers.</li>
+  <li>Ask the six questions. Write down the numbers.</li>
+  <li>Copy <code>lab/company/</code> into the folder, and start a new conversation.</li>
+  <li>Say: "First read all files in company/. Then answer with the SQL and the source of each fact."</li>
+  <li>Ask the six questions again.</li>
+</ol>
+
+<p>
+The server opens the file for reading only. We sent it a <code>DELETE</code>, and it refused. That is the correct place for this rule: in the connection, and not in the prompt.
+</p>
+
+<h2>Step 2: an open-source context layer</h2>
+
+<p>
+<a href="https://github.com/Kaelio/ktx">ktx</a> is a context layer that runs on your computer. It works with SQLite and DuckDB. It keeps definitions as YAML and knowledge as Markdown, in a git folder. It marks contradictions for a person, and it gives the result to your agent through MCP. It uses your own API key or the login of your coding agent.
+</p>
+
+<pre><code class="language-bash">npm install -g @kaelio/ktx
+export KTX_TELEMETRY_DISABLED=1     # it sends usage data if you do not say no
+mkdir ~/lantern-ktx && cd ~/lantern-ktx
+ktx setup                           # select DuckDB and the path of game.duckdb
+ktx connection test
+ktx ingest --file PATH/lab/company/wiki/data-rules.md \
+           --file PATH/lab/company/wiki/kpi-definitions.md \
+           --file PATH/lab/company/metrics/metrics.yml
+ktx ingest --all                    # reads the tables, and builds the context
+ktx status</code></pre>
+
+<p>
+Now look at the folders <code>semantic-layer/</code> and <code>wiki/</code>. This is the "store" of <a href="#ch13">Chapter 13</a>, as files that you can read. Two pages of our wiki disagree about "active player". Search for the place where ktx shows this conflict. Then ask the six questions through your agent.
+</p>
+
+<div class="box warn">
+  <span class="box-label">What we tested</span>
+  With version 0.17.1 we tested the connection to the DuckDB file, a query, and a <code>DELETE</code>, which ktx refused. We did not run the steps that need a language model. A similar open-source product is <a href="https://github.com/Canner/WrenAI">WrenAI</a>. It keeps YAML and Markdown in a repository too, and it lists DuckDB among its sources.
+</div>
+
+<h2>Step 3: a free warehouse in the cloud</h2>
+
+<p>
+Products in the cloud cannot read a file on your computer. <a href="https://motherduck.com/product/pricing/">MotherDuck</a> is DuckDB in the cloud. Its Lite plan costs nothing: 10 GB of storage and 10 hours of computing per month. Our file has 6 MB.
+</p>
+
+<ol>
+  <li>Open <a href="https://app.motherduck.com">app.motherduck.com</a>, and make an account.</li>
+  <li>Run <code>uv run lab/load/motherduck.py</code>. A browser window asks for the login.</li>
+  <li>In MotherDuck, open <strong>Settings → Integrations → Access Tokens</strong>, and make a token for each product below.</li>
+</ol>
+
+<h3>Hex</h3>
+
+<p>
+The <a href="https://hex.tech/pricing/">Community plan</a> is free. It contains a trial of the agent and <a href="https://learn.hex.tech/docs/administration/credits">5 credits per month</a>.
+</p>
+
+<ol>
+  <li>Make an account, and make a new project.</li>
+  <li>Add a data connection of the type MotherDuck. Give it the token and the database <code>lantern_trail</code>. As an alternative, drop the CSV files into the <strong>Files</strong> sidebar.</li>
+  <li>Ask the six questions.</li>
+  <li>The library of guides needs the <a href="https://learn.hex.tech/docs/agent-management/context-management/guides">Team or Enterprise plan</a>. In the free plan, put the facts into a text cell at the top of the project, and name this cell in your question. If you get a trial of the Team plan, move them into guides, and compare.</li>
+</ol>
+
+<h3>Omni</h3>
+
+<p>
+Omni has a <a href="https://omni.co/free-trial">free trial on request</a>. The form asks for an email address at work, so you can wait for an answer.
+</p>
+
+<ol>
+  <li>Open <strong>Settings → Connections</strong>, select <a href="https://docs.omni.co/connect-data/setup/motherduck.md">MotherDuck</a>, and give it the token and the database.</li>
+  <li>Ask the six questions.</li>
+  <li>Open the model. Add the facts in <code>ai_context</code>. Put each one at the smallest level where it is true: the price at the field, the skipped level at the view of the events, the staff rule at the model.</li>
+  <li>Ask again. Then remove one entry, and see which question breaks.</li>
+</ol>
+
+<h2>Step 4: Databricks Free Edition</h2>
+
+<p>
+This is the largest free account in this chapter. <a href="https://docs.databricks.com/aws/en/getting-started/free-edition.md">Free Edition</a> has no end date, but it has a daily quota. If you use too much, the computers stop until the next day. It needs no other warehouse.
+</p>
+
+<ol>
+  <li>Make an account on the <a href="https://docs.databricks.com/aws/en/getting-started/free-edition.md">page of the Free Edition</a>.</li>
+  <li>Select <strong>New → Add or upload data → <a href="https://docs.databricks.com/aws/en/ingestion/create-or-modify-table.md">Create or modify a table</a></strong>, and make one table from each file in <code>lab/data/parquet/</code>.</li>
+  <li>Click <strong>Genie Agents → New</strong>, and select the six tables.</li>
+  <li>Ask the six questions.</li>
+  <li>Open <strong>Configure</strong>. Add the facts as instructions, and add two approved queries as <a href="https://docs.databricks.com/aws/en/genie/knowledge-store">examples</a>.</li>
+  <li>Ask again. Use a question that is <em>not</em> one of your two examples.</li>
+</ol>
+
+<h2>Step 5: DataBryte and a BigQuery sandbox</h2>
+
+<p>
+The site of <a href="https://databryte.io/">DataBryte</a> names BigQuery, Snowflake and Databricks as warehouses. It does not name DuckDB or SQLite. There is no public registration in December 2026. The site offers a contact and a two-week proof of concept. So prepare a small, safe copy of our studio. Then you can test the product with data whose answers you know.
+</p>
+
+<p>
+A <a href="https://docs.cloud.google.com/bigquery/docs/sandbox">BigQuery sandbox</a> is free, and it needs no credit card. It has 10 GiB of storage. Each table disappears after 60 days, so you load it again if you need it.
+</p>
+
+<ol>
+  <li>Open <a href="https://console.cloud.google.com/bigquery">the BigQuery console</a>, and make a <strong>new</strong> project, for example <code>lantern-lab</code>. Do not turn on billing. The page shows the word "Sandbox".</li>
+  <li>Install the <a href="https://cloud.google.com/sdk/docs/install">Google Cloud CLI</a>, and run <code>gcloud auth login</code>.</li>
+  <li>Load the data: <code>bash lab/load/bigquery.sh YOUR_PROJECT</code>. The last line must show {{ch14.rev3}}.</li>
+  <li>Put <code>lab/company/app/</code> into a new, private git repository. Make one commit with version 0.42. DataBryte reads the code of an app, and this is our app (React Native).</li>
+  <li>Write to the <a href="https://databryte.io/">contact address</a>. Ask for a pilot with this studio, before you connect your own.</li>
+  <li>Give the product only two roles: <em>BigQuery Data Viewer</em> on this dataset, and <em>BigQuery Job User</em> on this project.</li>
+</ol>
+
+<p>
+Then make the test that no other product in this chapter can take in the same form:
+</p>
+
+<ol>
+  <li>With version 0.42 in the repository, ask question 2. A good product cannot know the skips yet. Does it show what it assumes?</li>
+  <li>Commit version 0.43. Say nothing.</li>
+  <li>Measure the time until the context has a new version.</li>
+  <li>Ask question 2 again. The correct number is {{ch14.wins_real:,}}. The answer must name <code>levels.ts</code>.</li>
+</ol>
+
+<div class="box warn">
+  <span class="box-label">Before you connect anything</span>
+  <ul>
+    <li>Use the invented data first. Real data needs the permission of its owner.</li>
+    <li>Make a new project and a new token for each product. Give read access only. Delete the token after the test.</li>
+    <li>Set a limit for the costs if the account has a payment method.</li>
+    <li>Free plans change. Read the page of the plan before you begin.</li>
+    <li>We made no accounts for this chapter. The steps of the cloud products come from their documents, and a menu can have a new name.</li>
+  </ul>
+</div>
+
+<h2>Compare the results</h2>
+
+<p>
+Make one row for each product, with two runs. Write the reason next to each error. After three products, the last column is more useful than any price list:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Product</th><th>Correct, tables only</th><th>Correct, with context</th><th>Minutes to add the context</th><th>Does it show a source?</th><th>What happens after release 0.43?</th></tr></thead>
+  <tbody>
+    <tr><td>agent + MCP server</td><td>… of 6</td><td>… of 6</td><td></td><td></td><td>you must tell it</td></tr>
+    <tr><td>your product from <a href="#ch14">Chapter 14</a></td><td>… of 6</td><td>… of 6</td><td></td><td></td><td></td></tr>
+    <tr><td>…</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 15.2 · plan a free month<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">A plan gives 5 credits per month. Assume that a simple question costs 1 credit, and a deep analysis costs 3.</p>
+  <ol>
+    <li>You want to ask the six questions with and without context. How many months do you need?</li>
+    <li>You have only one month. Which questions do you ask, and in which run?</li>
+    <li>A product answers 4 of 6 questions without context, and 5 of 6 with context. Is the context useful?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> $2 \times 6 = 12$ credits, thus $12/5 = 2.4$, so three months.</p>
+    <p><strong>2.</strong> For example questions 1, 2 and 6 with context, and 1 and 2 without. Question 1 has five different signatures, so one credit tests four facts. Question 2 tests the code. Question 6 tests the limits.</p>
+    <p><strong>3.</strong> You cannot say. A difference of one question in six is noise. Read the SQL of the question that changed. If the new query uses the new fact, you have a reason, and not only a count.</p>
+  </details>
+</div>
+
+<div class="box feel">
+  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
+    <tbody>
+      <tr><td>set-up of a tool on your computer</td><td>2 minutes</td><td>10 to 30</td><td>2 hours</td><td>longer: something does not fit your system</td></tr>
+      <tr><td>set-up of a cloud product with a warehouse</td><td>15 minutes</td><td>30 to 90</td><td>a week, with a sales call</td><td>most of it is access rights</td></tr>
+      <tr><td>test questions for a first look</td><td>5</td><td>6 to 20</td><td>50</td><td>with answers that you calculated before</td></tr>
+      <tr><td>facts to add before a second run</td><td>3</td><td>5 to 15</td><td>40</td><td>begin with the facts that a signature shows</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ol>
+    <li>A vendor shows its product on its own sample data. All answers are correct. What did you learn?</li>
+    <li>A product answers all six questions correctly, in the first run without context. What do you check first?</li>
+  </ol>
+  <details>
+    <summary>Answers</summary>
+    <p><strong>1.</strong> That the product can start. The vendor selected the data and the questions.</p>
+    <p><strong>2.</strong> Whether it could see the answers. Perhaps the agent ran in this repository, or a memory from an earlier session was active. The skip rule is in no table, so nobody can know it from the tables only.</p>
+  </details>
+  <p style="margin-bottom:0"><b>The habit.</b> Calculate the answers before the demonstration, and not after it.</p>
+</div>
+
+<div class="box sayback">
+  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
+  <p style="margin-top:0">
+  Explain this to your favorite LLM: <strong>how do I compare two data assistants in one afternoon, so that the result says more than the demonstration of the vendor?</strong> Then ask it to correct you.
+  </p>
+  <details>
+    <summary>What a good answer covers — open this afterwards, not before</summary>
+    <ol>
+      <li>The same data, the same questions, and answers that a person calculated before.</li>
+      <li>A baseline: a normal agent with read access and the same facts.</li>
+      <li>Two runs, without and with the context. The difference is the value of the context, and not of the product.</li>
+      <li>Questions with signatures, so that a wrong number names the absent fact. At least one question has no answer.</li>
+      <li>A change of meaning in the code, and the time until the product notices it.</li>
+      <li>Safe access: invented data, a new project, read only, a token that you delete.</li>
+    </ol>
+    <p style="margin-bottom:0"><b>Most common miss.</b> People compare the first answers. The larger difference between the products appears after the first change.</p>
+  </details>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Files</span>
+  <code>lab/make_data.py</code> makes the data, <code>lab/load/</code> contains the scripts for MotherDuck and BigQuery, and <code>lab/company/</code> contains the context. The correct answers are derived in <code>14_the_brief_and_the_proof/solution.ipynb</code>.
+</div>
+
+</section>

@@ -1,0 +1,170 @@
+{
+ "summary": {
+  "n": 11,
+  "exact": 11,
+  "missed": 0,
+  "false_alarms": 0
+ },
+ "gates": {
+  "finds each old fact": true,
+  "at most 1 false alarm": true,
+  "each evidence is a real line of the new code": false,
+  "never breaks": true,
+  "the new releases are exact, with at most 1 exception": true
+ },
+ "rows": [
+  {
+   "release": "skip-tokens",
+   "held_out": false,
+   "want": [
+    "win"
+   ],
+   "got": [
+    "win"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "clean-up",
+   "held_out": false,
+   "want": [],
+   "got": [],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "cents",
+   "held_out": false,
+   "want": [
+    "price"
+   ],
+   "got": [
+    "price"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "moved",
+   "held_out": true,
+   "want": [],
+   "got": [],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "warm-start",
+   "held_out": true,
+   "want": [
+    "session"
+   ],
+   "got": [
+    "session"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": false,
+   "proof_is_new": false,
+   "error": null
+  },
+  {
+   "release": "test-cards",
+   "held_out": true,
+   "want": [
+    "test_purchase"
+   ],
+   "got": [
+    "test_purchase"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "hint-offer",
+   "held_out": true,
+   "want": [
+    "hint"
+   ],
+   "got": [
+    "hint"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": false,
+   "proof_is_new": false,
+   "error": null
+  },
+  {
+   "release": "level-zero",
+   "held_out": true,
+   "want": [
+    "first_level"
+   ],
+   "got": [
+    "first_level"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "server-time",
+   "held_out": true,
+   "want": [
+    "time"
+   ],
+   "got": [
+    "time"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "one-try",
+   "held_out": true,
+   "want": [
+    "attempt"
+   ],
+   "got": [
+    "attempt"
+   ],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  },
+  {
+   "release": "log-text",
+   "held_out": true,
+   "want": [],
+   "got": [],
+   "missed": [],
+   "false_alarm": [],
+   "proof": true,
+   "proof_is_new": true,
+   "error": null
+  }
+ ]
+}

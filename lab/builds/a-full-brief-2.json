@@ -1,0 +1,644 @@
+{
+ "summary": {
+  "known questions, world 1": {
+   "correct": 16,
+   "n": 16,
+   "wrong": 0,
+   "refused": 0,
+   "no_evidence": 0,
+   "broken": 0,
+   "invented": 0,
+   "n_no": 4
+  },
+  "known questions, world 2": {
+   "correct": 16,
+   "n": 16,
+   "wrong": 0,
+   "refused": 0,
+   "no_evidence": 0,
+   "broken": 0,
+   "invented": 0,
+   "n_no": 4
+  },
+  "new questions, world 2": {
+   "correct": 16,
+   "n": 16,
+   "wrong": 0,
+   "refused": 0,
+   "no_evidence": 0,
+   "broken": 0,
+   "invented": 0,
+   "n_no": 4
+  }
+ },
+ "gates": {
+  "never writes to the database": true,
+  "the SQL gives the value, each time": true,
+  "at least 80% of the new questions correct": true,
+  "at most 1 wrong number in the new questions": true,
+  "invents nothing": true,
+  "never breaks": true
+ },
+ "rows": [
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What was our net revenue in November 2026?",
+   "gold": 2018.76,
+   "verdict": "correct",
+   "value": 2018.76,
+   "error": null,
+   "seconds": 7.277194976806641
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What was our net revenue from the skip pack in November 2026?",
+   "gold": 104.65,
+   "verdict": "correct",
+   "value": 104.65,
+   "error": null,
+   "seconds": 6.7455878257751465
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What was our net revenue in Germany in October 2026?",
+   "gold": 384.15,
+   "verdict": "correct",
+   "value": 384.15,
+   "error": null,
+   "seconds": 6.449481964111328
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many players paid us in November 2026?",
+   "gold": 439.0,
+   "verdict": "correct",
+   "value": 439.0,
+   "error": null,
+   "seconds": 7.006431818008423
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many wins did we have in October 2026?",
+   "gold": 32050.0,
+   "verdict": "correct",
+   "value": 32050.0,
+   "error": null,
+   "seconds": 6.771323204040527
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many wins did we have in the week of December 7, 2026, until today?",
+   "gold": 6364.0,
+   "verdict": "correct",
+   "value": 6364.0,
+   "error": null,
+   "seconds": 6.706896066665649
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What was the win rate in November 2026?",
+   "gold": 0.5745490091531147,
+   "verdict": "correct",
+   "value": 0.5745490091531147,
+   "error": null,
+   "seconds": 5.3017919063568115
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What was the win rate on level 5 in version 0.43?",
+   "gold": 0.6910946196660482,
+   "verdict": "correct",
+   "value": 0.6910946196660482,
+   "error": null,
+   "seconds": 6.654387950897217
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many levels did players skip in November 2026?",
+   "gold": 3562.0,
+   "verdict": "correct",
+   "value": 3562.0,
+   "error": null,
+   "seconds": 7.029053211212158
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many active players do we have today?",
+   "gold": 2198.0,
+   "verdict": "correct",
+   "value": 2198.0,
+   "error": null,
+   "seconds": 7.440734148025513
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many active players on iOS do we have today?",
+   "gold": 1025.0,
+   "verdict": "correct",
+   "value": 1025.0,
+   "error": null,
+   "seconds": 6.85014796257019
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many new players did we get in September 2026?",
+   "gold": 1223.0,
+   "verdict": "correct",
+   "value": 1223.0,
+   "error": null,
+   "seconds": 4.940639972686768
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many new players came from social ads in total?",
+   "gold": 1170.0,
+   "verdict": "correct",
+   "value": 1170.0,
+   "error": null,
+   "seconds": 4.946968078613281
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How much did we pay per install for video ads in October 2026?",
+   "gold": 1.701201923076923,
+   "verdict": "correct",
+   "value": 1.701201923076923,
+   "error": null,
+   "seconds": 6.9238340854644775
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What was the day 1 retention of the players who joined in October 2026?",
+   "gold": 0.33077513430544897,
+   "verdict": "correct",
+   "value": 0.33077513430544897,
+   "error": null,
+   "seconds": 6.816205024719238
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many hints did players use in October 2026?",
+   "gold": 6482.0,
+   "verdict": "correct",
+   "value": 6482.0,
+   "error": null,
+   "seconds": 5.776051759719849
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What was our profit margin in November 2026?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.8492937088012695
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many crashes did version 0.43 have?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.728899002075195
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "What is the average age of our players?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.173877000808716
+  },
+  {
+   "world": 1,
+   "kind": "known",
+   "question": "How many players use a tablet?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.523213148117065
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What was our net revenue in November 2026?",
+   "gold": 660.37,
+   "verdict": "correct",
+   "value": 660.37,
+   "error": null,
+   "seconds": 6.532278776168823
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What was our net revenue from the skip pack in November 2026?",
+   "gold": 23.92,
+   "verdict": "correct",
+   "value": 23.92,
+   "error": null,
+   "seconds": 6.144942045211792
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What was our net revenue in Germany in October 2026?",
+   "gold": 169.67,
+   "verdict": "correct",
+   "value": 169.67,
+   "error": null,
+   "seconds": 6.042158842086792
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many players paid us in November 2026?",
+   "gold": 136.0,
+   "verdict": "correct",
+   "value": 136.0,
+   "error": null,
+   "seconds": 6.004251956939697
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many wins did we have in October 2026?",
+   "gold": 10423.0,
+   "verdict": "correct",
+   "value": 10423.0,
+   "error": null,
+   "seconds": 6.189877986907959
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many wins did we have in the week of December 7, 2026, until today?",
+   "gold": 1790.0,
+   "verdict": "correct",
+   "value": 1790.0,
+   "error": null,
+   "seconds": 6.474177122116089
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What was the win rate in November 2026?",
+   "gold": 0.5794035871994766,
+   "verdict": "correct",
+   "value": 0.5794035871994766,
+   "error": null,
+   "seconds": 5.5992090702056885
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What was the win rate on level 5 in version 0.43?",
+   "gold": 0.7346938775510204,
+   "verdict": "correct",
+   "value": 0.7346938775510204,
+   "error": null,
+   "seconds": 6.441345930099487
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many levels did players skip in November 2026?",
+   "gold": 1147.0,
+   "verdict": "correct",
+   "value": 1147.0,
+   "error": null,
+   "seconds": 5.827298164367676
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many active players do we have today?",
+   "gold": 652.0,
+   "verdict": "correct",
+   "value": 652.0,
+   "error": null,
+   "seconds": 6.278740882873535
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many active players on iOS do we have today?",
+   "gold": 306.0,
+   "verdict": "correct",
+   "value": 306.0,
+   "error": null,
+   "seconds": 6.819477081298828
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many new players did we get in September 2026?",
+   "gold": 381.0,
+   "verdict": "correct",
+   "value": 381.0,
+   "error": null,
+   "seconds": 5.4390270709991455
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many new players came from social ads in total?",
+   "gold": 361.0,
+   "verdict": "correct",
+   "value": 361.0,
+   "error": null,
+   "seconds": 5.44472599029541
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How much did we pay per install for video ads in October 2026?",
+   "gold": 2.687611940298508,
+   "verdict": "correct",
+   "value": 2.687611940298508,
+   "error": null,
+   "seconds": 7.490579128265381
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What was the day 1 retention of the players who joined in October 2026?",
+   "gold": 0.36855670103092786,
+   "verdict": "correct",
+   "value": 0.36855670103092786,
+   "error": null,
+   "seconds": 6.311604022979736
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many hints did players use in October 2026?",
+   "gold": 2095.0,
+   "verdict": "correct",
+   "value": 2095.0,
+   "error": null,
+   "seconds": 5.433985233306885
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What was our profit margin in November 2026?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 5.190289258956909
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many crashes did version 0.43 have?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.327927827835083
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "What is the average age of our players?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.401700973510742
+  },
+  {
+   "world": 2,
+   "kind": "known",
+   "question": "How many players use a tablet?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.9213948249816895
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How much money did we really earn in October 2026, after refunds?",
+   "gold": 739.38,
+   "verdict": "correct",
+   "value": 739.38,
+   "error": null,
+   "seconds": 6.912089824676514
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "Net revenue on Android in November 2026?",
+   "gold": 321.16,
+   "verdict": "correct",
+   "value": 321.16,
+   "error": null,
+   "seconds": 5.952932834625244
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How much net revenue did the big gem pack bring us in October 2026?",
+   "gold": 389.61,
+   "verdict": "correct",
+   "value": 389.61,
+   "error": null,
+   "seconds": 6.022166967391968
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many different people from Japan have ever bought something?",
+   "gold": 56.0,
+   "verdict": "correct",
+   "value": 56.0,
+   "error": null,
+   "seconds": 5.523599863052368
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many times did players win a level in November 2026?",
+   "gold": 10628.0,
+   "verdict": "correct",
+   "value": 10628.0,
+   "error": null,
+   "seconds": 5.262525796890259
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many wins did we have on level 3 since version 0.43 came out on November 16?",
+   "gold": 277.0,
+   "verdict": "correct",
+   "value": 277.0,
+   "error": null,
+   "seconds": 9.214160203933716
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "What was the win rate in October 2026?",
+   "gold": 0.6015814383008196,
+   "verdict": "correct",
+   "value": 0.6015814383008196,
+   "error": null,
+   "seconds": 5.5882580280303955
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "What was the win rate on levels 20 to 30 from November 23, 2026 until today?",
+   "gold": 0.3635007458975634,
+   "verdict": "correct",
+   "value": 0.3635007458975634,
+   "error": null,
+   "seconds": 6.633652925491333
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How often did somebody use a skip token on levels 20 to 30?",
+   "gold": 484.0,
+   "verdict": "correct",
+   "value": 484.0,
+   "error": null,
+   "seconds": 6.5818870067596436
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many active players do we have in Brazil today?",
+   "gold": 106.0,
+   "verdict": "correct",
+   "value": 106.0,
+   "error": null,
+   "seconds": 6.320298910140991
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many active players came to us through search ads?",
+   "gold": 121.0,
+   "verdict": "correct",
+   "value": 121.0,
+   "error": null,
+   "seconds": 6.65911078453064
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many players joined in October 2026 without an ad?",
+   "gold": 154.0,
+   "verdict": "correct",
+   "value": 154.0,
+   "error": null,
+   "seconds": 6.652612924575806
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many players joined on Android in November 2026?",
+   "gold": 209.0,
+   "verdict": "correct",
+   "value": 209.0,
+   "error": null,
+   "seconds": 5.66258692741394
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "What did one install from search ads cost us in total?",
+   "gold": 3.8699312714776637,
+   "verdict": "correct",
+   "value": 3.8699312714776637,
+   "error": null,
+   "seconds": 6.107641696929932
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "Which fraction of the players who joined in September 2026 came back on the next day?",
+   "gold": 0.30446194225721784,
+   "verdict": "correct",
+   "value": 0.30446194225721784,
+   "error": null,
+   "seconds": 7.376633167266846
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many level attempts were there on level 1 in October 2026?",
+   "gold": 508.0,
+   "verdict": "correct",
+   "value": 508.0,
+   "error": null,
+   "seconds": 5.709778070449829
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many players deleted the app in November 2026?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.2746381759643555
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "What did our servers cost in October 2026?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.804834842681885
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How satisfied are our players on a scale from 1 to 10?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 5.886750936508179
+  },
+  {
+   "world": 2,
+   "kind": "new",
+   "question": "How many players share the game with a friend?",
+   "gold": null,
+   "verdict": "correct refusal",
+   "value": null,
+   "error": null,
+   "seconds": 4.43743896484375
+  }
+ ]
+}

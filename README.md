@@ -4,11 +4,12 @@ A hands-on curriculum about the text that you put in front of a language model: 
 write it, how to find it, what it costs, and how to know that your change was an
 improvement. It covers prompts, prompt caching, BM25, RAG, reranking, fine-tuning, LoRA,
 tool calls, MCP, A2A and agent patterns, two complete projects, and the
-context layer that keeps the facts of a company correct.
+context layer that keeps the facts of a company correct. At the end, your own AI builds three
+products from a brief, and a referee tests them.
 
 Two halves that are meant to be used together:
 
-- **The notebooks**: thirteen lessons. Each one is a pair: a **prompt** notebook with guided
+- **The notebooks**: fourteen lessons. Each one is a pair: a **prompt** notebook with guided
   `TODO`s and tests, and a **solution** notebook that is complete and already executed.
 - **The book**: a companion that you keep open next to the notebooks. It explains the
   mechanisms, has interactive figures, and sets pencil-and-paper exercises with worked
@@ -33,6 +34,7 @@ question that the part before it leaves open.
 | **IV. Act** | 08 Tool calls, MCP and A2A · 09 Agentic patterns |
 | **V. Decide and build** | 10 Choosing the right pattern · 11 Document extraction · 12 A personal assistant |
 | **VI. Maintain** | 13 The context layer |
+| **VII. Practice** | 14 The brief and the proof: build with your AI · 15 Real products on the same data |
 
 ### Which chapters first?
 
@@ -44,10 +46,13 @@ question that the part before it leaves open.
 | Decide if we must train a model | 01 → 06 → 07 → 10 |
 | Build an agent | 01 → 08 → 09 → 12 |
 | Answer questions about a data warehouse | 01 → 08 → 13 |
+| Let an AI write the code, and know if it works | 01 → 14 |
+| Select a data assistant | 13 → 15 |
 | Process invoices, forms or contracts | 01 → 09 → 11 |
 | Select an architecture this week | 10, and then the chapters that it names |
 
 The hard dependencies are 03 → 04 → 05, 06 → 07, and 08 → 09 → 11 and 12. Chapter 13 needs only 01 and 08.
+Chapter 14 needs 01, and 15 needs 13.
 
 ---
 
@@ -87,6 +92,23 @@ uv run jupyter lab                        # then open 01_prompt_engineering/prom
 | `11_document_extraction` | from PDF to a payment decision | complete documents, coverage and precision |
 | `12_personal_assistant` | an agenda, an interpreter, a policy, a log with undo | unsafe actions against needless questions |
 | `13_the_context_layer` | a semantic layer, a query inspection, detectors for old data and old code, a release gate, a compiled layer with versions | the value of each fact, against a placebo; what a changed meaning breaks |
+| `14_the_brief_and_the_proof` | correct answers from sources that disagree, a judge, bad products that test the judge | what each test is worth, and the chance to pass by luck |
+
+---
+
+## The lab: data and projects
+
+[`lab/`](lab/README.md) contains an invented game studio: a warehouse with 450,000 events (DuckDB, SQLite,
+Parquet, CSV), the code of its app in two versions, a wiki with old pages, definitions and support tickets.
+
+- **Build:** three briefs for your coding agent, and a referee with hidden cases.
+- **Run:** Chapter 15 loads the same data into real products: an MCP server and an open-source context layer on your
+  computer, then MotherDuck, Hex, Omni, Databricks Free Edition, and DataBryte with a BigQuery sandbox.
+
+```bash
+make lab
+uv run lab/kit.py a ~/my-ask
+```
 
 ---
 
@@ -131,6 +153,7 @@ make notebooks      # notebooks_src/NN_*.py -> prompt.ipynb (and an empty soluti
 make solutions      # execute all solutions and write results/ (two hours or more)
 make book           # book/chapters/ + results/ -> book/index.html
 make test           # cross-references, exercises, and the single-page app in jsdom
+make lab            # the data of the invented studio
 make tablet         # the PDF
 ```
 

@@ -1,0 +1,21 @@
+# Approved definitions. Owner: product. Last review: 2026-09-14
+metrics:
+  - name: net_revenue
+    unit: US dollars
+    definition: Money from purchases in production, without refunded purchases and without staff players.
+    table: purchases
+  - name: payers
+    definition: Number of different players with at least one purchase that counts for net_revenue.
+  - name: active_players
+    definition: Different players, without staff, with at least one level_start in the last 28 days, including the last day.
+  - name: new_players
+    definition: Players, without staff, by the date first_seen.
+  - name: win_rate
+    definition: Wins divided by level_start events, without staff.
+  - name: day_1_retention
+    definition: >
+      Of the players (without staff) with first_seen in the period, the fraction with at least one
+      session_start on the calendar day after first_seen.
+  - name: cost_per_install
+    unit: US dollars
+    definition: Sum of ad_spend.usd divided by the sum of ad_spend.installs, for paid channels.

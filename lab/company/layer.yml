@@ -1,0 +1,27 @@
+# The approved facts for version 0.42. `source` is relative to app/v0.42/.
+version: 42
+facts:
+  - id: win
+    text: One level_complete event is one win.
+    source: levels.ts
+  - id: attempt
+    text: One level_start event is one attempt. A second attempt of the same level sends a new event.
+    source: levels.ts
+  - id: first_level
+    text: The tutorial is level 1. There is no level 0.
+    source: levels.ts
+  - id: hint
+    text: One hint_used event means that the player pressed the button and saw a hint.
+    source: hints.ts
+  - id: session
+    text: One session_start event is one cold start of the app. A return to an open app is not a new session.
+    source: session.ts
+  - id: price
+    text: purchases.price is in millionths of a US dollar. Divide by 1000000.
+    source: shop.ts
+  - id: test_purchase
+    text: A purchase with env = 'sandbox' is a test. Real purchases have env = 'prod'.
+    source: shop.ts
+  - id: time
+    text: events.ts is the time on the phone when the event occurred, in UTC. It is not the time of arrival.
+    source: analytics.ts
