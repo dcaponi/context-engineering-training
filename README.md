@@ -86,7 +86,7 @@ uv run jupyter lab                        # then open 01_prompt_engineering/prom
 | `10_choosing_a_pattern` | five small calculations and a decision function | price per correct answer, break-even points, a cascade |
 | `11_document_extraction` | from PDF to a payment decision | complete documents, coverage and precision |
 | `12_personal_assistant` | an agenda, an interpreter, a policy, a log with undo | unsafe actions against needless questions |
-| `13_the_context_layer` | a semantic layer, a query inspection, a detector for old facts, a release gate | the value of each fact, against a placebo |
+| `13_the_context_layer` | a semantic layer, a query inspection, detectors for old data and old code, a release gate, a compiled layer with versions | the value of each fact, against a placebo; what a changed meaning breaks |
 
 ---
 

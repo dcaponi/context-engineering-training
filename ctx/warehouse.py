@@ -28,8 +28,12 @@ CREATE TABLE ord_line (ord_id INTEGER, part TEXT, qty INTEGER);
 CREATE TABLE sales (sale_id INTEGER, cust_id INTEGER, sale_date TEXT, total REAL);"""
 
 
-def warehouse(returns=False) -> sqlite3.Connection:
-    """A new database in memory. returns=True: the shop has added a status R on November 1."""
+def warehouse(returns=False, samples=False) -> sqlite3.Connection:
+    """A new database in memory.
+
+    returns=True: the shop has added a status R on November 1.
+    samples=True: since November 1 (version 43 of the shop), a free sample is also saved as an order.
+    """
     rng = random.Random(13)
     db = sqlite3.connect(":memory:")
     db.executescript(SCHEMA)
@@ -50,6 +54,12 @@ def warehouse(returns=False) -> sqlite3.Connection:
         db.executemany("insert into ord_line values (?,?,?)", [(o, p, q) for p, q in lines])
         if ts <= "2026-08-31":                       # the old table stopped on August 31
             db.execute("insert into sales values (?,?,?,?)", (o, c, ts, dollars))
+    if samples:                                      # a separate generator: the other rows do not change
+        rng = random.Random(43)
+        for o in range(1501, 1541):
+            ts = f"2026-11-{rng.randint(1, 30):02d}"
+            db.execute("insert into ord_hdr values (?,?,?,?,?,?)", (o, rng.randint(1, 120), ts, "S", "W", 0))
+            db.execute("insert into ord_line values (?,?,?)", (o, rng.choice(["PH-9", "BP-5"]), 1))
     db.commit()
     return db
 
@@ -57,21 +67,21 @@ def warehouse(returns=False) -> sqlite3.Connection:
 # -- what an experienced colleague knows --------------------------------------------------
 
 ENTRIES = [
-    dict(id="source", about="orders sales revenue table", depends=["ord_hdr.ts"],
+    dict(id="source", about="orders sales revenue table", depends=["ord_hdr.ts"], code=[],
          text="Use ord_hdr for all questions about orders and revenue. Do not use the table sales. It stopped on 2026-08-31 and contains cancelled orders."),
-    dict(id="cents", about="revenue amount money dollars average order value", depends=["ord_hdr.amt"],
+    dict(id="cents", about="revenue amount money dollars average order value", depends=["ord_hdr.amt"], code=["row.amt"],
          text="ord_hdr.amt is in cents. Divide by 100.0 to get dollars. Always answer in dollars."),
-    dict(id="status", about="orders status cancelled shipped paid open test", depends=["ord_hdr.st"],
+    dict(id="status", about="orders status cancelled shipped paid open test", depends=["ord_hdr.st"], code=["PAID", "SHIPPED", "CANCELLED", "TEST"],
          text="ord_hdr.st is the status: 'P' = paid but not shipped (an open order), 'S' = shipped, 'C' = cancelled, 'T' = test order of our own staff."),
-    dict(id="valid", about="orders revenue count average units sold", depends=["ord_hdr.st"],
+    dict(id="valid", about="orders revenue count average units sold", depends=["ord_hdr.st"], code=["PAID", "SHIPPED"],
          text="Revenue, order counts, average order value and units include only orders with st IN ('P','S')."),
-    dict(id="segment", about="customer segment schools clinics research industry", depends=["cust.seg"],
+    dict(id="segment", about="customer segment schools clinics research industry", depends=["cust.seg"], code=["RESEARCH", "SCHOOL", "CLINIC", "INDUSTRY"],
          text="cust.seg is the customer segment: 1 = research, 2 = school, 3 = clinic, 4 = industry."),
-    dict(id="channel", about="web phone channel", depends=["ord_hdr.ch"],
+    dict(id="channel", about="web phone channel", depends=["ord_hdr.ch"], code=[],
          text="ord_hdr.ch is the channel: 'W' = web, 'P' = phone."),
-    dict(id="fiscal", about="fiscal quarter year q1 q2 q3 q4", depends=[],
+    dict(id="fiscal", about="fiscal quarter year q1 q2 q3 q4", depends=[], code=[],
          text="The fiscal year starts on February 1. Fiscal Q2 2026 is ts BETWEEN '2026-05-01' AND '2026-07-31'. Fiscal Q3 2026 is ts BETWEEN '2026-08-01' AND '2026-10-31'."),
-    dict(id="active", about="active customers", depends=["ord_hdr.st"],
+    dict(id="active", about="active customers", depends=["ord_hdr.st"], code=["PAID", "SHIPPED"],
          text="An active customer has at least one order with st IN ('P','S') and ts >= '2026-09-11' (the last 90 days)."),
 ]
 
@@ -208,4 +218,22 @@ class Segment(IntEnum):
 def save(order):
     # store money as an integer, never as a float
     row.amt = int(round(order.total_dollars * 100))
+
+def pay(order):
+    order.status = OrderStatus.PAID
+    save(order)
+
+def ship(order):
+    # the parcel leaves the building
+    order.status = OrderStatus.SHIPPED
+    save(order)
+'''
+
+# Version 43 of the shop. No new status, no new column. Read what happens to SHIPPED.
+SHOP_CODE_43 = SHOP_CODE.replace("never as a float", "never as a float (see ticket 812)") + '''
+def send_sample(customer, part):
+    # new in version 43: a free sample for a possible buyer
+    order = Order(customer, [part], total_dollars=0)
+    order.status = OrderStatus.SHIPPED
+    save(order)
 '''

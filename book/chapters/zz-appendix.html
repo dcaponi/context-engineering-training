@@ -24,7 +24,7 @@ The words, the symbols and the sources of the book in one place.
     <tr><td><strong>Catastrophic forgetting</strong></td><td>the loss of general abilities by fine-tuning on a narrow task</td><td><a href="#ch06">06</a></td></tr>
     <tr><td><strong>Chain of thought</strong></td><td>written steps before the answer</td><td><a href="#ch01">01</a></td></tr>
     <tr><td><strong>Chunk</strong></td><td>a part of a document that is one search result</td><td><a href="#ch04">04</a></td></tr>
-    <tr><td><strong>Context layer</strong></td><td>the managed facts, definitions and rules that a company gives to its models</td><td><a href="#ch13">13</a></td></tr>
+    <tr><td><strong>Context layer</strong></td><td>a store of checked facts, definitions and rules with versions, which a company gives to its models</td><td><a href="#ch13">13</a></td></tr>
     <tr><td><strong>Context window</strong></td><td>the largest number of tokens that a model can read at one time</td><td><a href="#ch01">01</a></td></tr>
     <tr><td><strong>Coverage</strong></td><td>the fraction of the cases that go through without a person</td><td><a href="#ch11">11</a></td></tr>
     <tr><td><strong>Cross-encoder</strong></td><td>an encoder that reads the query and the document together</td><td><a href="#ch05">05</a></td></tr>
@@ -33,7 +33,7 @@ The words, the symbols and the sources of the book in one place.
     <tr><td><strong>Escalation</strong></td><td>the system gives a decision to a person</td><td><a href="#ch12">12</a></td></tr>
     <tr><td><strong>Faithfulness</strong></td><td>the fraction of the claims of an answer that the context supports</td><td><a href="#ch04">04</a></td></tr>
     <tr><td><strong>Few-shot</strong></td><td>a prompt with examples of the task</td><td><a href="#ch01">01</a></td></tr>
-    <tr><td><strong>Fingerprint</strong></td><td>how a column looked when a person approved a fact about it</td><td><a href="#ch13">13</a></td></tr>
+    <tr><td><strong>Fingerprint</strong></td><td>how a column, or the code that writes it, looked when a person approved a fact about it</td><td><a href="#ch13">13</a></td></tr>
     <tr><td><strong>Gate</strong></td><td>a check in code between two steps</td><td><a href="#ch09">09</a></td></tr>
     <tr><td><strong>Hallucination</strong></td><td>an invented statement that sounds correct</td><td><a href="#ch04">04</a></td></tr>
     <tr><td><strong>IDF</strong></td><td>inverse document frequency, the weight of a rare word</td><td><a href="#ch03">03</a></td></tr>
@@ -140,6 +140,9 @@ $$P = p^n \qquad\qquad p > 1 - \frac{C_{ask}}{C_{err}}$$
   <li>Ye (2026), <a href="https://arxiv.org/abs/2609.22259">Two Missing Facts</a>: a context layer against a baseline with the same facts</li>
   <li>dbt Labs (2026), <a href="https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026">Semantic layer vs. text-to-SQL</a>: a test by a vendor, with the cases that failed</li>
   <li>Omni, <a href="https://omni.co/blog/improving-ai-quality-with-context">Improving AI quality with context</a>; Hex, <a href="https://hex.tech/blog/introducing-context-studio/">Introducing Context Studio</a></li>
+  <li>OpenAI (2026), <a href="https://openai.com/index/inside-our-in-house-data-agent/">Inside our in-house data agent</a>: six layers of context, and a job that compiles them each day</li>
+  <li><a href="https://databryte.io/">DataBryte</a>: a context layer that starts at the code of a mobile app; the example of the skipped level</li>
+  <li><a href="https://arxiv.org/abs/2611.20976">Living Context Graphs</a> (2026): a context layer that learns from results, tested with and without its graph</li>
 </ul>
 
 <h2>The data</h2>

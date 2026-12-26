@@ -80,6 +80,58 @@ A <strong>context layer</strong> is the managed collection of facts, definitions
 A <strong>semantic layer</strong> is one part of it: the definitions of metrics and dimensions in a form that a program can execute. A metric is a number such as revenue. A dimension is a property that divides it, such as the segment. The context layer adds what does not fit into a formula.
 </p>
 
+<h2>What is it, physically?</h2>
+
+<p>
+Is it code? Is it a wiki such as Notion? Is it the channel to the model? Is it a summary in a database that a job writes each night? Each of these is one <em>part</em> of it. The confusion disappears if you compare the layer with a program:
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 250" role="img" aria-label="Sources go into a build step, then into a store, then through a delivery channel to the model. A change of a source starts the build again.">
+  <defs><marker id="cp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif" font-size="14" text-anchor="middle" fill="var(--ink)">
+    <g fill="var(--bg-raised)" stroke="var(--rule-strong)">
+      <rect x="10" y="50" width="160" height="90" rx="6"/><rect x="590" y="50" width="160" height="90" rx="6"/><rect x="205" y="50" width="155" height="90" rx="6"/>
+    </g>
+    <rect x="395" y="50" width="160" height="90" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <g font-weight="600"><text x="90" y="76">1. Sources</text><text x="282" y="76">2. Build</text><text x="475" y="76">3. Store</text><text x="670" y="76">4. Delivery</text></g>
+    <g font-size="12" fill="var(--ink-soft)">
+      <text x="90" y="100">code, Notion, old</text><text x="90" y="118">queries, dashboards</text>
+      <text x="282" y="100">a person writes, or</text><text x="282" y="118">a job compiles</text>
+      <text x="475" y="100">small entries with a</text><text x="475" y="118">source and a version</text>
+      <text x="670" y="100">prompt, search,</text><text x="670" y="118">MCP tool</text>
+      <text x="90" y="30">like source code</text><text x="282" y="30">like a compiler</text><text x="475" y="30">like the released program</text><text x="670" y="30">like the network</text>
+      <text x="282" y="222">a source changes: build again, test, and increase the version</text>
+    </g>
+    <g stroke="var(--ink-soft)" stroke-width="1.8" fill="none" marker-end="url(#cp-a)">
+      <path d="M170 95 H203"/><path d="M360 95 H393"/><path d="M555 95 H588"/><path d="M90 140 V200 H282 V143"/>
+    </g>
+  </g>
+</svg>
+<figcaption><b>The four parts.</b> The store is the layer in the narrow sense. The management of the layer is the arrow at the bottom.</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>The guess</th><th>Correct?</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>"It is code."</td><td>often, for the store</td><td>Many teams keep the entries as YAML or Markdown files in git. YAML is a text format for names and values. Then a change has an author, a review and a history.</td></tr>
+    <tr><td>"It is Notion."</td><td>a source, and not the layer</td><td>A page has no test, and it does not know which column it describes. It can contain two definitions of revenue, and nothing fails.</td></tr>
+    <tr><td>"It is the mechanism that gives the facts to the model."</td><td>only the delivery</td><td>MCP is a pipe (<a href="#ch08">08</a>). A perfect pipe also delivers a wrong fact.</td></tr>
+    <tr><td>"It is a summary in a database, made at regular times."</td><td>yes, for the compiled type</td><td>OpenAI describes this design for its internal data agent. A job runs each day. It combines the use of the tables, notes of people and facts from code into one form, and stores it for a search.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  A context layer is a <strong>store of small, checked facts with versions</strong>. A build step fills it from the sources, and a delivery channel gives a part of it to the model. <strong>Context layer management</strong> is the work that keeps the store equal to the reality: find a change, build again, solve conflicts, test, release.
+</div>
+
+<p>
+The form of the store can be simple. In the last step of the notebook, it is one table in SQLite with four columns: version, name, text and fingerprint of the code. The assistant reads only the rows of one version.
+</p>
+
 <h2>Does the knowledge help, or only the longer prompt?</h2>
 
 <p>
@@ -304,6 +356,60 @@ depends:
 approved: 2026-10-02
 status: approved              # or proposed, conflict, gap, old</code></pre>
 
+<h3>The meaning changes, and the values do not</h3>
+
+<p>
+The fingerprint of the values has a blind spot. In version 43 of the shop, the sales team can send a free sample. The shop saves it as an order with the known status <code>S</code> and the amount 0. There is no new value, no new column and no new type:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>November</th><th>Without samples</th><th>With samples</th></tr></thead>
+  <tbody>
+    <tr><td>orders with status P or S</td><td>{{ch13.smp_before:,.0f}}</td><td>{{ch13.smp_after:,.0f}}</td></tr>
+    <tr><td>average order value, dollars</td><td>{{ch13.smp_mean0:,.0f}}</td><td>{{ch13.smp_mean1:,.0f}}</td></tr>
+    <tr><td>revenue, dollars</td><td>{{ch13.nov_before:,.0f}}</td><td>{{ch13.nov_before:,.0f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+A manager reads: "Customers buy more often, and they spend less." Both statements are false. The detector of the values finds nothing. But the change is visible in the code: before, only the function <code>ship</code> wrote the status <code>S</code>. Now <code>send_sample</code> writes it too.
+</p>
+
+<p>
+So store a second fingerprint: which functions write this value, and what is their structure? The notebook compares the two versions of the shop. It marks {{ch13.n_stale_code}} facts, and it names the new function. A changed comment gives no alarm. The detector does not decide if a sample is an order. A person decides that.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  The data shows <em>that</em> something occurred. The code shows <em>what it means</em>. Watch both. The data detector also sees systems whose code you cannot read. The code detector also sees a change before the first row arrives.
+</div>
+
+<div class="box byhand">
+  <span class="box-label">By hand — exercise 13.3 · do more completions mean more wins?<span class="tag tag-must">Must do</span></span>
+  <p style="margin-top:0">A mobile game sends the event <code>level_complete</code>. In version 0.42, it means that a player won. In version 0.43, it is also sent when a player skips a level. The event name and its fields do not change. Each week, 200 levels start.</p>
+  <ul>
+    <li>Week 1, version 0.42: 100 wins, no skips.</li>
+    <li>Week 2, version 0.43: 90 wins, 40 skips.</li>
+  </ul>
+  <ol>
+    <li>What completion rate does the dashboard show in each week?</li>
+    <li>What is the real win rate in each week?</li>
+    <li>Which detector finds the change: the values of the column, or the code?</li>
+    <li>Write the new entry for the context layer, in two sentences.</li>
+    <li>The new version arrives on Wednesday, and not all players install it. What must the entry also say?</li>
+  </ol>
+  <details>
+    <summary>Worked solution</summary>
+    <p><strong>1.</strong> $100/200 = 50\%$, and then $(90+40)/200 = 65\%$.</p>
+    <p><strong>2.</strong> $100/200 = 50\%$, and then $90/200 = 45\%$. The dashboard goes up by 15 points while the game becomes harder to win.</p>
+    <p><strong>3.</strong> Only the code. The event name and the fields are the same. A test for the number of rows could give an alarm, but it cannot give the reason.</p>
+    <p><strong>4.</strong> "From version 0.43, <code>level_complete</code> is sent for a win and for a skip. Do not use it as the number of wins."</p>
+    <p><strong>5.</strong> The meaning depends on the version of the app on the phone, and not on the date. The query must filter on the version. The entry must also say that 0.43 cannot separate a win from a skip, if no field contains it. That is a gap, and the developers must add a field.</p>
+  </details>
+</div>
+
 <h2>The gate, and what it does not see</h2>
 
 <p>
@@ -355,31 +461,117 @@ The second row shows the power of a good sentence. Eleven words about <em>when</
 <figcaption><b>The life cycle of a fact.</b> The upper row is the first release. The two lower boxes keep the layer true. Without them, a context layer is a wiki, and it becomes old in the same way.</figcaption>
 </figure>
 
-<h2>Three products, one idea</h2>
+<h2>A release, and a stamp on each answer</h2>
 
 <p>
-Many products now sell a context layer for data questions. They differ in where the facts come from and in who maintains them. The table shows three of them, as they describe themselves in December 2026:
+At Larkfield, the owner decides: a sample is not an order. Release 19 of the layer contains this decision. The notebook asks the {{ch13.n}} questions again, now in the database with the samples:
 </p>
 
 <div class="table-wrap">
 <table>
-  <thead><tr><th></th><th>Omni</th><th>Hex</th><th>DataBryte</th></tr></thead>
+  <thead><tr><th>The model gets</th><th>Correct</th></tr></thead>
   <tbody>
-    <tr><td><strong>Center</strong></td><td>the semantic model of the BI tool</td><td>notebooks and agents of a data team</td><td>deep analysis for small game studios (in development)</td></tr>
-    <tr><td><strong>Entries</strong></td><td>context at five levels: company, model, topic, view, field; also synonyms, sample values and sample queries</td><td>one file that the agent always reads, a library of guides that it searches, semantic models, endorsements of trusted tables</td><td>game code and configuration, warehouse data, query history and semantic definitions, side by side</td></tr>
-    <tr><td><strong>How it grows</strong></td><td>people add context where they find an error; a dashboard shows what users ask</td><td>topics and warnings from real conversations suggest the next edit</td><td>agents read the code and compare the sources; a disagreement is shown, and a missing fact is a gap</td></tr>
-    <tr><td><strong>Protection</strong></td><td>permissions for each change to the shared model</td><td>a test area, evaluations with rubrics, versions with a history, synchronization with git</td><td>an inspection of the SQL on each run, and an audit that argues against the result</td></tr>
-    <tr><td><strong>Learn from it</strong></td><td>put context at the smallest level where it is true</td><td>divide "always read" from "search if needed"; test before you publish</td><td>the code that writes the data knows more than the table</td></tr>
+    <tr><td>release 18, with the old facts</td><td>{{ch13.rel_18}} of {{ch13.n}}</td></tr>
+    <tr><td>release 19, but the approved queries are old</td><td>{{ch13.rel_19}} of {{ch13.n}}</td></tr>
+    <tr><td><strong>release 19, and the approved queries are corrected too</strong></td><td><strong>{{ch13.rel_19x}} of {{ch13.n}}</strong></td></tr>
   </tbody>
 </table>
 </div>
 
 <p>
-The ideas are not exclusive. A complete layer has levels, two kinds of delivery, sources outside the warehouse, and a check on each run. You built a small version of each part.
+The second row is a warning. The new fact says "exclude samples", and the old examples do not do it. The layer contradicts itself, and the correction does not help. Search each place that repeats a fact, and change all of them in one release.
+</p>
+
+<p>
+Store the version with each answer: <code>"value": 3350.84, "context": 18</code>. Then two people with different numbers can see the reason. You can also list the old answers that used a changed fact. Here, {{ch13.redo}} of {{ch13.n}} answers need a second look, because almost each query uses the status. A change of the channel codes would reach only {{ch13.reach_channel}}.
+</p>
+
+<h2>What the industry builds</h2>
+
+<p>
+There is no standard form yet. The table shows eight designs, as their owners describe them in December 2026:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Who</th><th>The store is …</th><th>It changes when …</th><th>The model gets it by …</th></tr></thead>
+  <tbody>
+    <tr><td><strong><a href="https://docs.getdbt.com/docs/dbt-ai/about-mcp">dbt</a></strong></td><td>YAML files in the repository of the data project</td><td>a person changes a file in git</td><td>an MCP server that offers metrics, lineage and descriptions</td></tr>
+    <tr><td><strong><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">Snowflake</a></strong></td><td>a <em>semantic view</em>: an object in the database, next to the tables</td><td>a person uses SQL or an editor</td><td>the agent of Snowflake, which reads the definition and writes SQL</td></tr>
+    <tr><td><strong><a href="https://docs.databricks.com/aws/en/genie/knowledge-store">Databricks</a></strong></td><td>metrics in the data catalog; for each agent, up to 100 instructions and 200 small entries</td><td>a person edits the agent</td><td>its Genie agent</td></tr>
+    <tr><td><strong><a href="https://docs.omni.co/modeling/models/ai-context.md">Omni</a></strong></td><td>YAML files of the BI model, with a text field <code>ai_context</code>; a copy in git is possible</td><td>a person edits the model, with a review if you want</td><td>its agent, which can also search a GitHub repository during a question</td></tr>
+    <tr><td><strong><a href="https://learn.hex.tech/docs/agent-management/context-management/guides">Hex</a></strong></td><td>text files: one that the agent always reads, and a library of guides</td><td>a person edits, tests and publishes; real conversations suggest the next edit</td><td>always in the prompt, or found by a search</td></tr>
+    <tr><td><strong><a href="https://atlan.com/context-layer/">Atlan</a></strong></td><td>a graph and files, with a vector index</td><td>agents write drafts from Confluence, GitHub and files, with citations</td><td>MCP, SQL or an API</td></tr>
+    <tr><td><strong><a href="https://openai.com/index/inside-our-in-house-data-agent/">OpenAI</a></strong>, internal agent</td><td>one combined text for each table, stored as embeddings; Slack, Google Docs and Notion are also stored as embeddings</td><td>a job runs each day; corrections of users become a memory</td><td>a search (<a href="#ch04">04</a>), and live queries if an entry is old</td></tr>
+    <tr><td><strong><a href="https://databryte.io/">DataBryte</a></strong></td><td>one unified context with a version number; the site does not name the file format</td><td>a release of the app, a new schema or a new metric starts a rebuild of the affected part</td><td>its own agents, or MCP for Claude, ChatGPT and Codex</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Three ways to fill the store are visible:
+</p>
+
+<ul>
+  <li><strong>Written.</strong> A person writes each entry (dbt, Snowflake, Databricks, Omni, Hex). The quality is high, but the entries become old if nobody has time.</li>
+  <li><strong>Compiled.</strong> A program reads the sources and builds the entries (Atlan, OpenAI, DataBryte). This scales, but the program can misread a source. So it must show the source and the conflicts.</li>
+  <li><strong>Learned.</strong> The system keeps corrections and good results (the memory of OpenAI). It finds facts that no document contains, and it can also learn an error.</li>
+</ul>
+
+<p>
+Most teams need all three. A new file format, <a href="https://ossie.apache.org/">Apache Ossie</a>, tries to make the definitions portable. Its old name was Open Semantic Interchange.
+</p>
+
+<p>
+Do you need a graph database? A paper from 2026 removed the graph from its context layer and kept the facts. On each of three databases, at most one question changed. But each query then cost 2.3 to 3.3 times as much
+(<a href="https://arxiv.org/abs/2611.20976">Living Context Graphs</a>). This agrees with the test of the placebo: the facts give the accuracy, and the container gives the price.
+</p>
+
+<h2>A good example: DataBryte</h2>
+
+<p>
+For a study of context layer <em>management</em>, this book recommends <a href="https://databryte.io/">DataBryte</a>. Most products in the table help you to write context. DataBryte puts the maintenance in the center. It is made for teams with a mobile app, and its site describes each step of this chapter:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Step</th><th>What DataBryte describes</th><th>Your version in the notebook</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Read the origin</strong></td><td>It reads the code of the app (Unity, React Native, Flutter): what triggers an event, and which fields does it send?</td><td><code>from_code()</code></td></tr>
+    <tr><td><strong>Combine</strong></td><td>It compares three sources: the code, the warehouse, and the metric definitions from Looker, Omni or dbt.</td><td><code>propose()</code></td></tr>
+    <tr><td><strong>Notice a change</strong></td><td>A new release, schema or definition starts a rebuild of the affected part.</td><td><code>stale()</code>, <code>stale_code()</code></td></tr>
+    <tr><td><strong>Release</strong></td><td>Each change makes a new version of the context. Its example goes from 18 to 19.</td><td><code>compile_layer()</code></td></tr>
+    <tr><td><strong>Prove</strong></td><td>An answer shows its SQL, its sources and the version of the context. It also shows where the evidence ends.</td><td>the stamp, <code>redo()</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The central idea is the first row. A warehouse shows that 130 rows arrived. Only the code of the app shows that 40 of them are skipped levels. Exercise 13.3 uses this example from the site, with invented numbers. A product that starts at the warehouse must wait until a person writes this fact down.
+</p>
+
+<p>
+DataBryte also does not replace the others. It reads the definitions of Omni, Looker or dbt as one of its sources. It is a natural candidate if you have a mobile app, frequent releases and a small data team. If your facts are mostly in contracts, or in the heads of the finance team, begin with a written layer.
+</p>
+
+<div class="box warn">
+  <span class="box-label">Recommended as a design, not as a test result</span>
+  This book did not run any of these products. The tables contain what the owners say about themselves. Before you buy a context layer, from anyone, make this test:
+  <ol>
+    <li>Write 20 real questions, and let a person calculate the answers.</li>
+    <li>Compare the product with the same facts, pasted into a prompt.</li>
+    <li>Change the meaning of one event in a test version. Do not tell the product.</li>
+    <li>Measure how long it takes until the answer changes, and read the evidence that it shows.</li>
+    <li>Ask three questions that the data cannot answer.</li>
+  </ol>
+</div>
+
+<p>
+Take one idea from each neighbor too. From Omni: put context at the smallest level where it is true. From Hex: divide "always read" from "search if needed", and test before you publish. From OpenAI: read the code that builds each table.
 </p>
 
 <div class="box byhand">
-  <span class="box-label">By hand — exercise 13.3 · five facts look for a place<span class="tag tag-rec">Recommended</span></span>
+  <span class="box-label">By hand — exercise 13.4 · five facts look for a place<span class="tag tag-rec">Recommended</span></span>
   <p style="margin-top:0">Select a place for each fact: always in the prompt, found by search, in the semantic layer, in code after the model, or "ask a person". Give one reason.</p>
   <ol>
     <li>"Churn is the fraction of customers without a valid order in the last 180 days." It is in the monthly report.</li>
@@ -409,12 +601,13 @@ The ideas are not exclusive. A complete layer has levels, two kinds of delivery,
       <tr><td><code>APPROVED</code></td><td>sample queries of Omni, approved examples in other tools</td><td>a user can save a good answer as an example</td></tr>
       <tr><td><code>inspect()</code></td><td>a SQL parser such as <code>sqlglot</code></td><td>a real syntax tree, and not regular expressions</td></tr>
       <tr><td><code>stale()</code></td><td>data contracts, tests of dbt, observability tools</td><td>alarms, history, many kinds of change</td></tr>
+      <tr><td><code>stale_code()</code>, <code>compile_layer()</code></td><td>the rebuild of DataBryte, the daily job of OpenAI</td><td>code in many languages, calls through many files, a model that explains the change</td></tr>
       <tr><td><code>gate()</code></td><td>an evaluation in the CI of the repository</td><td>it runs on each pull request</td></tr>
     </tbody>
   </table>
   </div>
   <p style="margin-bottom:0">Sources: <a href="https://omni.co/blog/improving-ai-quality-with-context">Omni on context</a>, the <a href="https://learn.hex.tech/docs/agent-management/context-management/overview">Context Studio</a> and
-  <a href="https://learn.hex.tech/docs/agent-management/context-management/guides">guides</a> of Hex. The DataBryte column comes from its product description. All three describe themselves here. This book did not test them.</p>
+  <a href="https://learn.hex.tech/docs/agent-management/context-management/guides">guides</a> of Hex. All companies describe themselves here. This book did not test the products.</p>
 </div>
 
 <div class="box feel">
@@ -456,7 +649,9 @@ The ideas are not exclusive. A complete layer has levels, two kinds of delivery,
       <li>The query is valid, but it lacks facts that no schema contains.</li>
       <li>It separates the knowledge from its delivery, and it tests with a placebo or with equal facts.</li>
       <li>A semantic layer changes the kind of failure: an error in place of a wrong number. Its scope is limited.</li>
+      <li>The layer is a store with versions. The wiki is a source, and MCP is a delivery.</li>
       <li>Each fact has a source, an owner and something that it depends on. Conflicts and gaps stay visible.</li>
+      <li>A meaning can change while all values stay the same. Then only the code shows it.</li>
       <li>A change goes through a gate, and the gate sees only the questions that pass today.</li>
     </ol>
     <p style="margin-bottom:0"><b>Most common miss.</b> People describe how to <em>collect</em> context, and forget how it becomes old. The collection takes a month. The second part never ends.</p>
@@ -465,7 +660,7 @@ The ideas are not exclusive. A complete layer has levels, two kinds of delivery,
 
 <div class="box nbref">
   <span class="box-label">Notebook</span>
-  <code>13_the_context_layer/prompt.ipynb</code> has the warehouse, the test with the placebo, the semantic layer, the inspection, the proposals, the detector for old facts and the gate.
+  <code>13_the_context_layer/prompt.ipynb</code> has the warehouse, the test with the placebo, the semantic layer, the inspection, the proposals, the two detectors for old facts, the gate, and a release with versions.
 </div>
 
 </section>

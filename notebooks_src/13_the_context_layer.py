@@ -17,19 +17,23 @@ You build:
 - the value of each single fact
 - a check of the SQL on each run
 - proposals for facts, from source code and old queries, with conflicts and gaps
-- a detector for old facts, and a gate for each change
+- two detectors for old facts: one reads the data, and one reads the code
+- a gate for each change, and a release with a version on each answer
 
 Read [Chapter 13 of the book](../book/index.html#/ch13) first.
 # %%
 import sys; sys.path.insert(0, "..")
+import ast
+import hashlib
 import json
 import re
+import sqlite3
 from collections import Counter
 
 from ctx import get_llm, record
 from ctx.search import BM25, top_k
 from ctx.warehouse import (CHANNELS, ENTRIES, FILTERS, METRICS, NO_ANSWER, PARTS, PERIODS, PLACEBO, QUESTIONS,
-                           SCHEMA, SEGMENTS, SHOP_CODE, STATES, gold, query_log, warehouse)
+                           SCHEMA, SEGMENTS, SHOP_CODE, SHOP_CODE_43, STATES, gold, query_log, warehouse)
 
 llm = get_llm()
 db = warehouse()
@@ -410,7 +414,66 @@ correct. But *nobody decided it*. The detector names the three facts that need a
 Each fact must say what it depends on. Without `depends`, you can only read all facts again.
 
 ---
-## Step 9: The gate
+## Step 9: The meaning changes, and the values do not
+
+Version 43 of the shop has a new function: the sales team can send a free sample. The shop saves
+the sample as an order with the status `S` and the amount 0. There is no new status, no new column
+and no new type. Look at November again, and then start the detector of Step 8.
+# %%
+sample_db = warehouse(samples=True)
+nov_orders, nov_mean = dict(metric="orders", filters={"period": "november"}), QUESTIONS[11]
+for name, q in (("orders", nov_orders), ("average order value", nov_mean), ("revenue", nov)):
+    print(f"{name:<22} before {gold(db, q):>12,.0f}   after {gold(sample_db, q):>12,.0f}")
+print("\nthe detector of Step 8 finds:", stale(ENTRIES, db, sample_db))
+assert not stale(ENTRIES, db, sample_db)
+record("ch13", smp_before=gold(db, nov_orders), smp_after=gold(sample_db, nov_orders), smp_mean0=gold(db, nov_mean), smp_mean1=gold(sample_db, nov_mean))
+# %% md
+More orders, and a lower average value. A manager could now conclude that customers buy more often
+and spend less. Nothing of that is true. The detector finds nothing, because the *values* of the
+column are the same. Only the *meaning* of `S` changed.
+
+The change is visible in one place: the code that writes the column. So make a second fingerprint.
+For each name, such as `SHIPPED`, take the functions that use it. `ast` is the parser of Python: it
+returns the structure of a program without its comments. So a changed comment is not an alarm.
+# %%
+def writers(code, name):
+    """{function: a short hash of its structure} for each function that uses the name."""
+    out = {}
+    for f in ast.parse(code).body:
+        if not isinstance(f, ast.FunctionDef): continue
+        used = {ast.unparse(n) for n in ast.walk(f) if isinstance(n, ast.Attribute)}      # "row.amt", "OrderStatus.SHIPPED", ...
+        if any(u == name or u.endswith("." + name) for u in used): out[f.name] = hashlib.sha256(ast.dump(f).encode()).hexdigest()[:8]
+    return out
+
+
+def stale_code(entries, before, after):
+    """{entry id: [(name, functions before, functions after)]} for each fact whose code changed."""
+#: todo
+    # TODO: for each entry, compare writers(before, name) with writers(after, name) for each name in entry["code"]
+    raise NotImplementedError
+#: solution
+    out = {}
+    for e in entries:
+        diff = [(n, sorted(writers(before, n)), sorted(writers(after, n))) for n in e["code"] if writers(before, n) != writers(after, n)]
+        if diff: out[e["id"]] = diff
+    return out
+#: end
+
+
+old_code = stale_code(ENTRIES, SHOP_CODE, SHOP_CODE_43)
+for k, v in old_code.items(): print(f"{k:<9}{v}")
+assert set(old_code) == {"status", "valid", "active"}         # "cents" is not here: only a comment changed in save()
+record("ch13", n_stale_code=len(old_code))
+# %% md
+The code detector names three facts and the function `send_sample`. It cannot decide whether a
+sample is an order. The owner of the fact decides that. At Larkfield, the decision is: a sample is
+not an order.
+
+You need both detectors. The data detector also finds a change from a system whose code you cannot
+read. The code detector also finds a change that is not yet in the data.
+
+---
+## Step 10: The gate
 
 A change to the context changes the answers, exactly as a change to the code. So test it before
 the release. Compare each question before and after. A higher total is not sufficient: look at
@@ -452,6 +515,94 @@ they pass, and the third line shows the conflict.
 
 Now two departments want different numbers for one word. The gate cannot decide that. It gives
 the question to the owner of the fact.
+
+---
+## Step 11: Make a release, and stamp each answer
+
+What *is* the context layer, physically? Until now it was a Python list. Now make it a product with
+a version. A small **compiler** reads the approved entries and writes one row per entry into a table:
+the text, the source, and the fingerprint of the code. The assistant reads only this table.
+
+Release 18 contains the facts from before version 43. Release 19 contains the decision about samples.
+# %%
+store = sqlite3.connect(":memory:")
+store.execute("CREATE TABLE context (version INTEGER, id TEXT, text TEXT, code_print TEXT, PRIMARY KEY (version, id))")
+
+
+def compile_layer(version, entries, code):
+    for e in entries:
+        store.execute("INSERT INTO context VALUES (?,?,?,?)", (version, e["id"], e["text"], json.dumps({n: writers(code, n) for n in e["code"]})))
+
+
+def load(version): return [dict(id=i, text=t) for i, t in store.execute("SELECT id, text FROM context WHERE version = ? ORDER BY rowid", (version,))]
+
+
+def changed(a, b):
+    """The ids of the entries whose text is not the same in the releases a and b."""
+#: todo
+    # TODO: load both releases, and compare the texts. Return a set.
+    raise NotImplementedError
+#: solution
+    x, y = ({e["id"]: e["text"] for e in load(v)} for v in (a, b))
+    return {k for k in x.keys() | y.keys() if x.get(k) != y.get(k)}
+#: end
+
+
+decided = [{**e, "text": e["text"] + " An order with amt = 0 is a free sample. It is not an order: always add amt > 0."} if e["id"] == "valid" else e for e in ENTRIES]
+decided = [{**e, "text": e["text"].replace("st IN ('P','S') and", "st IN ('P','S') and amt > 0 and")} if e["id"] == "active" else e for e in decided]
+compile_layer(18, ENTRIES, SHOP_CODE)
+compile_layer(19, decided, SHOP_CODE_43)
+print(*store.execute("SELECT version, id, substr(text, -62), substr(code_print, 1, 60) FROM context WHERE id IN ('cents', 'valid')"), sep="\n")
+print("\nchanged between 18 and 19:", changed(18, 19))
+assert changed(18, 19) == {"valid", "active"}
+# %% md
+Now ask the 24 questions in the new database, with each release. The correct answers are the numbers
+without the samples. The third test also corrects the approved queries: they are context too.
+# %%
+def with_release(name, key, version, shown):
+    replies = write_sql(asked[:len(want)], [facts(load(version)) + "\n\n" + shown] * len(want))
+    answers = [dict(question=q, sql=sql, value=v, context=version) for q, (v, sql) in zip(asked, (run_sql(r.text, sample_db) for r in replies))]
+    ok = [right(a["value"], w) for a, w in zip(answers, want)]
+    print(f"{name:<44} correct {sum(ok)}/{len(ok)}")
+    record("ch13", **{f"rel_{key}": sum(ok)})
+    return answers, ok
+
+
+shown19 = examples.replace("st IN ('P','S')", "st IN ('P','S') AND amt > 0")
+a18, _ = with_release("release 18", "18", 18, examples)
+a19, _ = with_release("release 19, old approved queries", "19", 19, examples)
+b19, ok19 = with_release("release 19, corrected approved queries", "19x", 19, shown19)
+print(json.dumps(a18[11], indent=1))
+# %% md
+Look at the second line. The new fact says "add amt > 0", and the old approved queries do not do it.
+The two contradict each other, and the result is not better than before. **An approved query is
+context too.** If a fact changes, search the examples for it in the same release.
+
+Each answer carries `context: 18`. This stamp has a practical use. On the day of release 19, you
+can list the old answers that used a changed fact.
+# %%
+def redo(answers, ids):
+    """The answers whose SQL uses a column that one of these facts depends on."""
+#: todo
+    # TODO: cols = the columns in "depends" of the entries with these ids ("ord_hdr.st" -> "st").
+    #       Keep an answer if its SQL contains one of the columns as a complete word.
+    raise NotImplementedError
+#: solution
+    cols = {c.split(".")[1] for e in ENTRIES if e["id"] in ids for c in e["depends"]}
+    return [a for a in answers if any(re.search(rf"\b{c}\b", a["sql"]) for c in cols)]
+#: end
+
+
+old_answers = [a for a in a18 + b19 if a["context"] < 19]
+again = redo(old_answers, changed(18, 19))
+reach = {e["id"]: len(redo(old_answers, {e["id"]})) for e in ENTRIES}
+print(f"release 19: {len(again)} of {len(old_answers)} old answers need a second look\n\nif only this fact changes:", reach)
+assert len(old_answers) == 24 and {a["question"] for a in redo(old_answers, {"channel"})} >= {"How many orders did we get by phone?"}
+record("ch13", redo=len(again), reach_segment=reach["segment"], reach_channel=reach["channel"])
+# %% md
+Almost every answer uses the status, so a change of `valid` reaches almost all of them. A change of
+the channel codes reaches only a few. Without the stamp and the dependencies, you must check
+everything each time, or nothing.
 # %% md
 ---
 ## What you built
@@ -460,7 +611,9 @@ the question to the owner of the fact.
 - a placebo control, which shows that the knowledge does the work
 - a semantic layer that fails with an error, which the model can correct
 - a check on each query, which needs no correct answer
-- a life cycle for facts: propose, decide, use, become old, change, test
+- a life cycle for facts: propose, decide, use, become old, change, test, release
+- a detector that reads the code, because a meaning can change while the values stay the same
+- a compiled layer with versions, and a stamp that tells you which old answers to check
 
 **Next:** this is the last chapter. Take ten questions from your own company, and write down the
 facts that a new colleague would need. That list is your first context layer.
