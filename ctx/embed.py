@@ -1,4 +1,4 @@
-"""Sentence embeddings and cross-encoder scores. Chapters 04 and 05 build both by hand."""
+"""Sentence embeddings and cross-encoder scores. Notebooks 04 and 05 build both by hand."""
 
 from __future__ import annotations
 

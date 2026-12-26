@@ -1,5 +1,5 @@
 # %% md
-# Chapter 01: Prompt Engineering
+# Notebook 01: Prompt Engineering
 
 A prompt is the only input that a language model has. In this notebook you treat a prompt
 like any other piece of code. You change one thing, you measure the result on 240 real
@@ -13,7 +13,7 @@ You build:
 - a classifier that cannot give an invalid answer
 - a prompt injection attack, and a measurement of two defenses
 
-Read [Chapter 01 of the book](../book/index.html#/ch01) first. The model is Qwen3-1.7B, on
+Read [the chapter of the book](../book/prompts-and-rag.html#prompts) first. The model is Qwen3-1.7B, on
 your machine. There is no API key.
 # %%
 import sys; sys.path.insert(0, "..")
@@ -262,7 +262,7 @@ record("ch01", conf_top_n=int(top.sum()), conf_top_mean=prob[top].mean(), conf_t
        conf_low_n=int((~top).sum()), conf_low_acc=hits_choose[~top].mean())
 # %% md
 The model is almost always almost certain, also when it is wrong. A probability from a language
-model is a score. It is not a promise. Chapters 10 to 12 need an honest signal of doubt, and
+model is a score. It is not a promise. Notebooks 10 to 12 need an honest signal of doubt, and
 they build it in other ways.
 
 ---
@@ -393,7 +393,7 @@ for name, fn in (("no defense", prompt_c), ("delimiters + rule", defended)):
 # %% md
 The rule did not help this small model at all. A larger model resists more often, but no prompt
 makes the attack impossible, because the defense is only more text. The real defense is in the design: a wrong label from this model
-must not be able to pay money to anyone. Chapters 08 and 12 come back to this.
+must not be able to pay money to anyone. Notebooks 08 and 12 come back to this.
 
 ---
 ## What you built
@@ -404,5 +404,5 @@ must not be able to pay money to anyone. Chapters 08 and 12 come back to this.
 - a classifier with no invalid answers
 - a measured prompt injection, and a measured defense
 
-**Next:** [Chapter 02](../02_prompt_caching/prompt.ipynb). Version D is long, and you send it
+**Next:** [Notebook 02](../02_prompt_caching/prompt.ipynb). Version D is long, and you send it
 again with each message. The next chapter makes the repeated part almost free.

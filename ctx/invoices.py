@@ -1,4 +1,4 @@
-"""Supplier invoices for Chapter 11: real PDF files, in four layouts, with known contents."""
+"""Supplier invoices for Notebook 11: real PDF files, in four layouts, with known contents."""
 
 from __future__ import annotations
 

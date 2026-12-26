@@ -96,7 +96,7 @@ def last_number(text: str) -> float | None:
     return float(m[-1].replace(",", "").rstrip(".")) if m else None
 
 
-# Twelve intents that people really confuse. Chapters 01, 06, 07 and 10 share them, so that
+# Twelve intents that people really confuse. Notebooks 01, 06, 07 and 10 share them, so that
 # a prompt, a fine-tuned model and a classic classifier all meet the same test.
 INTENTS = {
     "card_arrival": "the customer waits for a card that was ordered and has not come",

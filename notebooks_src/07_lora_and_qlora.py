@@ -1,7 +1,7 @@
 # %% md
-# Chapter 07: LoRA and QLoRA
+# Notebook 07: LoRA and QLoRA
 
-Chapter 06 changed 135 million numbers to teach one small job. **LoRA** (low-rank adaptation)
+Notebook 06 changed 135 million numbers to teach one small job. **LoRA** (low-rank adaptation)
 leaves all of them alone. It adds a small correction next to some matrices and trains only
 the correction. **QLoRA** also stores the frozen matrices in 4 bits.
 
@@ -14,8 +14,8 @@ You build:
 - the NF4 number format, next to a simple 4-bit format
 - QLoRA, and a check of your layer against the `peft` library
 
-The model, the data and the test are those of Chapter 06. Read
-[Chapter 07 of the book](../book/index.html#/ch07) first.
+The model, the data and the test are those of Notebook 06. Read
+[the chapter of the book](../book/prompts-and-rag.html#adapt) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import copy
@@ -121,7 +121,7 @@ print(f"{len(loras(model))} LoRA layers, {trainable:,} trainable of {total:,} pa
 change = (logits(model) - logits(base)).abs().max().item()
 print("change of the logits before training:", change)
 assert change < 1e-4
-by_hand = 30 * (8 * (576 + 576) + 8 * (576 + 192))         # exercise 07.1
+by_hand = 30 * (8 * (576 + 576) + 8 * (576 + 192))
 print("by hand:", by_hand); assert by_hand == trainable
 record("ch07", trainable=trainable, total=total, share=trainable / total, n_layers=len(loras(model)))
 # %% md
@@ -400,5 +400,5 @@ assert round(memory_gb(8e9, "full")) == 128
 - NF4, and a comparison that shows why its values are not equally spaced
 - QLoRA, and a test of a merge into the original weights, which made the result worse
 
-**Next:** [Chapter 08](../08_tools_mcp_a2a/prompt.ipynb) leaves the weights alone and gives the
+**Next:** [Notebook 08](../08_tools_mcp_a2a/prompt.ipynb) leaves the weights alone and gives the
 model hands.

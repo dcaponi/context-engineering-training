@@ -1,0 +1,390 @@
+<section class="chapter" id="adapt">
+
+<p class="chapter-meta">notebooks <code>06_fine_tuning</code>, <code>07_lora_and_qlora</code> and <code>15_inside_the_transformer</code></p>
+<h1>Adapt the Model</h1>
+
+<p class="lede">
+Until now you changed what the model reads. Fine-tuning changes the model. It is excellent for behavior and poor for facts. This
+short chapter shows when to use it, where the new weights go, and how the old ones stay unchanged.
+</p>
+
+<h2>What one training example is</h2>
+
+<p>
+<strong>Fine-tuning</strong> continues the training of a finished model on your own examples. The model learns one thing: predict the
+next token. So you join a prompt and the ideal answer. A second list, the <strong>labels</strong>, says which tokens count:
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 740 190" role="img" aria-label="One training example: the prompt tokens are masked, and only the answer tokens have a loss">
+  <g font-family="ui-monospace, monospace" font-size="13" text-anchor="middle" fill="var(--ink)">
+    <text x="60" y="52" font-family="ui-sans-serif, sans-serif">input</text><text x="60" y="122" font-family="ui-sans-serif, sans-serif">labels</text>
+    <g fill="var(--concept-soft)" stroke="var(--concept)">
+      <rect x="110" y="30" width="80" height="34"/><rect x="190" y="30" width="80" height="34"/><rect x="270" y="30" width="80" height="34"/><rect x="350" y="30" width="80" height="34"/>
+    </g>
+    <g fill="var(--byhand-soft)" stroke="var(--byhand)">
+      <rect x="430" y="30" width="90" height="34"/><rect x="520" y="30" width="90" height="34"/><rect x="610" y="30" width="90" height="34"/>
+      <rect x="430" y="100" width="90" height="34"/><rect x="520" y="100" width="90" height="34"/><rect x="610" y="100" width="90" height="34"/>
+    </g>
+    <g fill="var(--bg-sunken)" stroke="var(--rule-strong)">
+      <rect x="110" y="100" width="80" height="34"/><rect x="190" y="100" width="80" height="34"/><rect x="270" y="100" width="80" height="34"/><rect x="350" y="100" width="80" height="34"/>
+    </g>
+    <text x="150" y="52">I</text><text x="230" y="52">lost</text><text x="310" y="52">my</text><text x="390" y="52">card</text>
+    <text x="475" y="52">lost</text><text x="565" y="52">_card</text><text x="655" y="52">&lt;end&gt;</text>
+    <text x="150" y="122">−100</text><text x="230" y="122">−100</text><text x="310" y="122">−100</text><text x="390" y="122">−100</text>
+    <text x="475" y="122">lost</text><text x="565" y="122">_card</text><text x="655" y="122">&lt;end&gt;</text>
+    <text x="270" y="165" font-family="ui-sans-serif, sans-serif" fill="var(--ink-soft)">no loss here</text><text x="565" y="165" font-family="ui-sans-serif, sans-serif" fill="var(--byhand)">the loss counts here</text>
+  </g>
+</svg>
+<figcaption><b>The mask.</b> The number −100 tells PyTorch to ignore a place. The model learns to write the answer, and not to write
+messages of customers.</figcaption>
+</figure>
+
+<p>
+The <strong>loss</strong> is a number for the size of the error. The training calculates the <strong>gradient</strong>: for each weight,
+in which direction the loss changes. An <strong>optimizer</strong> then moves the weights by a small step. After some hundred steps, the model
+writes your format without an instruction in the prompt.
+</p>
+
+<h2>Facts are the wrong use</h2>
+
+<p>
+"We will fine-tune the model on our documentation, and then it knows our products." This is the most frequent plan, and it usually fails.
+The notebook trains a small model on 40 questions and answers of the Larkfield handbook, until the loss is almost zero:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Question</th><th>Correct</th></tr></thead>
+  <tbody>
+    <tr><td>the same words as in training</td><td>{{ch06.fact_same:.0%}}</td></tr>
+    <tr><td>the same fact, asked in other words</td><td>{{ch06.fact_other:.0%}}</td></tr>
+    <tr><td>RAG with a general model, 5 chunks (Chapter [[rag]])</td><td>{{ch04.rag5_ok:.0%}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The model learned the sentences and not the facts. The wrong answers have the same confident form as the correct ones. (The RAG row uses
+a larger model, so compare the direction and not the exact difference.)
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  <strong>Put facts in the context, and put behavior in the weights.</strong> A fact in the context can be quoted, corrected in one second,
+  and hidden from a user who must not see it. A fact in the weights can do none of these things.
+</div>
+
+<div class="box interview" id="iq-support-replies">
+  <span class="box-label">An interviewer asks · 50,000 old replies</span>
+  <p class="iq-question">We have 50,000 old replies of our support team. Do we fine-tune a model on them?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> What is wrong with the answers of the model today: the facts, or the style? Were the old replies good?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Build the baseline first:</strong> a good prompt, five examples and a search in the handbook. Perhaps you are finished.</li>
+      <li><strong>Sort its failures.</strong> Missing facts need a search. A wrong tone or structure is a reason for fine-tuning.</li>
+      <li><strong>Clean the data.</strong> Old replies contain old prices, names of customers and errors, and the model copies all of them. 2,000 good replies are better than 50,000 mixed ones.</li>
+      <li><strong>Divide by time.</strong> Train on the old conversations, and test on the newest ones. If one customer is in both parts, the test is too easy.</li>
+      <li><strong>Compare blind.</strong> A person sees two answers, without the names of the systems, and selects one.</li>
+      <li><strong>Calculate</strong> when the training pays for itself ([[choosing]]).</li>
+    </ol>
+    <p><strong>The trap.</strong> "Then the model knows our products." In this chapter, the trained model answers {{ch06.fact_same:.0%}} of the questions in the words of the training, and {{ch06.fact_other:.0%}} in other words.</p>
+    <p><strong>The next question: The base model is replaced in six months. What is lost?</strong> The trained weights are lost. The clean data, the test and the training script stay. So these three are the investment, and the weights are a product that you can make again.</p>
+  </details>
+</div>
+
+<h2>Try the simple classifier first</h2>
+
+<p>
+If the output is one of a fixed set of labels, there is a cheaper method. A <strong>logistic regression</strong> is one linear layer on
+the sentence vectors of Chapter [[rag]]. It trains in less than one second, without a GPU. The task here is 12 labels for the messages of
+bank customers:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Examples per label</th><th>Fine-tuned, 135 M</th><th>Logistic regression on embeddings</th></tr></thead>
+  <tbody>
+    <tr><td>5</td><td>{{ch06.ft_5:.3f}}</td><td>{{ch06.lr_5:.3f}}</td></tr>
+    <tr><td>20</td><td>{{ch06.ft_20:.3f}}</td><td>{{ch06.lr_20:.3f}}</td></tr>
+    <tr><td>80</td><td>{{ch06.ft_80:.3f}}</td><td>{{ch06.lr_80:.3f}}</td></tr>
+    <tr><td>none: Qwen3 1.7B with definitions</td><td colspan="2">{{ch01.acc_C:.3f}}</td></tr>
+    <tr><td>none: Qwen3 1.7B, definitions and examples</td><td colspan="2">{{ch01.acc_D:.3f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+With few examples, the simple classifier wins clearly. With 80 examples per label, the two are equal. Fine-tune a language model when the
+output is text, and not a label.
+</p>
+
+<h2>Where the new weights go</h2>
+
+<p>
+There are two methods, and they put the result in different places:
+</p>
+
+<ul>
+  <li><strong>Full fine-tuning</strong> changes the pretrained weights. The result is a second complete model, and the original behavior is
+  gone. The trained classifier in the notebook answers "What is the capital of France?" with <code>capital_of_france</code>.</li>
+  <li><strong>LoRA</strong> (low-rank adaptation) keeps the pretrained weights. It adds two thin matrices, A and B, next to some of the
+  matrices <em>inside</em> each block.</li>
+</ul>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 392" role="img" aria-label="LoRA adds two small matrices next to a frozen matrix">
+  <defs><marker id="fl1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker><marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--warn)"/></marker><marker id="fl3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--byhand)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif">
+    <rect x="8" y="26" width="196" height="356" rx="8" fill="none" stroke="var(--rule)" stroke-width="1.4"/>
+    <text x="106" y="18" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="600">The model</text>
+    <rect x="24" y="44" width="112" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="74" y="66" text-anchor="middle" font-size="13" fill="var(--ink)">output layer</text>
+    <g stroke="var(--ink-soft)" fill="none" stroke-width="1.6"><path d="M120.5 57 v-3 a3.5 3.5 0 0 1 7 0 v3"/><rect x="118.5" y="57" width="11" height="8" rx="1.5" fill="var(--ink-soft)"/></g>
+    <rect x="24" y="100" width="112" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="74" y="122" text-anchor="middle" font-size="13" fill="var(--ink)">block 30</text>
+    <g stroke="var(--ink-soft)" fill="none" stroke-width="1.6"><path d="M120.5 113 v-3 a3.5 3.5 0 0 1 7 0 v3"/><rect x="118.5" y="113" width="11" height="8" rx="1.5" fill="var(--ink-soft)"/></g>
+    <rect x="146" y="103" width="42" height="28" rx="4" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="1.8"/>
+    <text x="167" y="122" text-anchor="middle" font-size="12" fill="var(--byhand)" font-weight="600">A, B</text>
+    <rect x="24" y="204" width="112" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="74" y="226" text-anchor="middle" font-size="13" fill="var(--ink)">block 2</text>
+    <g stroke="var(--ink-soft)" fill="none" stroke-width="1.6"><path d="M120.5 217 v-3 a3.5 3.5 0 0 1 7 0 v3"/><rect x="118.5" y="217" width="11" height="8" rx="1.5" fill="var(--ink-soft)"/></g>
+    <rect x="146" y="207" width="42" height="28" rx="4" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="1.8"/>
+    <text x="167" y="226" text-anchor="middle" font-size="12" fill="var(--byhand)" font-weight="600">A, B</text>
+    <rect x="24" y="258" width="112" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="74" y="280" text-anchor="middle" font-size="13" fill="var(--ink)">block 1</text>
+    <g stroke="var(--ink-soft)" fill="none" stroke-width="1.6"><path d="M120.5 271 v-3 a3.5 3.5 0 0 1 7 0 v3"/><rect x="118.5" y="271" width="11" height="8" rx="1.5" fill="var(--ink-soft)"/></g>
+    <rect x="146" y="261" width="42" height="28" rx="4" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="1.8"/>
+    <text x="167" y="280" text-anchor="middle" font-size="12" fill="var(--byhand)" font-weight="600">A, B</text>
+    <rect x="24" y="332" width="112" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="74" y="354" text-anchor="middle" font-size="13" fill="var(--ink)">embeddings</text>
+    <g stroke="var(--ink-soft)" fill="none" stroke-width="1.6"><path d="M120.5 345 v-3 a3.5 3.5 0 0 1 7 0 v3"/><rect x="118.5" y="345" width="11" height="8" rx="1.5" fill="var(--ink-soft)"/></g>
+    <text x="80" y="176" text-anchor="middle" font-size="18" fill="var(--ink)">⋮</text>
+    <text x="167" y="176" text-anchor="middle" font-size="18" fill="var(--byhand)">⋮</text>
+    <rect x="222" y="26" width="530" height="356" rx="8" fill="none" stroke="var(--rule)" stroke-width="1.4"/>
+    <text x="487" y="18" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="600">One matrix of the attention, for example W<tspan font-size="10" dy="3">q</tspan></text>
+    <rect x="238" y="140" width="44" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="260" y="162" text-anchor="middle" font-size="13" fill="var(--ink)">x</text>
+    <rect x="360" y="66" width="170" height="66" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="2"/>
+    <text x="445" y="94" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="600">W, pretrained</text>
+    <text x="438" y="115" text-anchor="middle" font-size="12.5" fill="var(--ink-soft)">frozen</text>
+    <g stroke="var(--ink-soft)" fill="none" stroke-width="1.6"><path d="M466.5 107 v-3 a3.5 3.5 0 0 1 7 0 v3"/><rect x="464.5" y="107" width="11" height="8" rx="1.5" fill="var(--ink-soft)"/></g>
+    <circle cx="640" cy="99" r="13" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.6"/>
+    <text x="640" y="104" text-anchor="middle" font-size="16" fill="var(--ink)">+</text>
+    <rect x="690" y="82" width="46" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="713" y="104" text-anchor="middle" font-size="13" fill="var(--ink)">q</text>
+    <rect x="350" y="212" width="66" height="44" rx="5" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="2"/>
+    <text x="383" y="240" text-anchor="middle" font-size="15" fill="var(--byhand)" font-weight="700">A</text>
+    <rect x="470" y="212" width="66" height="44" rx="5" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="2"/>
+    <text x="503" y="240" text-anchor="middle" font-size="15" fill="var(--byhand)" font-weight="700">B</text>
+    <path d="M284 150 C315 146 318 99 356 99" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fl1)"/>
+    <path d="M284 164 C312 170 312 234 346 234" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fl1)"/>
+    <path d="M418 234 H466" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fl1)"/>
+    <path d="M532 99 H624" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fl1)"/>
+    <path d="M538 234 C610 234 640 200 640 116" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fl1)"/>
+    <path d="M654 99 H687" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fl1)"/>
+    <text x="596" y="196" text-anchor="middle" font-size="12.5" fill="var(--ink-soft)">× α/r</text>
+    <text x="442" y="226" text-anchor="middle" font-size="11.5" fill="var(--ink-soft)">r = 8</text>
+    <path d="M690 74 C650 44 570 48 536 72" fill="none" stroke="var(--warn)" stroke-width="1.7" marker-end="url(#fl2)" stroke-dasharray="5 3"/>
+    <path d="M356 76 C320 78 296 100 274 134" fill="none" stroke="var(--warn)" stroke-width="1.7" marker-end="url(#fl2)" stroke-dasharray="5 3"/>
+    <text x="405" y="46" text-anchor="middle" font-size="12" fill="var(--warn)">the gradient goes through W, but it does not change W</text>
+    <path d="M628 128 C600 176 560 178 520 206" fill="none" stroke="var(--warn)" stroke-width="1.7" marker-end="url(#fl2)" stroke-dasharray="5 3"/>
+    <path d="M466 248 H420" fill="none" stroke="var(--warn)" stroke-width="1.7" marker-end="url(#fl2)" stroke-dasharray="5 3"/>
+    <rect x="330" y="318" width="226" height="40" rx="5" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="1.4"/>
+    <text x="443" y="343" text-anchor="middle" font-size="13" fill="var(--ink)">optimizer: knows only A and B</text>
+    <path d="M383 316 V260" fill="none" stroke="var(--byhand)" stroke-width="2.2" marker-end="url(#fl3)"/>
+    <path d="M503 316 V260" fill="none" stroke="var(--byhand)" stroke-width="2.2" marker-end="url(#fl3)"/>
+    <text x="443" y="292" text-anchor="middle" font-size="12.5" fill="var(--byhand)" font-weight="600">update</text>
+    <path d="M580 330 H622" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fl1)"/>
+    <text x="630" y="334" text-anchor="start" font-size="12" fill="var(--ink-soft)">forward</text>
+    <path d="M622 354 H580" fill="none" stroke="var(--warn)" stroke-width="1.7" marker-end="url(#fl2)" stroke-dasharray="5 3"/>
+    <text x="630" y="358" text-anchor="start" font-size="12" fill="var(--warn)">gradient (backward)</text>
+  </g>
+</svg>
+<figcaption><b>LoRA in the transformer.</b> Left: each block gets its own A and B. Right: x takes two paths, and the two results are
+added. The gradient (dashed) goes through W, but only A and B change.</figcaption>
+</figure>
+
+<p>
+Start with the sizes. A matrix W of 576 × 576 has 331,776 numbers. With a width of $r = 8$, A has 8 × 576 numbers and B has 576 × 8. That
+is 9,216 numbers, or 2.8% of W. The layer then calculates:
+</p>
+
+$$h = Wx + \frac{\alpha}{r}\,B\,(A\,x)$$
+
+<p>
+The number $r$ is the <strong>rank</strong>, and $\alpha$ sets the size of the correction. B starts at zero. So before the first step, the new
+model is exactly the old model.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Variant, 80 examples per label</th><th>Trainable parameters</th><th>Accuracy</th></tr></thead>
+  <tbody>
+    <tr><td>full fine-tuning</td><td>{{ch07.total:,}}</td><td>{{ch06.ft_acc:.3f}}</td></tr>
+    <tr><td>LoRA, r = 8, query and value matrices</td><td>{{ch07.trainable:,}}</td><td>{{ch07.acc_r8:.3f}}</td></tr>
+    <tr><td>LoRA, r = 32, query and value matrices</td><td>{{ch07.n_r32:,}}</td><td>{{ch07.acc_r32:.3f}}</td></tr>
+    <tr><td>LoRA, r = 8, all linear layers</td><td>{{ch07.n_all8:,}}</td><td>{{ch07.acc_all8:.3f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+A larger rank does not help here. More layers do. So add layers before you add rank.
+</p>
+
+<h2>How the pretrained weights stay unchanged</h2>
+
+<p>
+The training system does not know which weights are "pretrained". For PyTorch, all of them are parameters. You must tell it, with two switches:
+</p>
+
+<pre><code class="language-python"># switch 1: no gradient for any pretrained weight
+model.requires_grad_(False)
+add_lora(model)        # A and B are new, and they need a gradient
+
+# switch 2: the optimizer knows only A and B
+trainable = [p for p in model.parameters() if p.requires_grad]
+opt = torch.optim.AdamW(trainable)</code></pre>
+
+<ol>
+  <li><strong>No gradient.</strong> The backward pass does not store a gradient for W. <code>W.grad</code> stays <code>None</code>.</li>
+  <li><strong>No update.</strong> The step of the optimizer is the only operation that changes weights. W is not in its list.</li>
+</ol>
+
+<p>
+Then prove it. The notebook makes a hash of each pretrained tensor before and after five steps:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th></th><th>Pretrained tensors that changed</th></tr></thead>
+  <tbody>
+    <tr><td>with the two switches (the loss goes from {{ch15.loss_first:.2f}} to {{ch15.loss_last:.2f}})</td><td><strong>{{ch15.n_changed}} of {{ch15.n_base}}</strong></td></tr>
+    <tr><td>without them</td><td>{{ch15.n_open}} of {{ch15.n_base}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box warn">
+  <span class="box-label">Frozen does not mean cut</span>
+  The gradient must still go <em>through</em> W to reach A and B in the earlier blocks. Do not run the frozen layers under
+  <code>torch.no_grad()</code>, and do not <code>detach()</code> their outputs. No error occurs, but the early blocks learn from a wrong gradient.
+  In the notebook, the gradient in block 1 is then wrong by {{ch15.cut_error:.0%}}.
+</div>
+
+<p>
+The library <code>peft</code> does all of this for you, with <a href="https://huggingface.co/docs/peft/main/en/conceptual_guides/lora">the
+original weights frozen</a>. Its method <code>print_trainable_parameters()</code> is the quick check. If it shows 100% or 0%, something is wrong.
+</p>
+
+<div class="box interview" id="iq-frozen">
+  <span class="box-label">An interviewer asks · draw LoRA</span>
+  <p class="iq-question">Draw where the weights of a LoRA fine-tuning go. What stops the training from changing the pretrained weights?</p>
+  <p class="iq-hint">Take a sheet of paper and draw it in two minutes. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Do we have one task or many? One adapter per customer changes how we serve the model.</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Draw one block</strong>, and select one matrix in its attention, for example the query matrix W.</li>
+      <li><strong>Draw a second path</strong> around W: x goes through A and then through B, and the result is added to Wx.</li>
+      <li><strong>Name the two switches:</strong> no gradient for W, and an optimizer that knows only A and B.</li>
+      <li><strong>Say what stays:</strong> the gradient goes through W. Frozen is not the same as cut.</li>
+      <li><strong>Say how you prove it:</strong> hash the pretrained tensors before and after, or switch the adapter off and compare the outputs.</li>
+    </ol>
+    <p><strong>The trap.</strong> "LoRA adds a new layer at the end of the model." That is a classifier head. LoRA changes the calculation inside each block.</p>
+    <p><strong>The next question: Does LoRA prevent forgetting?</strong> No. While the adapter is on, the general abilities can suffer as much as with full fine-tuning. But the original weights are still there, so you can switch the adapter off.</p>
+  </details>
+</div>
+
+<h2>After the training</h2>
+
+<p>
+You can keep the correction as a separate file, an <strong>adapter</strong>. In the notebook it has {{ch07.adapter_mb:.1f}} MB, and the model has
+{{ch07.model_mb:.0f}} MB. One copy of the model can then serve many adapters. Or you can <strong>merge</strong> it: calculate W + α/r·BA one
+time, and store an ordinary model.
+</p>
+
+<div class="box interview" id="iq-many-customers">
+  <span class="box-label">An interviewer asks · 200 customers</span>
+  <p class="iq-question">Each of our 200 customers wants an assistant with its own tone and templates. How do you serve 200 fine-tuned models?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> How many examples has each customer? How many of them are active at the same time?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Ask if you need training.</strong> A prompt with five examples per customer, in the cache, is often sufficient.</li>
+      <li><strong>Do the arithmetic.</strong> A model with 8 billion parameters needs 16 GB. 200 merged copies need 3,200 GB. One base model with 200 adapters of about 80 MB needs 32 GB.</li>
+      <li><strong>Select the adapter for each request.</strong> The server keeps one base model, and it can put requests with different adapters into one batch.</li>
+      <li><strong>Take the name of the adapter from the account</strong> that is signed in, and never from the text of the request.</li>
+      <li><strong>Do not mix data.</strong> Train each adapter only on the data of its customer. Otherwise one customer can read the sentences of another.</li>
+      <li><strong>Automate the test.</strong> Nobody reads the results of 200 trainings. Each adapter must be better than the prompt alone, or it is not released.</li>
+    </ol>
+    <p><strong>The trap.</strong> You merge each adapter "because it is faster". Then you have 200 complete models again.</p>
+    <p><strong>The next question: One customer has only 30 examples. What do you offer?</strong> A prompt with the best five of them, and the other 25 as the test. An adapter can come later, when there are some hundred examples.</p>
+  </details>
+</div>
+
+<h2>QLoRA: the frozen weights in 4 bits</h2>
+
+<p>
+The frozen weights need no update, so you can store them less exactly. <strong>Quantization</strong> stores each number as an index into a
+short list of values. <strong>QLoRA</strong> stores W in 4 bits, and trains A and B in full precision. A model with 8 billion parameters then
+needs approximately 4 GB for its weights, and not 16 GB.
+</p>
+
+<div class="widget" data-widget="qlora-memory"></div>
+
+<p>
+There is one trap. The adapter learned to work with the 4-bit weights. If you merge it into the original weights, you get a third model that
+nobody tested. In the notebook, the accuracy changes from {{ch07.acc_q_nf4:.3f}} to {{ch07.acc_moved:.3f}}. Test exactly the combination that you ship.
+</p>
+
+<h2>Which method, and which data?</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>The problem</th><th>The method</th><th>One example is</th></tr></thead>
+  <tbody>
+    <tr><td>It does not know our facts</td><td>RAG, and no training</td><td>a document</td></tr>
+    <tr><td>The format or the style is wrong, also with examples in the prompt</td><td>supervised fine-tuning (SFT) with LoRA</td><td>a prompt and the ideal answer</td></tr>
+    <tr><td>People can say which answer is better, but nobody can write the ideal one</td><td>direct preference optimization (DPO)</td><td>a prompt, a better and a worse answer</td></tr>
+    <tr><td>The large model is good, but too expensive</td><td>distillation: train a small model on its answers</td><td>a prompt and the answer of the large model. Read its license terms first</td></tr>
+    <tr><td>The 16-bit weights do not fit into the memory</td><td>QLoRA</td><td>the same as for LoRA</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Quality is more important than quantity. The model copies your examples exactly, and it also copies their errors. Read 100 of them yourself
+before you start.
+</p>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+<pre><code class="language-python">import torch
+from peft import LoraConfig, get_peft_model
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+
+four_bit = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                              bnb_4bit_compute_dtype=torch.bfloat16)
+model = AutoModelForCausalLM.from_pretrained(name, quantization_config=four_bit)
+model = get_peft_model(model, LoraConfig(
+    r=16, lora_alpha=32, target_modules="all-linear", task_type="CAUSAL_LM"))</code></pre>
+  <p style="margin-bottom:0">The notebook compares its own LoRA layer with <code>peft</code>: with the same weights, the outputs are identical. It does
+  not run <code>bitsandbytes</code>, the library for the real 4-bit storage.</p>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebooks</span>
+  <code>06_fine_tuning/prompt.ipynb</code> has the training loop, the data curve, the fact test and DPO.
+  <code>07_lora_and_qlora/prompt.ipynb</code> has the LoRA layer, the rank sweep, the merge and 4-bit weights.
+  <code>15_inside_the_transformer/prompt.ipynb</code> has the proof with the hashes.
+</div>
+
+</section>

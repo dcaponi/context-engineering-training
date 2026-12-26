@@ -1,5 +1,5 @@
 # %% md
-# Chapter 10: Choosing the Right Pattern
+# Notebook 10: Choosing the Right Pattern
 
 You now have a prompt, a cache, a search, an adapter, a tool loop and seven agent patterns.
 Which one does your project need? This notebook turns the question into numbers that you can
@@ -7,7 +7,7 @@ calculate before you build.
 
 You build:
 
-- a price for each pattern of Chapter 09
+- a price for each pattern of Notebook 09
 - a break-even point for fine-tuning, and one for RAG against a long prompt
 - a **cascade**: a cheap model answers the easy cases, and a large model answers the others
 - a rule for "act or ask a person"
@@ -15,7 +15,7 @@ You build:
 - a decision function, and a test of it on eight projects
 
 It reads the results of the earlier chapters from `../results`. Read
-[Chapter 10 of the book](../book/index.html#/ch10) first.
+[the chapter of the book](../book/agents.html#choosing) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import numpy as np
@@ -135,8 +135,8 @@ of magnitude: below some tens of thousands of tokens, RAG is usually not worth i
 Most requests are easy. Let a cheap model answer first. If its confidence is above a
 threshold, use its answer. If not, ask the expensive model.
 
-The cheap model is the logistic regression of Chapter 06. The expensive model is Qwen3-1.7B
-with prompt C of Chapter 01.
+The cheap model is the logistic regression of Notebook 06. The expensive model is Qwen3-1.7B
+with prompt C of Notebook 01.
 # %%
 train, test = intent_split(per_class_train=20, per_class_test=20)
 labels = list(INTENTS)
@@ -293,5 +293,5 @@ and not a design. If you do not agree with it, you know which question to discus
 - a threshold for "act or ask", and a sample size for each experiment
 - a decision function that begins with ordinary code
 
-**Next:** [Chapter 11](../11_document_extraction/prompt.ipynb) and
-[Chapter 12](../12_personal_assistant/prompt.ipynb) build two of these projects completely.
+**Next:** [Notebook 11](../11_document_extraction/prompt.ipynb) and
+[Notebook 12](../12_personal_assistant/prompt.ipynb) build two of these projects completely.

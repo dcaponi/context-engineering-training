@@ -1,0 +1,134 @@
+<section class="chapter" id="reference">
+
+<p class="chapter-meta">Reference</p>
+<h1>Reference</h1>
+
+<p class="lede">
+The questions, the words and the sources of this pamphlet in one place.
+</p>
+
+<h2>All interview questions with a discussion</h2>
+
+<!--QUESTIONS-->
+
+<h2>Glossary</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Term</th><th>Meaning</th><th>Chapter</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Adapter</strong></td><td>a small trained correction that you can load, remove and exchange</td><td>[[adapt]]</td></tr>
+    <tr><td><strong>Bi-encoder</strong></td><td>an encoder that reads the query and the document separately</td><td>[[hybrid]]</td></tr>
+    <tr><td><strong>BM25</strong></td><td>a formula that ranks documents by the words of the query</td><td>[[bm25]]</td></tr>
+    <tr><td><strong>Bootstrap</strong></td><td>an interval for a mean, made by repeated draws from your own results</td><td>[[prompts]]</td></tr>
+    <tr><td><strong>Calibrated</strong></td><td>of the answers with a confidence of 80%, 80% are correct</td><td>[[prompts]]</td></tr>
+    <tr><td><strong>Catastrophic forgetting</strong></td><td>the loss of general abilities by fine-tuning on a narrow task</td><td>[[adapt]]</td></tr>
+    <tr><td><strong>Chain of thought</strong></td><td>written steps before the answer</td><td>[[prompts]]</td></tr>
+    <tr><td><strong>Chunk</strong></td><td>a part of a document that is one search result</td><td>[[rag]]</td></tr>
+    <tr><td><strong>Context window</strong></td><td>the largest number of tokens that a model can read at one time</td><td>[[prompts]]</td></tr>
+    <tr><td><strong>Cross-encoder</strong></td><td>an encoder that reads the query and the document together</td><td>[[hybrid]]</td></tr>
+    <tr><td><strong>DPO</strong></td><td>direct preference optimization, training on pairs of a better and a worse answer</td><td>[[adapt]]</td></tr>
+    <tr><td><strong>Embedding</strong></td><td>a vector that represents the meaning of a text</td><td>[[rag]]</td></tr>
+    <tr><td><strong>Faithfulness</strong></td><td>the fraction of the claims of an answer that the context supports</td><td>[[rag]]</td></tr>
+    <tr><td><strong>Few-shot</strong></td><td>a prompt with examples of the task</td><td>[[prompts]]</td></tr>
+    <tr><td><strong>Frozen weights</strong></td><td>weights that the training reads but does not change</td><td>[[adapt]]</td></tr>
+    <tr><td><strong>Hallucination</strong></td><td>an invented statement that sounds correct</td><td>[[rag]]</td></tr>
+    <tr><td><strong>HNSW</strong></td><td>an approximate index for vectors: a graph in which the search goes from neighbor to neighbor</td><td>[[rag]]</td></tr>
+    <tr><td><strong>IDF</strong></td><td>inverse document frequency, the weight of a rare word</td><td>[[bm25]]</td></tr>
+    <tr><td><strong>Inverted index</strong></td><td>for each word, the list of the documents that contain it</td><td>[[bm25]]</td></tr>
+    <tr><td><strong>Kappa</strong></td><td>the agreement of two judges, without the part that is luck</td><td>[[rag]]</td></tr>
+    <tr><td><strong>KV cache</strong></td><td>the stored key and value vectors of the tokens that the model already read</td><td>[[caching]]</td></tr>
+    <tr><td><strong>LoRA</strong></td><td>low-rank adaptation, a trained correction made of two thin matrices</td><td>[[adapt]]</td></tr>
+    <tr><td><strong>nDCG</strong></td><td>a score for a ranking; relevant documents near the top count more</td><td>[[bm25]]</td></tr>
+    <tr><td><strong>NF4</strong></td><td>a 4-bit number format with more values near zero</td><td>[[adapt]]</td></tr>
+    <tr><td><strong>Prefix</strong></td><td>the first part of a prompt that is equal in many requests</td><td>[[caching]]</td></tr>
+    <tr><td><strong>Prompt injection</strong></td><td>an instruction from an attacker inside the data</td><td>[[prompts]], [[tools]]</td></tr>
+    <tr><td><strong>QLoRA</strong></td><td>LoRA on a frozen model that is stored in 4 bits</td><td>[[adapt]]</td></tr>
+    <tr><td><strong>RAG</strong></td><td>retrieval-augmented generation: search first, then answer from the results</td><td>[[rag]]</td></tr>
+    <tr><td><strong>RAGAS</strong></td><td>a set of metrics for RAG systems, made with a language model as the judge</td><td>[[rag]]</td></tr>
+    <tr><td><strong>Recall@k</strong></td><td>the fraction of the relevant documents that are in the first k results</td><td>[[bm25]]</td></tr>
+    <tr><td><strong>Reranker</strong></td><td>a slow, accurate model that sorts a short list again</td><td>[[hybrid]]</td></tr>
+    <tr><td><strong>RRF</strong></td><td>reciprocal rank fusion, a method to combine rankings</td><td>[[hybrid]]</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Symbols</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>$p$, $n$</td><td>a probability or an accuracy; a number of cases</td></tr>
+    <tr><td>$T$, $z_i$</td><td>the temperature; the logit of token $i$</td></tr>
+    <tr><td>$k_1$, $b$</td><td>the two parameters of BM25: saturation and length</td></tr>
+    <tr><td>$N$, $n$</td><td>in Chapter [[bm25]]: all documents, and the documents that contain a word</td></tr>
+    <tr><td>$k$</td><td>the number of results, or the constant of RRF</td></tr>
+    <tr><td>$\kappa$</td><td>Cohen's kappa, an agreement without the part that is luck</td></tr>
+    <tr><td>$W$, $A$, $B$</td><td>the frozen matrix and the two LoRA matrices</td></tr>
+    <tr><td>$r$, $\alpha$</td><td>the rank and the scale of LoRA</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>The formulas on one page</h2>
+
+<p>The noise of an accuracy, and the number of tests:</p>
+$$\text{SE} = \sqrt{\frac{p(1-p)}{n}} \qquad\qquad n \approx \frac{7.85\,d}{\delta^2}$$
+<p>One word of BM25:</p>
+$$\ln\!\left(1 + \frac{N - n + 0.5}{n + 0.5}\right)\cdot\frac{f(k_1+1)}{f + k_1(1 - b + b\,|d|/\text{avg})}$$
+<p>Fusion of rankings, and the four RAG numbers:</p>
+$$\text{RRF}(d) = \sum \frac{1}{60 + \text{rank}(d)} \qquad\quad \text{faithfulness} = \frac{\text{supported claims}}{\text{all claims}}$$
+<p>LoRA, and its number of parameters per matrix:</p>
+$$h = Wx + \frac{\alpha}{r}BAx \qquad\qquad r\,(d_{in} + d_{out})$$
+
+<h2>Sources</h2>
+
+<ul>
+  <li>Wei et al. (2022), <a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a></li>
+  <li>Lu et al. (2022), <a href="https://arxiv.org/abs/2104.08786">Fantastically Ordered Prompts and Where to Find Them</a>: the order of the examples</li>
+  <li>Greshake et al. (2023), <a href="https://arxiv.org/abs/2302.12173">Not What You've Signed Up For</a>: indirect prompt injection</li>
+  <li>Prompt caching: the pages of <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic</a>, <a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI</a> and <a href="https://ai.google.dev/gemini-api/docs/caching">Google</a></li>
+  <li>Robertson and Zaragoza (2009), <a href="https://doi.org/10.1561/1500000019">The Probabilistic Relevance Framework: BM25 and Beyond</a></li>
+  <li>Thakur et al. (2021), <a href="https://arxiv.org/abs/2104.08663">BEIR</a>: the benchmark with the published value for SciFact</li>
+  <li>Wadden et al. (2020), <a href="https://arxiv.org/abs/2004.14974">Fact or Fiction: Verifying Scientific Claims</a>: the SciFact data</li>
+  <li>Lewis et al. (2020), <a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+  <li>Es et al. (2023), <a href="https://arxiv.org/abs/2309.15217">RAGAS</a></li>
+  <li>Cormack et al. (2009), <a href="https://doi.org/10.1145/1571941.1572114">Reciprocal Rank Fusion Outperforms Condorcet</a></li>
+  <li>Reimers and Gurevych (2019), <a href="https://arxiv.org/abs/1908.10084">Sentence-BERT</a>: bi-encoders and cross-encoders</li>
+  <li>Hu et al. (2021), <a href="https://arxiv.org/abs/2106.09685">LoRA</a></li>
+  <li>Dettmers et al. (2023), <a href="https://arxiv.org/abs/2305.14314">QLoRA</a></li>
+  <li>Rafailov et al. (2023), <a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization</a></li>
+  <li>Ovadia et al. (2023), <a href="https://arxiv.org/abs/2312.05934">Fine-Tuning or Retrieval?</a>: facts in the weights against facts in the context</li>
+  <li>Gekhman et al. (2024), <a href="https://arxiv.org/abs/2405.05904">Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?</a></li>
+  <li>The usage fields of a cache hit: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic</a>, <a href="https://platform.openai.com/docs/guides/prompt-caching">OpenAI</a>, <a href="https://ai.google.dev/gemini-api/docs/caching">Gemini</a>, <a href="https://docs.vllm.ai/en/latest/usage/metrics.html">vLLM</a></li>
+  <li><a href="https://huggingface.co/docs/peft/main/en/conceptual_guides/lora">PEFT: LoRA</a>, and the <a href="https://huggingface.co/docs/trl/">TRL documentation</a> for the data formats of SFT and DPO</li>
+</ul>
+
+<h2>Where the interview themes come from</h2>
+
+<p>
+These are preparation guides of other authors, read in December 2026. They are secondhand reports, and not lists from the companies. We took only the themes.
+</p>
+
+<ul>
+  <li><a href="https://aiengineerinsights.com/blog/ai-engineer-interview-questions/">AI Engineer Insights: AI engineer interview questions</a></li>
+  <li><a href="https://masterprompting.net/blog/ai-engineer-interview-questions-rag-agents-evals">MasterPrompting: questions about RAG, agents and evaluation</a></li>
+  <li><a href="https://jobsbyculture.com/blog/ai-engineer-interview-questions-2026">Jobs by Culture: AI engineer interview questions 2026</a></li>
+</ul>
+
+<h2>The data</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Data</th><th>Used in</th><th>License</th></tr></thead>
+  <tbody>
+    <tr><td>BANKING77, 12 of the 77 intents</td><td>[[prompts]], [[adapt]]</td><td>CC BY 4.0</td></tr>
+    <tr><td>GSM8K, 100 problems</td><td>[[prompts]], [[adapt]]</td><td>MIT</td></tr>
+    <tr><td>SciFact</td><td>[[bm25]], [[hybrid]]</td><td>CC BY-NC 2.0 (not for commercial use)</td></tr>
+    <tr><td>Larkfield handbook and questions</td><td>[[caching]], [[rag]], [[adapt]]</td><td>part of this repository; all names are invented</td></tr>
+  </tbody>
+</table>
+</div>
+
+</section>

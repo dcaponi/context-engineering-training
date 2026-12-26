@@ -1,0 +1,79 @@
+<section class="chapter" id="start">
+
+<p class="chapter-meta">Read this first</p>
+<h1>Before You Start</h1>
+
+<p class="lede">
+A model can write perfect SQL and still give the wrong number, because it does not know what a column means here. This pamphlet is about the facts that a company gives to its models: what they are, who keeps them true, and which products help.
+</p>
+
+<p>
+The first three chapters explain the layer. The next two build one and compare products:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Chapter</th><th>Question</th></tr></thead>
+  <tbody>
+    <tr><td>[[layer]] The context layer</td><td>What is it, physically? What is one fact worth?</td></tr>
+    <tr><td>[[fresh]] Keep it true</td><td>Where do the facts come from, and who notices that one is old?</td></tr>
+    <tr><td>[[industry]] What the industry builds</td><td>How do dbt, Omni, Hex, DataBryte and others do it?</td></tr>
+    <tr><td>[[brief]] The brief and the proof</td><td>How do I let my AI build it, and prove that it works?</td></tr>
+    <tr><td>[[products]] Real products</td><td>How do I test products on the same data?</td></tr>
+    <tr><td>[[round-customer]] The customer round</td><td>18 short questions and five cases for forward deployed engineers</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>If you have little time</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Your goal</th><th>Read, in this order</th></tr></thead>
+  <tbody>
+    <tr><td>I have an interview tomorrow</td><td>[[round-customer]], [[layer]]</td></tr>
+    <tr><td>My assistant answers questions about our data warehouse</td><td>[[layer]], [[fresh]]</td></tr>
+    <tr><td>I must select a product</td><td>[[industry]], [[products]]</td></tr>
+    <tr><td>My AI writes the code, and I must know if it works</td><td>[[brief]]</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>How to answer an interview question</h2>
+
+<p>
+Each chapter has a box "An interviewer asks". Answer aloud before you open the discussion. These questions have no single correct answer: the interviewer wants to see how you decide. A good answer has five parts:
+</p>
+
+<ol>
+  <li><strong>Ask.</strong> Two or three questions that change the answer.</li>
+  <li><strong>Measure.</strong> Say which number shows the problem, and how you get it.</li>
+  <li><strong>Calculate.</strong> A rough number on the board is better than an adjective.</li>
+  <li><strong>Decide, in an order.</strong> The cheap steps are first. Say what each step gives and what it costs.</li>
+  <li><strong>Name the failure.</strong> Say how your solution can fail, and who notices it.</li>
+</ol>
+
+<h2>Where the numbers come from</h2>
+
+<p>
+The measured numbers come from notebooks that ran on a laptop. A script copies them into the text, so the text and the notebook cannot disagree. The models are small: Qwen3 with 1.7 billion parameters, and SmolLM2 with 135 million.
+</p>
+
+<ul>
+  <li><strong>The mechanism transfers.</strong> A prefix cache, a search or a policy in code works in the same way for the largest models.</li>
+  <li><strong>The level does not transfer.</strong> A large hosted model makes far fewer errors. If a pattern solves 60% of the tasks here, do not expect 60% in your project.</li>
+  <li><strong>The tests are small.</strong> Many have 24 to 60 cases. They show a large effect, and not a small one.</li>
+</ul>
+
+<h2>The example company</h2>
+
+<p>
+Many examples use Larkfield Instruments. It makes spectrometers and centrifuges, and it does not exist. Thus no model knows its return policy or its orders from training. If a model answers correctly, the answer came from the context that you gave to it. The two practical chapters use Fernlight, an invented game studio with 450,000 events, the code of its app, and a wiki with old pages.
+</p>
+
+<div class="box note">
+  <span class="box-label">Dates</span>
+  Prices, model names and products are from December 2026. They will change. The method around them will not.
+</div>
+
+</section>

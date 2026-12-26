@@ -17,7 +17,7 @@
   --accent-soft:   #efeaff;
   --concept:       #1b7f9e;   /* key concept */
   --concept-soft:  #e2f2f7;
-  --byhand:        #b3541e;   /* pencil-and-paper exercise */
+  --byhand:        #b3541e;   /* new work: calculated, trained */
   --byhand-soft:   #fceee2;
   --notebook:      #2f7d4f;   /* notebook pointer */
   --notebook-soft: #e3f3e9;
@@ -29,10 +29,6 @@
   --spec-soft:     #e2f5f1;
   --source:        #2c6ba8;   /* pointer to an outside explainer */
   --source-soft:   #e6eff8;
-  --sayback:       #a2417c;   /* explain it back in your own words */
-  --sayback-soft:  #fbeaf4;
-  --feel:          #82620f;   /* what range should this number be in */
-  --feel-soft:     #faf1da;
   --interview:     #2f7d4f;   /* a question of a job interview, with a discussion */
   --interview-soft: #e6f4ea;
 
@@ -80,10 +76,6 @@
     --spec-soft:     #0d2f2a;
     --source:        #7fb4e6;
     --source-soft:   #14202c;
-    --sayback:       #e79ac6;
-    --sayback-soft:  #2a1721;
-    --feel:          #dcb75c;
-    --feel-soft:     #26200f;
     --interview:     #7fcf9b;
     --interview-soft: #14291c;
 
@@ -124,10 +116,6 @@
   --spec-soft:     #0d2f2a;
   --source:        #7fb4e6;
   --source-soft:   #14202c;
-  --sayback:       #e79ac6;
-  --sayback-soft:  #2a1721;
-  --feel:          #dcb75c;
-  --feel-soft:     #26200f;
   --interview:     #7fcf9b;
   --interview-soft: #14291c;
 
@@ -493,9 +481,6 @@ pre code {
 .concept { border-left: 3px solid var(--concept); background: var(--concept-soft); }
 .concept .box-label { color: var(--concept); }
 
-.byhand { border-left: 3px solid var(--byhand); background: var(--byhand-soft); }
-.byhand .box-label { color: var(--byhand); }
-
 .nbref { border-left: 3px solid var(--notebook); background: var(--notebook-soft); }
 .nbref .box-label { color: var(--notebook); }
 .nbref code { background: rgba(127,127,127,.13); }
@@ -530,7 +515,7 @@ pre code {
   margin: 1.3rem 0;
 }
 .example .box-label { color: var(--ink-faint); }
-.concept .example, .note .example, .byhand .example {
+.concept .example, .note .example {
   border-left-color: currentColor;
   margin: 0.9rem 0 0.3rem;
 }
@@ -557,8 +542,6 @@ pre code {
 /* the production-library equivalent of something just built by hand */
 .library { border-left: 3px solid var(--library); background: var(--library-soft); }
 .source { border-left: 3px solid var(--source); background: var(--source-soft); }
-.sayback { border-left: 3px solid var(--sayback); background: var(--sayback-soft); }
-.feel { border-left: 3px solid var(--feel); background: var(--feel-soft); }
 .interview { border-left: 3px solid var(--interview); background: var(--interview-soft); }
 .interview .box-label { color: var(--interview); }
 .interview .iq-question { font-size: 1.12rem; font-weight: 600; line-height: 1.45; margin: 0.2rem 0 0.4rem; }
@@ -570,47 +553,6 @@ pre code {
 .library pre { background: rgba(127,127,127,.10); border-color: var(--rule); margin: 0.7rem 0; }
 .library table { font-size: 0.86rem; }
 
-/* exercise priority badges */
-.tag {
-  display: inline-block;
-  font-family: var(--sans);
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  padding: 0.13rem 0.42rem;
-  border-radius: 999px;
-  margin-left: 0.55rem;
-  vertical-align: 0.08em;
-  white-space: nowrap;
-}
-.tag-must {
-  background: var(--byhand);
-  color: var(--bg-raised);
-}
-.tag-rec {
-  background: transparent;
-  color: var(--byhand);
-  box-shadow: inset 0 0 0 1px currentColor;
-}
-.legend {
-  font-family: var(--sans);
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.4rem;
-  align-items: center;
-  margin: 1.1rem 0 1.6rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--bg-raised);
-}
-.legend .tag { margin-left: 0; margin-right: 0.35rem; }
-
-/* by-hand exercise internals */
-.byhand ol { padding-left: 1.2rem; }
 details {
   margin-top: 0.9rem;
   border-top: 1px dashed var(--rule-strong);
@@ -692,8 +634,6 @@ figcaption b, .caption b { color: var(--ink-soft); }
 .source ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
 .source li { margin-bottom: 0.5rem; font-size: 0.9rem; }
 .source li:last-child { margin-bottom: 0; }
-.sayback .box-label { color: var(--sayback); }
-.feel .box-label { color: var(--feel); }
 
 /* Diagrams are drawn on a 760-unit canvas. Rendered into the 39rem text column they
    scale to 0.75, which drags a 12px label down to 9px — so figures take the wider
@@ -738,17 +678,6 @@ figcaption b, .caption b { color: var(--ink-soft); }
 }
 .repo-link:hover { background: var(--accent); color: var(--bg-raised); }
 
-/* floor / typical / ceiling tables */
-.feel table { font-size: 0.88rem; }
-.feel table td:nth-child(2),
-.feel table td:nth-child(3),
-.feel table td:nth-child(4) {
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-.feel ol, .sayback ol { padding-left: 1.2rem; }
-.feel li, .sayback li { margin-bottom: 0.4rem; }
 .source .lic {
   display: block;
   font-family: var(--sans);
@@ -867,7 +796,6 @@ a.xref {
   padding: 0 1px;
   white-space: nowrap;
 }
-a.xref::before { content: "§"; margin-right: 0.15em; opacity: .6; font-size: 0.9em; }
 a.xref:hover { background: var(--accent-soft); }
 
 .flash { animation: flash 1.8s ease-out; }
@@ -1035,3 +963,42 @@ body.continuous #chapter-nav { display: none; }
   .chapter { page-break-before: always; }
   body { font-size: 11pt; background: #fff; }
 }
+
+/* --- short interview questions ------------------------------------------ */
+
+.quick {
+  margin: 0.55rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--interview);
+  border-radius: 6px;
+  background: var(--bg-raised);
+}
+.quick summary { font-size: 0.95rem; font-weight: 600; line-height: 1.4; color: var(--ink); padding-left: 1rem; text-indent: -1rem; }
+.quick summary::before { color: var(--interview); text-indent: 0; width: 1rem; }
+.quick[open] summary { margin-bottom: 0.55rem; }
+.quick > :last-child { margin-bottom: 0.1rem; }
+
+/* --- the three pamphlets ------------------------------------------------- */
+
+.pamphlets { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-top: 0.6rem; font-size: 0.72rem; }
+.pamphlets a { color: var(--accent); text-decoration: none; }
+.pamphlets a:hover { text-decoration: underline; }
+.pamphlets a[aria-current] { color: var(--ink); font-weight: 700; }
+.toc-num { color: var(--ink-faint); font-variant-numeric: tabular-nums; margin-right: 0.15rem; }
+
+.cover { display: block; }
+.cover main { max-width: 70rem; margin: 0 auto; padding: 4rem 1.25rem 3rem; }
+.cover h1 { margin: 0 0 0.6rem; }
+.cover .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.1rem; margin: 2.2rem 0; }
+.cover .card { background: var(--bg-raised); border: 1px solid var(--rule); border-radius: 9px; padding: 1.2rem 1.3rem; font-family: var(--sans); }
+.cover .card h2 { font-size: 1.15rem; margin: 0 0 0.4rem; border: 0; padding: 0; }
+.cover .card h2 a { color: var(--ink); text-decoration: none; }
+.cover .card h2 a:hover { color: var(--accent); }
+.cover .card p { font-size: 0.9rem; color: var(--ink-soft); }
+.cover .card ol { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.cover .card li { margin: 0; border-top: 1px solid var(--rule); }
+.cover .card li a { display: block; padding: 0.42rem 0; color: var(--ink); text-decoration: none; }
+.cover .card li a:hover { color: var(--accent); }
+.cover .card li span { color: var(--ink-faint); margin-right: 0.35rem; font-variant-numeric: tabular-nums; }
+.cover-foot { font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); }

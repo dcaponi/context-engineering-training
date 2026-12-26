@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Build the book: concatenate chapter fragments into one self-contained page.
+"""Build the three pamphlets and the cover page.
 
-    python3 book/build.py           # writes book/index.html
+    python3 book/build.py           # writes book/index.html and one page per pamphlet
     python3 book/build.py --check   # validate fragments, write nothing
 
-Fragments live in book/chapters/*.html and are included in filename order.
-Each fragment is a single <section class="chapter" id="..."> element whose
-first child is an <h1>. Headings without an explicit id get a stable
-auto-generated one (chapter id + slug) so cross-references never go stale.
+Each pamphlet is a folder in book/chapters/. Its fragments are included in filename order.
+A fragment is one <section class="chapter" id="..."> element whose first child is an <h1>.
+Headings without an explicit id get a stable auto-generated one (chapter id + slug).
 
-A number that a notebook measured is not typed into a chapter. The chapter contains
-{{ch03.ndcg:.3f}}, and this script takes the value from results/ch03.json. If the key does
-not exist, the build stops.
+Chapter numbers are never typed. A fragment says "Chapter [[rag]]", and this script writes
+"Chapter 1.4" with a link, also if that chapter is in another pamphlet. Files that start
+with 00- or zz- (the start and the reference pages) have no number.
+
+A number that a notebook measured is not typed either. The fragment contains
+{{ch03.ndcg:.3f}}, and this script takes the value from results/ch03.json (the number of the
+notebook). If the key does not exist, the build stops.
 
 No third-party dependencies -- standard library only.
 """
@@ -28,10 +31,36 @@ from pathlib import Path
 
 BOOK = Path(__file__).resolve().parent
 CHAPTERS = BOOK / "chapters"
-OUT = BOOK / "index.html"
 
-TITLE = "Context Engineering by Hand"
+TITLE = "Context Engineering"
 SUBTITLE = "What to put in front of a language model, and how to know that it helped"
+
+
+@dataclass(frozen=True)
+class Pamphlet:
+    number: int
+    slug: str           # the folder is "<number>-<slug>", and the page is "<slug>.html"
+    title: str
+    subtitle: str
+    interview: str      # the interview round at its end
+
+    @property
+    def page(self) -> str:
+        return f"{self.slug}.html"
+
+    @property
+    def files(self) -> list[Path]:
+        return sorted((CHAPTERS / f"{self.number}-{self.slug}").glob("*.html"))
+
+
+PAMPHLETS = [
+    Pamphlet(1, "prompts-and-rag", "Prompts and Retrieval",
+             "What to say to a model, and how to find the text that it needs", "the technical round"),
+    Pamphlet(2, "agents", "Agentic Patterns",
+             "How a model uses your systems, and how to keep it safe", "the system design round"),
+    Pamphlet(3, "context-layer", "The Context Layer",
+             "How a company keeps the facts correct that its models read", "the customer round"),
+]
 
 
 # --------------------------------------------------------------------------
@@ -58,6 +87,40 @@ def fill_results(text: str, where: str) -> str:
     if "{{" in out:
         raise SystemExit(f"{where}: cannot read {out[out.index('{{'):][:60]!r}")
     return out
+
+
+# --------------------------------------------------------------------------
+# Chapter numbers
+# --------------------------------------------------------------------------
+
+REF_RE = re.compile(r"\[\[([a-z][a-z-]*)\]\]")
+_numbers: dict[str, str] = {}
+
+
+def chapter_numbers() -> dict[str, str]:
+    """{"rag": "1.4", ...}, from the order of the files."""
+    if not _numbers:
+        for pam in PAMPHLETS:
+            n = 0
+            for path in pam.files:
+                if path.name.startswith(("00-", "zz-")):
+                    continue
+                n += 1
+                chap = ID_RE.search(SECTION_RE.search(path.read_text(encoding="utf-8")).group(0)).group(1)
+                if chap in _numbers:
+                    raise SystemExit(f"duplicate chapter id: {chap}")
+                _numbers[chap] = f"{pam.number}.{n}"
+    return _numbers
+
+
+def fill_refs(text: str, where: str) -> str:
+    """Replace [[rag]] with a link that shows the number of the chapter."""
+    def replace(m: re.Match) -> str:
+        if m.group(1) not in chapter_numbers():
+            raise SystemExit(f"{where}: no chapter with the id {m.group(1)!r}")
+        return f'<a class="xref" href="#{m.group(1)}">{chapter_numbers()[m.group(1)]}</a>'
+
+    return REF_RE.sub(replace, text)
 
 
 # --------------------------------------------------------------------------
@@ -108,13 +171,17 @@ class Chapter:
     # the table of contents in order: Heading and Session entries interleaved
     outline: list = field(default_factory=list)
 
+    @property
+    def number(self) -> str:            # "1.4", or "" for the start and the reference pages
+        return chapter_numbers().get(self.chap_id, "")
+
 
 def strip_markup(text: str) -> str:
     return html.unescape(TAG_RE.sub("", text)).strip()
 
 
 def process_fragment(path: Path) -> Chapter:
-    raw = fill_results(path.read_text(encoding="utf-8").strip(), path.name)
+    raw = fill_refs(fill_results(path.read_text(encoding="utf-8").strip(), path.name), path.name)
 
     m = SECTION_RE.search(raw)
     if not m:
@@ -125,6 +192,9 @@ def process_fragment(path: Path) -> Chapter:
     if not id_match:
         raise SystemExit(f"{path.name}: the chapter <section> needs an id attribute")
     chap_id = id_match.group(1)
+    if chap_id in chapter_numbers():
+        raw = raw.replace('<p class="chapter-meta">',
+                          f'<p class="chapter-meta">Chapter {chapter_numbers()[chap_id]} · ', 1)
 
     headings: list[Heading] = []
     seen: set[str] = set()
@@ -292,7 +362,8 @@ def render_toc(chapters: list[Chapter]) -> str:
         parts.append('<li class="toc-chapter">')
         parts.append(
             f'<a class="toc-link toc-l1" href="#{ch.chap_id}">'
-            f"{html.escape(ch.title)}</a>"
+            + (f'<span class="toc-num">{ch.number}</span> ' if ch.number else "")
+            + f"{html.escape(ch.title)}</a>"
         )
         subs = [h for h in ch.outline if isinstance(h, Session) or h.level in (2, 3)]
         if subs:
@@ -499,111 +570,50 @@ def check_figures(chapters: list[Chapter]) -> list[str]:
     return problems
 
 
-# Chapters that teach a mechanism owe the reader both drills. The preface and the
-# appendix are navigation rather than instruction.
-NO_SAYBACK = {"preface", "appendix"}
-NO_FEEL = {"preface", "appendix"}
+INTERVIEW_RE = re.compile(
+    r'<div class="box interview" id="(?P<id>[^"]+)">\s*<span class="box-label">.*?</span>\s*'
+    r'<p class="iq-question">(?P<q>.*?)</p>(?P<rest>.*?)\n</div>', re.DOTALL)
+QUICK_RE = re.compile(r'<details class="quick">\s*<summary>(?P<q>.*?)</summary>(?P<a>.*?)</details>', re.DOTALL)
 
 
-def check_drills(chapters: list[Chapter]) -> list[str]:
-    """Every teaching chapter needs a "say it back", a "feel for the numbers" and an interview box.
+def fill_question_list(chapters: list[Chapter]) -> None:
+    """Replace <!--QUESTIONS--> in the reference page with the list of all interview boxes."""
+    rows = "".join(
+        f'<tr><td><a class="xref" href="#{ch.chap_id}">{ch.number}</a></td>'
+        f'<td><a href="#{m["id"]}">{m["q"]}</a></td></tr>\n'
+        for ch in chapters for m in INTERVIEW_RE.finditer(ch.body))
+    table = ('<div class="table-wrap"><table><thead><tr><th>Chapter</th><th>The question</th></tr></thead>'
+             f"<tbody>\n{rows}</tbody></table></div>")
+    for ch in chapters:
+        ch.body = ch.body.replace("<!--QUESTIONS-->", table)
 
-    These are easy to forget when adding a chapter and invisible when missing, which is
-    exactly the kind of omission a build check is for.
+
+def check_questions(chapters: list[Chapter]) -> list[str]:
+    """Each numbered chapter asks an interview question, and each discussion is folded.
+
+    The reader must be able to answer before the discussion is visible.
     """
     problems: list[str] = []
     for ch in chapters:
-        if ch.chap_id not in NO_SAYBACK and 'class="box sayback"' not in ch.body:
-            problems.append(f'{ch.chap_id}: no <div class="box sayback"> drill')
-        if ch.chap_id not in NO_FEEL and 'class="box feel"' not in ch.body:
-            problems.append(f'{ch.chap_id}: no <div class="box feel"> drill')
-        if ch.chap_id not in NO_FEEL and 'class="box interview"' not in ch.body:
+        found = list(INTERVIEW_RE.finditer(ch.body))
+        if ch.number and not found:
             problems.append(f'{ch.chap_id}: no <div class="box interview"> question')
-    # the appendix lists all the interview questions
-    asked = {i for ch in chapters for i in re.findall(r'<div class="box interview" id="([^"]+)"', ch.body)}
-    listed = {i for ch in chapters if ch.chap_id == "appendix" for i in re.findall(r'href="#(iq-[^"]+)"', ch.body)}
-    problems += [f"appendix: the list of interview questions has no {i}" for i in sorted(asked - listed)]
+        if len(found) != ch.body.count('class="box interview"'):
+            problems.append(f"{ch.chap_id}: an interview box has an unexpected form")
+        problems += [f"{ch.chap_id}: {m['id']} has no folded discussion"
+                     for m in found if "<details>" not in m["rest"]]
+        if len(QUICK_RE.findall(ch.body)) != ch.body.count('class="quick"'):
+            problems.append(f"{ch.chap_id}: a quick question has an unexpected form")
     return problems
 
 
-EXERCISE_BOX_RE = re.compile(
-    r'<div class="box (byhand|feel|sayback|interview)"[^>]*>(.*?)\n</div>', re.DOTALL
-)
-LABEL_RE = re.compile(r'<span class="box-label">(.*?)</span>', re.DOTALL)
+TYPED_NUMBER_RE = re.compile(r"\b(?:[Cc]hapters? \d|exercises? \d)[\d.]*")
 
 
-def check_answers(chapters: list[Chapter]) -> list[str]:
-    """Every exercise box must fold its answer away behind a <details>.
-
-    A student has to be able to check their work without being shown the answer while
-    they are still working, so the fold is the whole contract. It is also the easiest
-    thing in the world to forget when adding one exercise in a hurry.
-    """
-    problems: list[str] = []
-    for ch in chapters:
-        for m in EXERCISE_BOX_RE.finditer(ch.body):
-            kind, body = m.group(1), m.group(2)
-            if "<details>" in body:
-                continue
-            label = LABEL_RE.search(body)
-            name = strip_markup(label.group(1)) if label else "(unlabelled)"
-            problems.append(
-                f"{ch.path.name}: {kind} box {name!r} has no <details> answer fold"
-            )
-    return problems
-
-
-EX_LABEL_RE = re.compile(r"By hand — exercise (\d\d[a-z]?\.\d+[a-z]?)\b")
-EX_CITE_RE = re.compile(r"exercises? (\d\d[a-z]?\.\d+[a-z]?)\b")
-
-
-def check_exercise_refs(chapters: list[Chapter]) -> list[str]:
-    """Every "exercise NN.M" mentioned anywhere must be an exercise that exists.
-
-    Added after renumbering chapter 00 surfaced a citation that had been pointing at
-    the wrong exercise since it was written: the number was plausible, so nothing
-    caught it.
-    """
-    problems: list[str] = []
-    seen: list[str] = []
-    for ch in chapters:
-        seen += [m.group(1) for m in EX_LABEL_RE.finditer(ch.body)]
-    for num in sorted({n for n in seen if seen.count(n) > 1}):
-        problems.append(f"exercise {num} is used as a label {seen.count(num)} times")
-    defined = set(seen)
-    for ch in chapters:
-        for m in EX_CITE_RE.finditer(ch.body):
-            if EX_LABEL_RE.search(ch.body, max(0, m.start() - 20), m.end()):
-                continue                      # this is the label itself
-            if m.group(1) not in defined:
-                problems.append(
-                    f"{ch.path.name}: cites exercise {m.group(1)}, which does not exist"
-                )
-    return problems
-
-
-XREF_LABEL_RE = re.compile(
-    r'<a class="xref" href="#(ch\d\d)[^"]*">\s*Ch(?:apter|\.)\s*(\d\d[b]?)\s*</a>',
-    re.DOTALL,
-)
-
-
-def check_xref_labels(chapters: list[Chapter]) -> list[str]:
-    """A link saying "Chapter 06" must actually point at chapter 06.
-
-    Reordering the book rewrote every href, but four labels were split across a line
-    break — "Chapter\n07" — and silently kept their old number, so the text and the
-    destination disagreed. Nothing else would ever have caught that.
-    """
-    problems: list[str] = []
-    for ch in chapters:
-        for m in XREF_LABEL_RE.finditer(ch.body):
-            if m.group(1)[2:] != m.group(2):
-                problems.append(
-                    f"{ch.path.name}: link to #{m.group(1)} is labeled "
-                    f"'Chapter {m.group(2)}'"
-                )
-    return problems
+def check_typed_numbers(path: Path) -> list[str]:
+    """A chapter number that somebody typed is wrong after the next change of the order."""
+    return [f"{path.name}: {m.group(0)!r} is typed; write [[id]]"
+            for m in TYPED_NUMBER_RE.finditer(path.read_text(encoding="utf-8"))]
 
 
 WIDGET_RE = re.compile(r'data-widget="([^"]+)"')
@@ -617,14 +627,27 @@ def check_widgets(chapters: list[Chapter]) -> list[str]:
             + [f"widget {w!r} is not used" for w in sorted(known - used)])
 
 
-def check_links(chapters: list[Chapter], full_html: str) -> list[str]:
-    anchors = {h.anchor for ch in chapters for h in ch.headings}
-    anchors |= set(re.findall(r'\bid="([^"]+)"', full_html))
+def anchors_of(chapters: list[Chapter]) -> set[str]:
+    return {i for ch in chapters for i in ID_RE.findall(ch.body)} | {ch.chap_id for ch in chapters}
+
+
+def link_pamphlets(book: dict[Pamphlet, list[Chapter]]) -> list[str]:
+    """Point each link at the page that has its target. Return the links without a target."""
+    home = {a: pam for pam, chapters in book.items() for a in anchors_of(chapters)}
     problems = []
-    for ch in chapters:
-        for target in re.findall(r'href="#([^"]+)"', ch.body):
-            if target not in anchors:
-                problems.append(f"{ch.path.name}: dangling cross-reference #{target}")
+    for pam, chapters in book.items():
+        here = anchors_of(chapters)
+        for ch in chapters:
+            def replace(m: re.Match) -> str:
+                target = m.group(1)
+                if target in here:
+                    return m.group(0)
+                if target not in home:
+                    problems.append(f"{ch.path.name}: dangling cross-reference #{target}")
+                    return m.group(0)
+                return f'href="{home[target].page}#{target}"'
+
+            ch.body = re.sub(r'href="#([^"]+)"', replace, ch.body)
     return problems
 
 
@@ -637,7 +660,7 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@@TITLE@@</title>
+<title>@@TITLE@@ · @@BOOK@@</title>
 <meta name="description" content="@@SUBTITLE@@">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="@@TITLE@@">
@@ -650,7 +673,7 @@ PAGE = """<!DOCTYPE html>
 </style>
 </head>
 <body>
-<a class="skip-link" href="#ch01">Skip to first chapter</a>
+<a class="skip-link" href="#@@FIRST@@">Skip to first chapter</a>
 
 <div id="reading-progress"><div id="reading-progress-bar"></div></div>
 
@@ -660,8 +683,9 @@ PAGE = """<!DOCTYPE html>
   <div class="sidebar-head">
     <div class="book-title">@@TITLE@@</div>
     <div class="book-sub">@@SUBTITLE@@</div>
-    <input id="toc-filter" type="search" placeholder="Search the book…"
-           aria-label="Search the book" autocomplete="off">
+    <nav class="pamphlets" aria-label="Pamphlets">@@PAMPHLETS@@</nav>
+    <input id="toc-filter" type="search" placeholder="Search this pamphlet…"
+           aria-label="Search this pamphlet" autocomplete="off">
     <div id="search-results" hidden></div>
   </div>
   @@TOC@@
@@ -693,61 +717,123 @@ PAGE = """<!DOCTYPE html>
 """
 
 
-def build(check_only: bool = False) -> int:
-    if not CHAPTERS.is_dir():
-        raise SystemExit(f"missing chapter directory: {CHAPTERS}")
+COVER = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@</title>
+<meta name="description" content="@@SUBTITLE@@">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="@@TITLE@@">
+<meta property="og:description" content="@@SUBTITLE@@">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<style>
+@@CSS@@
+</style>
+<script>
+/* Links from before the book became three pamphlets, for example index.html#/ch05 */
+(function () {
+  var moved = @@MOVED@@;
+  var m = /^#\\/?(ch\\d\\d)/.exec(location.hash);
+  if (m && moved[m[1]]) location.replace(moved[m[1]]);
+  var t = null;
+  try { t = localStorage.getItem('ctxbook-theme'); } catch (e) {}
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+</head>
+<body class="cover">
+<main>
+  <h1>@@TITLE@@</h1>
+  <p class="lede">@@SUBTITLE@@. Three pamphlets, in any order. Each one ends with an interview round.</p>
+<div class="cards">
+@@CARDS@@
+</div>
+  <p class="cover-foot">The numbers in the text come from notebooks that run on a laptop.
+  <a href="https://github.com/dcaponi/context-engineering-training">The notebooks, the data and the source</a> are on GitHub.</p>
+</main>
+</body>
+</html>
+"""
 
-    files = sorted(CHAPTERS.glob("*.html"))
-    if not files:
-        raise SystemExit(f"no chapter fragments found in {CHAPTERS}")
+# the old chapter -> the new one
+MOVED = {
+    "ch01": "prompts", "ch02": "caching", "ch03": "bm25", "ch04": "rag", "ch05": "hybrid",
+    "ch06": "adapt", "ch07": "adapt", "ch08": "tools", "ch09": "patterns", "ch10": "choosing",
+    "ch11": "extraction", "ch12": "assistant", "ch13": "layer", "ch14": "brief", "ch15": "products",
+}
 
-    chapters = [process_fragment(p) for p in files]
 
-    ids = [c.chap_id for c in chapters]
-    dupes = {i for i in ids if ids.count(i) > 1}
-    if dupes:
-        raise SystemExit(f"duplicate chapter ids: {', '.join(sorted(dupes))}")
-
-    body = "\n\n".join(highlight_blocks(mark_mono_greek(c.body)) for c in chapters)
-    index_js = "window.__BOOK_INDEX__ = " + build_search_index(chapters) + ";" 
+def fill_page(page: str, values: dict[str, str]) -> str:
     # str.format is unusable here: the CSS and JS are full of braces.
-    page = PAGE
-    for token, value in (
-        ("@@TITLE@@", html.escape(TITLE)),
-        ("@@SUBTITLE@@", html.escape(SUBTITLE)),
-        ("@@TOC@@", render_toc(chapters)),
-        ("@@BODY@@", body),
-        ("@@CSS@@", (BOOK / "style.css").read_text(encoding="utf-8")),
-        ("@@JS@@", index_js + "\n" + (BOOK / "widgets.js").read_text(encoding="utf-8")
-         + "\n" + (BOOK / "book.js").read_text(encoding="utf-8")),
-    ):
-        page = page.replace(token, value)
+    for token, value in values.items():
+        page = page.replace(f"@@{token}@@", value)
+    return page
 
+
+def render_pamphlet(pam: Pamphlet, chapters: list[Chapter], css: str, js: str) -> str:
+    body = "\n\n".join(highlight_blocks(mark_mono_greek(c.body)) for c in chapters)
+    others = '<a href="index.html">All</a>' + "".join(
+        f'<a href="{p.page}"{" aria-current=page" if p is pam else ""}>{p.number}. {html.escape(p.title)}</a>'
+        for p in PAMPHLETS)
+    return fill_page(PAGE, {
+        "TITLE": html.escape(pam.title), "BOOK": html.escape(TITLE), "SUBTITLE": html.escape(pam.subtitle),
+        "PAMPHLETS": others, "FIRST": next(c.chap_id for c in chapters if c.number),
+        "TOC": render_toc(chapters), "BODY": body, "CSS": css,
+        "JS": "window.__BOOK_INDEX__ = " + build_search_index(chapters) + ";\n" + js,
+    })
+
+
+def render_cover(book: dict[Pamphlet, list[Chapter]], css: str) -> str:
+    cards = []
+    for pam, chapters in book.items():
+        items = "".join(f'<li><a href="{pam.page}#{c.chap_id}"><span>{c.number}</span> {html.escape(c.title)}</a></li>'
+                        for c in chapters if c.number)
+        cards.append(f'<section class="card"><h2><a href="{pam.page}">{pam.number}. {html.escape(pam.title)}</a></h2>'
+                     f"<p>{html.escape(pam.subtitle)}. It ends with {html.escape(pam.interview)}.</p><ol>{items}</ol></section>")
+    home = {c.chap_id: pam for pam, chapters in book.items() for c in chapters if c.number}
+    moved = {old: f"{home[new].page}#{new}" for old, new in MOVED.items()}
+    return fill_page(COVER, {"TITLE": html.escape(TITLE), "SUBTITLE": html.escape(SUBTITLE), "CSS": css,
+                             "MOVED": json.dumps(moved), "CARDS": "\n".join(cards)})
+
+
+def read_book() -> tuple[dict[Pamphlet, list[Chapter]], list[str]]:
+    """All chapters with their links, and the links that have no target."""
+    book = {pam: [process_fragment(p) for p in pam.files] for pam in PAMPHLETS}
+    for chapters in book.values():
+        fill_question_list(chapters)
+    return book, link_pamphlets(book)
+
+
+def build(check_only: bool = False) -> int:
+    book, problems = read_book()
+    everything = [c for chapters in book.values() for c in chapters]
     problems = (
-        check_links(chapters, page)
-        + check_notebooks(chapters)
-        + check_figures(chapters)
-        + check_widgets(chapters)
-        + check_drills(chapters)
-        + check_answers(chapters)
-        + check_exercise_refs(chapters)
-        + check_xref_labels(chapters)
+        problems
+        + check_notebooks(everything)
+        + check_figures(everything)
+        + check_widgets(everything)
+        + check_questions(everything)
+        + [p for c in everything for p in check_typed_numbers(c.path)]
     )
     for p in problems:
         print(f"warning: {p}", file=sys.stderr)
 
     if check_only:
-        print(f"checked {len(chapters)} chapters, {len(problems)} problem(s)")
+        print(f"checked {len(everything)} chapters, {len(problems)} problem(s)")
         return 1 if problems else 0
 
-    OUT.write_text(page, encoding="utf-8")
-    kb = len(page.encode("utf-8")) / 1024
-    print(f"wrote {OUT.relative_to(BOOK.parent)}  ({kb:,.0f} KB, {len(chapters)} chapters)")
-    for ch in chapters:
-        n_sections = sum(1 for h in ch.headings if h.level == 2)
-        n_sessions = sum(1 for h in ch.outline if isinstance(h, Session))
-        print(f"  {ch.chap_id:<8} {ch.title[:52]:<54} {n_sections:>2} sections"
-              + (f", {n_sessions} sessions" if n_sessions else ""))
+    css = (BOOK / "style.css").read_text(encoding="utf-8")
+    js = "\n".join((BOOK / f).read_text(encoding="utf-8") for f in ("widgets.js", "book.js"))
+    pages = {pam.page: render_pamphlet(pam, chapters, css, js) for pam, chapters in book.items()}
+    pages["index.html"] = render_cover(book, css)
+    for name, page in pages.items():
+        (BOOK / name).write_text(page, encoding="utf-8")
+        print(f"wrote book/{name}  ({len(page.encode()) / 1024:,.0f} KB)")
+    for ch in everything:
+        words = len(strip_markup(ch.body).split())
+        print(f"  {ch.number:<4} {ch.chap_id:<12} {ch.title[:48]:<50} {words:>6,} words")
     return 1 if problems else 0
 
 

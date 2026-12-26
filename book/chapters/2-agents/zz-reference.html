@@ -1,0 +1,77 @@
+<section class="chapter" id="reference">
+
+<p class="chapter-meta">Reference</p>
+<h1>Reference</h1>
+
+<p class="lede">
+The questions, the words and the sources of this pamphlet in one place.
+</p>
+
+<h2>All interview questions with a discussion</h2>
+
+<!--QUESTIONS-->
+
+<h2>Glossary</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Term</th><th>Meaning</th><th>Chapter</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A2A</strong></td><td>Agent2Agent, a protocol to give a task to another agent</td><td>[[tools]]</td></tr>
+    <tr><td><strong>Agent</strong></td><td>a system in which the model selects the next step</td><td>[[patterns]]</td></tr>
+    <tr><td><strong>Cascade</strong></td><td>a cheap model answers first, and an expensive one gets the uncertain cases</td><td>[[choosing]]</td></tr>
+    <tr><td><strong>Coverage</strong></td><td>the fraction of the cases that go through without a person</td><td>[[extraction]]</td></tr>
+    <tr><td><strong>Escalation</strong></td><td>the system gives a decision to a person</td><td>[[assistant]]</td></tr>
+    <tr><td><strong>Gate</strong></td><td>a check in code between two steps</td><td>[[patterns]]</td></tr>
+    <tr><td><strong>Idempotency</strong></td><td>the same action, sent two times, has only one effect</td><td>[[round-design]]</td></tr>
+    <tr><td><strong>MCP</strong></td><td>Model Context Protocol, a standard to offer tools and data to applications</td><td>[[tools]]</td></tr>
+    <tr><td><strong>Policy</strong></td><td>the rules in code that say whether an action is permitted</td><td>[[assistant]]</td></tr>
+    <tr><td><strong>Prompt injection</strong></td><td>an instruction from an attacker inside the data</td><td>[[prompts]], [[tools]]</td></tr>
+    <tr><td><strong>Schema</strong></td><td>a description of the permitted fields and types</td><td>[[tools]]</td></tr>
+    <tr><td><strong>Tool call</strong></td><td>text in a fixed format with which a model asks your program to run a function</td><td>[[tools]]</td></tr>
+    <tr><td><strong>Workflow</strong></td><td>a system in which your code selects the next step</td><td>[[patterns]]</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Two formulas</h2>
+
+<p>The success of a chain of n steps, and the smallest confidence at which a system may act:</p>
+$$P = p^n \qquad\qquad p > 1 - \frac{C_{ask}}{C_{err}}$$
+<p>$C_{ask}$ is the cost of a question to a person, and $C_{err}$ is the cost of an error.</p>
+
+<h2>Sources</h2>
+
+<ul>
+  <li><a href="https://modelcontextprotocol.io/specification/2026-07-28">Model Context Protocol, revision 2026-07-28</a></li>
+  <li><a href="https://a2a-protocol.org/latest/specification/">Agent2Agent Protocol, version 1.0</a></li>
+  <li>Yao et al. (2022), <a href="https://arxiv.org/abs/2210.03629">ReAct</a>: the loop of thought, action and observation</li>
+  <li>Anthropic (2024), <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>: the names of the patterns</li>
+  <li>Wang et al. (2022), <a href="https://arxiv.org/abs/2203.11171">Self-Consistency</a>: votes</li>
+</ul>
+
+<h2>Where the interview themes come from</h2>
+
+<p>
+These are preparation guides of other authors, read in December 2026. They are secondhand reports, and not lists from the companies. We took only the themes.
+</p>
+
+<ul>
+  <li><a href="https://aiengineerinsights.com/blog/ai-engineer-interview-questions/">AI Engineer Insights: AI engineer interview questions</a></li>
+  <li><a href="https://masterprompting.net/blog/ai-engineer-interview-questions-rag-agents-evals">MasterPrompting: questions about RAG, agents and evaluation</a></li>
+  <li><a href="https://jobsbyculture.com/blog/ai-engineer-interview-questions-2026">Jobs by Culture: AI engineer interview questions 2026</a></li>
+  <li><a href="https://a10x.dev/blog/forward-deployed-engineer-interview-questions">a10x: forward deployed engineer interview questions</a></li>
+</ul>
+
+<h2>The data</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Data</th><th>Used in</th><th>License</th></tr></thead>
+  <tbody>
+    <tr><td>Larkfield tasks, messages and invoices</td><td>[[tools]] to [[assistant]]</td><td>part of this repository; all names are invented</td></tr>
+  </tbody>
+</table>
+</div>
+
+</section>

@@ -1,6 +1,6 @@
-<section class="chapter" id="ch05">
+<section class="chapter" id="hybrid">
 
-<p class="chapter-meta">Chapter 05 · notebook <code>05_hybrid_search_reranking</code></p>
+<p class="chapter-meta">notebook <code>05_hybrid_search_reranking</code></p>
 <h1>Hybrid Search and Reranking</h1>
 
 <p class="lede">
@@ -11,7 +11,7 @@ model read the best candidates again. This is the standard search pipeline behin
 <h2>Two searches that fail differently</h2>
 
 <p>
-The test is SciFact again: 5,183 abstracts and 300 claims, as in <a class="xref" href="#ch03">Chapter 03</a>. A search that
+The test is SciFact again: 5,183 abstracts and 300 claims, as in Chapter [[bm25]]. A search that
 compares embedding vectors is a <strong>dense</strong> search. Compare its average with BM25:
 </p>
 
@@ -72,29 +72,6 @@ $$\text{RRF}(d) = \sum_{\text{lists}} \frac{1}{k + \text{rank}(d)}$$
 <p>
 The usual constant is $k = 60$. A document that is not in a list gets nothing from that list.
 </p>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 05.1 · fuse two lists<span class="tag tag-must">Must do</span></span>
-  <div class="given">BM25     a, b, c
-dense    c, a, d
-k = 60</div>
-  <ol>
-    <li>Calculate the RRF score of a, b, c and d. Use $1/61 = 0.01639$, $1/62 = 0.01613$, $1/63 = 0.01587$.</li>
-    <li>What is the order?</li>
-    <li>Document b is second in BM25. Document c is third there. Why does c win?</li>
-    <li>What is the largest score that is possible with two lists?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> a: $0.01639 + 0.01613 = 0.03252$. b: $0.01613$. c: $0.01587 + 0.01639 = 0.03226$. d:
-    $0.01587$.</p>
-    <p><strong>2.</strong> a, c, b, d. The notebook tests your function with this example.</p>
-    <p><strong>3.</strong> c is in both lists. With a large $k$, all positions near the top have almost the same value. So
-    two votes are always worth more than one, near the top of the lists.</p>
-    <p><strong>4.</strong> $2/61 = 0.0328$. RRF scores are always small and near each other. Do not interpret them as
-    probabilities.</p>
-  </details>
-</div>
 
 <div class="widget" data-widget="rrf"></div>
 
@@ -191,33 +168,10 @@ The last column is the ceiling: the score of a reranker that never makes an erro
 a better first stage. If it is far below, as here, get a better reranker.
 </p>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 05.2 · where do you spend the money?<span class="tag tag-must">Must do</span></span>
-  <p style="margin-top:0">A support team measures its search. Each query has exactly one relevant page.</p>
-  <div class="given">first stage     recall@20 = 0.72    recall@100 = 0.90
-rerank 20       the correct page is first in 0.68 of all queries
-reranker        3 ms per page
-limit           400 ms for the search</div>
-  <ol>
-    <li>What is the largest possible success rate with a depth of 20?</li>
-    <li>Which fraction of the possible cases does the reranker solve?</li>
-    <li>How deep can you rerank within the limit, if the first stage needs 60 ms?</li>
-    <li>What do you change first?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> 0.72. In 28% of the queries, the page is not in the list.</p>
-    <p><strong>2.</strong> $0.68/0.72 = 94\%$. The reranker is excellent.</p>
-    <p><strong>3.</strong> $(400 - 60)/3 = 113$ pages.</p>
-    <p><strong>4.</strong> The depth: rerank 100 instead of 20. The ceiling increases to 0.90. If the reranker stays at 94%,
-    you get about 0.85. A better reranker at depth 20 can never get more than 0.72.</p>
-  </details>
-</div>
-
 <h2>Is each step real?</h2>
 
 <p>
-Use the paired bootstrap of <a class="xref" href="#ch01">Chapter 01</a>. The interval shows the range in which the true difference
+Use the paired bootstrap of Chapter [[prompts]]. The interval shows the range in which the true difference
 probably is. If it contains zero, you did not prove an improvement:
 </p>
 
@@ -303,27 +257,6 @@ needs one second or more, so the reranker is often acceptable. In a search field
   <li>Only then compare embedding models. Test them on your queries, and not on a public leaderboard.</li>
 </ol>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 05.3 · the size of the index<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">You have 2 million chunks. An embedding model gives 1,024 numbers of 4 bytes.</p>
-  <ol>
-    <li>How large are the vectors?</li>
-    <li>One processor core multiplies and adds $10^{10}$ numbers per second. How long does an exact search take?</li>
-    <li>You store each number in 1 byte instead of 4. What changes?</li>
-    <li>An approximate index finds 97% of the true nearest neighbors in 2 ms. Is the loss of 3% important?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $2 \times 10^6 \times 1024 \times 4 = 8.2$ GB.</p>
-    <p><strong>2.</strong> $2 \times 10^6 \times 1024 = 2.05 \times 10^9$ operations, thus about 0.2 s. For one user, that is
-    acceptable. For 100 users at the same time, it is not.</p>
-    <p><strong>3.</strong> The size becomes 2.0 GB. The ranking changes a little. Usually you take more candidates and calculate
-    the exact scores for them.</p>
-    <p><strong>4.</strong> Usually not. BM25 finds some of the lost documents again, and the encoder makes much larger errors
-    than 3%. But measure it: the loss is larger when you also filter, for example by customer.</p>
-  </details>
-</div>
-
 <div class="box library">
   <span class="box-label">In the wild</span>
 <pre><code class="language-python">from sentence_transformers import SentenceTransformer, CrossEncoder
@@ -343,56 +276,6 @@ scores = ce.predict([(query, docs[i]) for i in candidates])</code></pre>
     </tbody>
   </table>
   </div>
-</div>
-
-<div class="box feel">
-  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
-    <tbody>
-      <tr><td>candidates from each first stage</td><td>20</td><td>50 to 200</td><td>1,000</td><td>select for recall</td></tr>
-      <tr><td>rerank depth</td><td>10</td><td>20 to 100</td><td>200</td><td>your time limit decides</td></tr>
-      <tr><td>RRF constant $k$</td><td>1</td><td>60</td><td>100</td><td>almost never important</td></tr>
-      <tr><td>RRF score, two lists</td><td>0</td><td>0.016 to 0.033</td><td>0.0328</td><td>only the order has a meaning</td></tr>
-      <tr><td>gain from a reranker</td><td>−0.02</td><td>0.02 to 0.10 nDCG</td><td>perfect − now</td><td>depends on your domain</td></tr>
-      <tr><td>chunks for the LLM</td><td>1</td><td>3 to 10</td><td>20</td><td>after the reranker</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <ol>
-    <li>Your hybrid search returns a document with the RRF score 0.0164. In how many lists is it?</li>
-    <li>The reranker makes nDCG@10 worse. Name two possible causes.</li>
-    <li>Why can you not cache the scores of a cross-encoder for all documents?</li>
-  </ol>
-  <details>
-    <summary>Answers</summary>
-    <p><strong>1.</strong> $1/61 = 0.0164$, so it is probably the first in exactly one list.</p>
-    <p><strong>2.</strong> The reranker was trained on web questions, and your texts are different (law, medicine, code). Or your
-    documents are longer than its limit, and it reads only the start.</p>
-    <p><strong>3.</strong> The score belongs to a pair. For each new question, all pairs are new.</p>
-  </details>
-  <p style="margin-bottom:0"><b>The habit.</b> Before you improve a stage, calculate what a perfect version of it would give.</p>
-</div>
-
-<div class="box sayback">
-  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">
-  Explain this to your favorite LLM: <strong>why does a search pipeline have three stages, and what is each stage responsible
-  for?</strong> Then ask it to correct you.
-  </p>
-  <details>
-    <summary>What a good answer covers — open this afterwards, not before</summary>
-    <ol>
-      <li>BM25 and the dense search fail on different queries. Together they find more.</li>
-      <li>The scores have different scales. RRF uses the ranks and needs no training data.</li>
-      <li>A bi-encoder can calculate the documents before the query. A cross-encoder cannot. It is usually more accurate, but only on the kind of text that it knows.</li>
-      <li>The first stage decides the recall. The reranker decides the order.</li>
-      <li>The perfect reranker shows which stage limits the system.</li>
-    </ol>
-    <p style="margin-bottom:0"><b>Most common miss.</b> The answer says that the reranker "finds better documents". It finds
-    nothing. It sorts what the first stage found.</p>
-  </details>
 </div>
 
 <div class="box nbref">

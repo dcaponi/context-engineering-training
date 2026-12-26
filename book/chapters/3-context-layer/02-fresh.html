@@ -1,0 +1,237 @@
+<section class="chapter" id="fresh">
+
+<p class="chapter-meta">notebook <code>13_the_context_layer</code></p>
+<h1>Keep It True</h1>
+
+<p class="lede">
+Who writes the facts? Who decides if two of them disagree? Who notices that one is old? This chapter manages context as you manage
+code: with sources, owners, tests and releases.
+</p>
+
+<p>
+The example is the shop of Chapter [[layer]]: a warehouse with 1,500 orders, {{ch13.n}} test questions, and {{ch13.n_facts}} facts that
+a good colleague knows.
+</p>
+
+<h2>Where the facts come from</h2>
+
+<p>
+Nobody writes 500 entries by hand, and nobody maintains them. But most facts already exist somewhere. Sort the sources by how directly they know the truth:
+</p>
+
+<ol>
+  <li><strong>Source code and configuration.</strong> The program that writes the column knows what a value means. In the shop, <code>TEST = "T"</code> has the comment "orders of our own staff".</li>
+  <li><strong>Old queries.</strong> They show what analysts really do, also if nobody documented it.</li>
+  <li><strong>Documentation.</strong> It says what somebody intended, some time ago.</li>
+  <li><strong>The data itself.</strong> It shows which values occur, but not what they mean.</li>
+  <li><strong>A guess of the model.</strong> This is not a source.</li>
+</ol>
+
+<p>
+A program can read these sources and write <em>proposals</em>. Each proposal gets one of three states:
+</p>
+
+<div class="given">proposed  meaning of ord_hdr.st
+          P = paid, S = shipped, C = cancelled, T = test (source code)
+conflict  which orders are valid
+          {{ch13.log_major}} old queries exclude test orders, {{ch13.log_minor}} include them
+gap       start of the fiscal year
+          no source</div>
+
+<p>
+The conflict is the most valuable line. Two reports of the company disagree today, and nobody knew it. If your program silently takes the majority, you hide the problem again. The gap is honest: only a person in finance can fill it. A language model would fill it with "January 1", because that is the most probable answer.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  Machines propose, and a person decides. An entry without a source is a <strong>gap</strong>. Show it as a gap, also in the final answer: "I assume that the fiscal year starts in January. I have no source for that."
+</div>
+
+<h2>Facts become old</h2>
+
+<p>
+On November 1, the shop adds a status <code>R</code> for returned orders. No query fails, and no test of the program fails. But the revenue of November is now {{ch13.nov_after:,.0f}} dollars, and with the old status it would be {{ch13.nov_before:,.0f}}. The old rule "valid is P or S" excludes the new status. Perhaps that is
+correct. Nobody decided it.
+</p>
+
+<p>
+Therefore each entry must say what it depends on. Store a <strong>fingerprint</strong> with it: how the column looked when a person approved the fact. For a column of codes, the fingerprint is the set of the values. Compare it each night. In the notebook, the new status marks {{ch13.n_stale}} of the {{ch13.n_facts}} facts, and
+the others stay approved. You read three entries again, and not all of them.
+</p>
+
+<pre><code class="language-yaml">id: valid_orders
+text: >
+  Revenue, order counts, average order value and units
+  include only orders with st IN ('P','S').
+owner: finance
+sources: [shop/models.py, 51 of 60 old queries]
+depends:
+  ord_hdr.st: [C, P, S, T]    # the fingerprint
+approved: 2026-10-02
+status: approved              # or proposed, conflict, gap, old</code></pre>
+
+<h3>The meaning changes, and the values do not</h3>
+
+<p>
+The fingerprint of the values has a blind spot. In version 43 of the shop, the sales team can send a free sample. The shop saves it as an order with the known status <code>S</code> and the amount 0. There is no new value, no new column and no new type:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>November</th><th>Without samples</th><th>With samples</th></tr></thead>
+  <tbody>
+    <tr><td>orders with status P or S</td><td>{{ch13.smp_before:,.0f}}</td><td>{{ch13.smp_after:,.0f}}</td></tr>
+    <tr><td>average order value, dollars</td><td>{{ch13.smp_mean0:,.0f}}</td><td>{{ch13.smp_mean1:,.0f}}</td></tr>
+    <tr><td>revenue, dollars</td><td>{{ch13.nov_before:,.0f}}</td><td>{{ch13.nov_before:,.0f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+A manager reads: "Customers buy more often, and they spend less." Both statements are false. The detector of the values finds nothing. But the change is visible in the code: before, only the function <code>ship</code> wrote the status <code>S</code>. Now <code>send_sample</code> writes it too.
+</p>
+
+<p>
+So store a second fingerprint: which functions write this value, and what is their structure? The notebook compares the two versions of the shop. It marks {{ch13.n_stale_code}} facts, and it names the new function. A changed comment gives no alarm. The detector does not decide if a sample is an order. A person decides that.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  The data shows <em>that</em> something occurred. The code shows <em>what it means</em>. Watch both. The data detector also sees systems whose code you cannot read. The code detector also sees a change before the first row arrives.
+</div>
+
+<div class="box interview" id="iq-slack">
+  <span class="box-label">An interviewer asks · the messages in Slack</span>
+  <p class="iq-question">We want to use our Slack messages for the context layer. How do you decide which messages are worth the cost, and how often do you update?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Which questions does the assistant answer wrongly today? In which channels do people answer these questions? May we read these channels?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Start with the gaps.</strong> Take the failed questions of the last month. Find the five or ten channels that contain the answers, for example the help channel for data, the releases and the incidents.</li>
+      <li><strong>Calculate the real cost.</strong> 100,000 messages of 60 tokens are 6 million tokens. A large model reads them for 24 dollars. But if 5% become proposals, and a person needs 2 minutes for each, that is 167 hours. The expensive resource is the person, and not the model.</li>
+      <li><strong>Filter with rules first.</strong> Remove bots, greetings and private messages. Use a complete thread as the unit, because one message has no meaning alone. Keep a thread if it names a table or a metric, if an expert answered, or if it contains "we decided" or "from now on".</li>
+      <li><strong>Then let a model propose.</strong> It returns a fact, the link to the thread, and the entry that the fact changes. If the layer already contains the fact, nothing occurs. The goal is about 200 proposals per month, and not 5,000.</li>
+      <li><strong>Let the owner decide.</strong> A message is a source, as a wiki page is. It is not an approved fact.</li>
+      <li><strong>Measure the value.</strong> An entry stays if it repairs a question of the test, or if people ask about it. Stop reading a channel that gives no approved entry in two months.</li>
+    </ol>
+    <p><strong>How often?</strong> Ask two things: how quickly does this kind of fact become false, and what does an old fact cost?</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kind of thread</th><th>Read it</th><th>Look at the entry again</th></tr></thead>
+      <tbody>
+        <tr><td>incident, notice of a release</td><td>at once: it changes the numbers of today</td><td>when the incident ends, or at the next release</td></tr>
+        <tr><td>decision, definition</td><td>each night, if the thread is quiet for 24 hours</td><td>when the owner changes it, and at least each 90 days</td></tr>
+        <tr><td>question with an answer</td><td>each week</td><td>when the table or the code changes</td></tr>
+        <tr><td>opinion, joke, planning</td><td>never</td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Look again also if somebody edits or deletes the thread. An entry from a closed channel keeps the rights of this channel. If you build this for other companies, read the rules first: Slack limits <a href="https://docs.slack.dev/apis/web-api/rate-limits/">how much history an unlisted app can read</a>. Apps for your own company do not have this limit.</p>
+    <p><strong>The trap.</strong> You embed all messages and search in them. For each decision, the search also finds the three opinions before it. That is a useful search for people, if it shows the author and the date. It is not a source of truth for a model.</p>
+    <p><strong>The next question: Two threads contradict each other. Which one is correct?</strong> Do not take the newer one, and do not count votes. Mark a conflict, and ask the owner. Until then, the assistant shows both statements with their links.</p>
+  </details>
+</div>
+
+<h2>The gate, and what it does not see</h2>
+
+<p>
+A change to the context changes the answers, exactly as a change to the code does. So test it before the release, and look at the questions that <em>broke</em>. The notebook tests three changes in this order:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Change</th><th>Correct before → after</th><th>Broken</th><th>Gate</th></tr></thead>
+  <tbody>
+    <tr><td>1. marketing says: "active" means 30 days, and not 90</td><td>{{ch13.both_ok}} → {{ch13.gate_mkt0}}</td><td>{{ch13.gate_mkt0_broken}}</td><td>release</td></tr>
+    <tr><td>2. a clearer sentence: use this rule only if the question says "active"</td><td>{{ch13.both_ok}} → {{ch13.gate_active}}</td><td>{{ch13.gate_active_broken}}</td><td>release</td></tr>
+    <tr><td>3. the change of marketing again, after change 2</td><td>{{ch13.gate_active}} → {{ch13.gate_mkt1}}</td><td>{{ch13.gate_mkt1_broken}}</td><td><strong>block</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The first row is a trap. The change replaces an agreed definition, and the gate lets it pass. The total even goes up. The reason: the question about active customers was already wrong, so it could not break. <strong>A gate protects only the questions that pass today.</strong>
+</p>
+
+<p>
+The second row shows the power of a good sentence. Eleven words about <em>when</em> to use a fact gave two more correct answers. In the third row, the gate works. Now two departments want different numbers for one word. No test can decide that. Give the question to the owner, or make two metrics with two names.
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 270" role="img" aria-label="The life cycle of a fact">
+  <defs><marker id="cl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif" font-size="13" text-anchor="middle" fill="var(--ink)">
+    <g fill="var(--accent-soft)" stroke="var(--accent)">
+      <rect x="15" y="40" width="120" height="52" rx="6"/><rect x="170" y="40" width="120" height="52" rx="6"/><rect x="325" y="40" width="120" height="52" rx="6"/><rect x="480" y="40" width="120" height="52" rx="6"/><rect x="635" y="40" width="110" height="52" rx="6"/>
+    </g>
+    <text x="75" y="62">Sources</text><text x="75" y="80" font-size="11" fill="var(--ink-soft)">code, queries, docs</text>
+    <text x="230" y="62">Proposal</text><text x="230" y="80" font-size="11" fill="var(--ink-soft)">or conflict, or gap</text>
+    <text x="385" y="62">Owner decides</text><text x="385" y="80" font-size="11" fill="var(--ink-soft)">a person with a name</text>
+    <text x="540" y="62">Gate</text><text x="540" y="80" font-size="11" fill="var(--ink-soft)">fixed, or broken?</text>
+    <text x="690" y="62">In use</text><text x="690" y="80" font-size="11" fill="var(--ink-soft)">inspected queries</text>
+    <g fill="var(--bg-raised)" stroke="var(--rule-strong)">
+      <rect x="170" y="190" width="200" height="48" rx="6"/><rect x="480" y="190" width="200" height="48" rx="6"/>
+    </g>
+    <text x="270" y="210">Fingerprint changed</text><text x="270" y="227" font-size="11" fill="var(--ink-soft)">the fact is old</text>
+    <text x="580" y="210">A user reports an error</text><text x="580" y="227" font-size="11" fill="var(--ink-soft)">it becomes a test question</text>
+    <g stroke="var(--ink-soft)" stroke-width="1.8" fill="none" marker-end="url(#cl-a)">
+      <path d="M135 66 H168"/><path d="M290 66 H323"/><path d="M445 66 H478"/><path d="M600 66 H633"/>
+      <path d="M700 92 C700 150 690 190 682 206"/><path d="M640 92 C600 150 440 150 372 200"/><path d="M230 190 V95"/><path d="M540 190 V95"/>
+    </g>
+  </g>
+</svg>
+<figcaption><b>The life cycle of a fact.</b> The upper row is the first release. The two lower boxes keep the layer true. Without them, a context layer is a wiki, and it becomes old in the same way.</figcaption>
+</figure>
+
+<div class="box interview" id="iq-two-definitions">
+  <span class="box-label">An interviewer asks · two correct definitions</span>
+  <p class="iq-question">Finance and marketing calculate "active customer" differently. Which definition goes into the context layer?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Which decision does each team make with the number? Which reports use it today?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Both, with two names.</strong> For example "customer with an order in 90 days" and "customer with an order in 30 days". Each one has an owner.</li>
+      <li><strong>One owner decides what the short word means.</strong> If a user says only "active customer", the assistant uses this default, and it says so in the answer.</li>
+      <li><strong>Put a question into the test for each definition</strong>, with the correct number. Without it, the gate sees nothing. In the test of this chapter, the first change of marketing went through for this reason.</li>
+      <li><strong>Make a list of the reports</strong> that use the other definition, and tell their readers before the release.</li>
+    </ol>
+    <p><strong>The trap.</strong> You take the definition that most queries use, or the newest one. Then a program made a decision of the company, and nobody noticed it.</p>
+    <p><strong>The next question: The two teams do not agree for three weeks. What does the assistant say during this time?</strong> It shows the two numbers with their definitions, and it says that there is no decision. This is more useful than one number that half of the company rejects.</p>
+  </details>
+</div>
+
+<h2>A release, and a stamp on each answer</h2>
+
+<p>
+At Larkfield, the owner decides: a sample is not an order. Release 19 of the layer contains this decision. The notebook asks the {{ch13.n}} questions again, now in the database with the samples:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>The model gets</th><th>Correct</th></tr></thead>
+  <tbody>
+    <tr><td>release 18, with the old facts</td><td>{{ch13.rel_18}} of {{ch13.n}}</td></tr>
+    <tr><td>release 19, but the approved queries are old</td><td>{{ch13.rel_19}} of {{ch13.n}}</td></tr>
+    <tr><td><strong>release 19, and the approved queries are corrected too</strong></td><td><strong>{{ch13.rel_19x}} of {{ch13.n}}</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The second row is a warning. The new fact says "exclude samples", and the old examples do not do it. The layer contradicts itself, and the correction does not help. Search each place that repeats a fact, and change all of them in one release.
+</p>
+
+<p>
+Store the version with each answer: <code>"value": 3350.84, "context": 18</code>. Then two people with different numbers can see the reason. You can also list the old answers that used a changed fact. Here, {{ch13.redo}} of {{ch13.n}} answers need a second look, because almost each query uses the status. A change of the channel codes would reach only {{ch13.reach_channel}}.
+</p>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>13_the_context_layer/prompt.ipynb</code> has the proposals, the two detectors for old facts, the gate, and a release with versions.
+</div>
+
+</section>

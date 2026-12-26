@@ -1,0 +1,135 @@
+<section class="chapter" id="industry">
+
+<p class="chapter-meta">products, as their owners describe them in December 2026</p>
+<h1>What the Industry Builds</h1>
+
+<p class="lede">
+Eight companies answer the same question in eight ways: where is the store, what changes it, and how does the model get it? This
+chapter compares them, and then looks at one design in detail.
+</p>
+
+<h2>Eight designs</h2>
+
+<p>
+There is no standard form yet. The table shows eight designs, as their owners describe them in December 2026:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Who</th><th>The store is …</th><th>It changes when …</th><th>The model gets it by …</th></tr></thead>
+  <tbody>
+    <tr><td><strong><a href="https://docs.getdbt.com/docs/dbt-ai/about-mcp">dbt</a></strong></td><td>YAML files in the repository of the data project</td><td>a person changes a file in git</td><td>an MCP server that offers metrics, lineage and descriptions</td></tr>
+    <tr><td><strong><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">Snowflake</a></strong></td><td>a <em>semantic view</em>: an object in the database, next to the tables</td><td>a person uses SQL or an editor</td><td>the agent of Snowflake, which reads the definition and writes SQL</td></tr>
+    <tr><td><strong><a href="https://docs.databricks.com/aws/en/genie/knowledge-store">Databricks</a></strong></td><td>metrics in the data catalog; for each agent, up to 100 instructions and 200 small entries</td><td>a person edits the agent</td><td>its Genie agent</td></tr>
+    <tr><td><strong><a href="https://docs.omni.co/modeling/models/ai-context.md">Omni</a></strong></td><td>YAML files of the BI model, with a text field <code>ai_context</code>; a copy in git is possible</td><td>a person edits the model, with a review if you want</td><td>its agent, which can also search a GitHub repository during a question</td></tr>
+    <tr><td><strong><a href="https://learn.hex.tech/docs/agent-management/context-management/guides">Hex</a></strong></td><td>text files: one that the agent always reads, and a library of guides</td><td>a person edits, tests and publishes; real conversations suggest the next edit</td><td>always in the prompt, or found by a search</td></tr>
+    <tr><td><strong><a href="https://atlan.com/context-layer/">Atlan</a></strong></td><td>a graph and files, with a vector index</td><td>agents write drafts from Confluence, GitHub and files, with citations</td><td>MCP, SQL or an API</td></tr>
+    <tr><td><strong><a href="https://openai.com/index/inside-our-in-house-data-agent/">OpenAI</a></strong>, internal agent</td><td>one combined text for each table, stored as embeddings; Slack, Google Docs and Notion are also stored as embeddings</td><td>a job runs each day; corrections of users become a memory</td><td>a search ([[rag]]), and live queries if an entry is old</td></tr>
+    <tr><td><strong><a href="https://databryte.io/">DataBryte</a></strong></td><td>one unified context with a version number; the site does not name the file format</td><td>a release of the app, a new schema or a new metric starts a rebuild of the affected part</td><td>its own agents, or MCP for Claude, ChatGPT and Codex</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Three ways to fill the store are visible:
+</p>
+
+<ul>
+  <li><strong>Written.</strong> A person writes each entry (dbt, Snowflake, Databricks, Omni, Hex). The quality is high, but the entries become old if nobody has time.</li>
+  <li><strong>Compiled.</strong> A program reads the sources and builds the entries (Atlan, OpenAI, DataBryte). This scales, but the program can misread a source. So it must show the source and the conflicts.</li>
+  <li><strong>Learned.</strong> The system keeps corrections and good results (the memory of OpenAI). It finds facts that no document contains, and it can also learn an error.</li>
+</ul>
+
+<p>
+Most teams need all three. A new file format, <a href="https://ossie.apache.org/">Apache Ossie</a>, tries to make the definitions portable. Its old name was Open Semantic Interchange.
+</p>
+
+<p>
+Do you need a graph database? A paper from 2026 removed the graph from its context layer and kept the facts. On each of three databases, at most one question changed. But each query then cost 2.3 to 3.3 times as much
+(<a href="https://arxiv.org/abs/2611.20976">Living Context Graphs</a>). This agrees with the test of the placebo in Chapter [[layer]]: the facts give the accuracy, and the container gives the price.
+</p>
+
+<h2>A good example: DataBryte</h2>
+
+<p>
+For a study of context layer <em>management</em>, this pamphlet recommends <a href="https://databryte.io/">DataBryte</a>. Most products in the table help you to write context. DataBryte puts the maintenance in the center. It is made for teams with a mobile app, and its site describes each step of Chapter [[fresh]]:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Step</th><th>What DataBryte describes</th><th>Your version in the notebook</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Read the origin</strong></td><td>It reads the code of the app (Unity, React Native, Flutter): what triggers an event, and which fields does it send?</td><td><code>from_code()</code></td></tr>
+    <tr><td><strong>Combine</strong></td><td>It compares three sources: the code, the warehouse, and the metric definitions from Looker, Omni or dbt.</td><td><code>propose()</code></td></tr>
+    <tr><td><strong>Notice a change</strong></td><td>A new release, schema or definition starts a rebuild of the affected part.</td><td><code>stale()</code>, <code>stale_code()</code></td></tr>
+    <tr><td><strong>Release</strong></td><td>Each change makes a new version of the context. Its example goes from 18 to 19.</td><td><code>compile_layer()</code></td></tr>
+    <tr><td><strong>Prove</strong></td><td>An answer shows its SQL, its sources and the version of the context. It also shows where the evidence ends.</td><td>the stamp, <code>redo()</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The central idea is the first row. A warehouse shows that 130 rows arrived. Only the code of the app shows that 40 of them are skipped levels. (The example is from the site. The numbers are invented.) A product that starts at the warehouse must wait until a person writes this fact down.
+</p>
+
+<p>
+DataBryte also does not replace the others. It reads the definitions of Omni, Looker or dbt as one of its sources. It is a natural candidate if you have a mobile app, frequent releases and a small data team. If your facts are mostly in contracts, or in the heads of the finance team, begin with a written layer.
+</p>
+
+<div class="box warn">
+  <span class="box-label">Recommended as a design, not as a test result</span>
+  This pamphlet did not run any of these products. The tables contain what the owners say about themselves. Before you buy a context layer, from anyone, make this test:
+  <ol>
+    <li>Write 20 real questions, and let a person calculate the answers.</li>
+    <li>Compare the product with the same facts, pasted into a prompt.</li>
+    <li>Change the meaning of one event in a test version. Do not tell the product.</li>
+    <li>Measure how long it takes until the answer changes, and read the evidence that it shows.</li>
+    <li>Ask three questions that the data cannot answer.</li>
+  </ol>
+</div>
+
+<p>
+Take one idea from each neighbor too. From Omni: put context at the smallest level where it is true. From Hex: divide "always read" from "search if needed", and test before you publish. From OpenAI: read the code that builds each table.
+</p>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+  <div class="table-wrap" style="margin-top:0">
+  <table>
+    <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td><code>METRICS</code> and <code>gold()</code></td><td>dbt Semantic Layer (MetricFlow), Cube, LookML, the model of Omni</td><td>joins of many tables, time grains, access rights, a cache</td></tr>
+      <tr><td><code>ENTRIES</code></td><td>guides of Hex, <code>ai_context</code> of Omni, a data catalog</td><td>an editor, permissions, search</td></tr>
+      <tr><td><code>APPROVED</code></td><td>sample queries of Omni, approved examples in other tools</td><td>a user can save a good answer as an example</td></tr>
+      <tr><td><code>inspect()</code></td><td>a SQL parser such as <code>sqlglot</code></td><td>a real syntax tree, and not regular expressions</td></tr>
+      <tr><td><code>stale()</code></td><td>data contracts, tests of dbt, observability tools</td><td>alarms, history, many kinds of change</td></tr>
+      <tr><td><code>stale_code()</code>, <code>compile_layer()</code></td><td>the rebuild of DataBryte, the daily job of OpenAI</td><td>code in many languages, calls through many files, a model that explains the change</td></tr>
+      <tr><td><code>gate()</code></td><td>an evaluation in the CI of the repository</td><td>it runs on each pull request</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-bottom:0">Sources: <a href="https://omni.co/blog/improving-ai-quality-with-context">Omni on context</a>, the <a href="https://learn.hex.tech/docs/agent-management/context-management/overview">Context Studio</a> and
+  <a href="https://learn.hex.tech/docs/agent-management/context-management/guides">guides</a> of Hex. All companies describe themselves here. This pamphlet did not test the products.</p>
+</div>
+
+<div class="box interview" id="iq-build-or-buy">
+  <span class="box-label">An interviewer asks · build or buy</span>
+  <p class="iq-question">We have dbt, 200 metrics and four data engineers. Do we build our context layer, or do we buy one?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Where do your facts come from today: files, code, or heads? How often do they change? Who will read the answers?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Separate the content from the machine.</strong> You must write the content in both cases. Nobody sells the definition of your active customer.</li>
+      <li><strong>You already have a part of it.</strong> 200 metrics in dbt are a semantic layer. An MCP server in front of them is a pilot of some days.</li>
+      <li><strong>Find the expensive part.</strong> Usually it is the maintenance: to notice a change, to ask the owner, to test and to release. Compare products on this part, and not on the chat window.</li>
+      <li><strong>Calculate.</strong> One engineer for one day per week costs about 40 days per year. Compare this with the price of the product and the days that it still needs.</li>
+      <li><strong>Keep the exit open.</strong> The entries must be exportable as files, with their history.</li>
+    </ol>
+    <p><strong>The trap.</strong> You compare a finished product with a perfect internal tool that nobody has built. Compare it with the pilot that exists after two weeks.</p>
+    <p><strong>The next question: When do you change your mind?</strong> Agree on the number before the start. For example: if the owners spend more than two hours per week on old entries, we buy the part that finds them.</p>
+  </details>
+</div>
+
+</section>

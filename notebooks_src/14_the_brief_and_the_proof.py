@@ -1,5 +1,5 @@
 # %% md
-# Chapter 14: The Brief and the Proof
+# Notebook 14: The Brief and the Proof
 
 Your AI can build a product in half an hour. Two parts stay with you: the **brief**, which says what
 to build, and the **proof**, which says if it works. This notebook makes the proof.
@@ -15,7 +15,7 @@ You build:
 - the value of each test
 - the chance that a bad product passes by luck
 
-You need no language model here. Read [Chapter 14 of the book](../book/index.html#/ch14) first.
+You need no language model here. Read [the chapter of the book](../book/context-layer.html#brief) first.
 # %%
 import sys; sys.path[:0] = ["..", "../lab"]
 import json
@@ -88,7 +88,7 @@ assert real_wins == one(dict(VISIBLE)["How many wins did we have in the week of 
 record("ch14", wins_wiki=wiki_wins, wins_real=real_wins, wins_error=wiki_wins / real_wins - 1)
 # %% md
 Each missing fact gives its own wrong number. So a wrong number is a **signature**: it tells you
-which fact the product does not know. Chapter 15 uses this table for products of other companies.
+which fact the product does not know. The next chapter of the book uses this table for products of other companies.
 # %%
 V = dict(VISIBLE)
 rate = "sum(CASE WHEN name = 'level_complete' THEN 1 ELSE 0 END) * 1.0 / sum(CASE WHEN name = 'level_start' THEN 1 ELSE 0 END)"

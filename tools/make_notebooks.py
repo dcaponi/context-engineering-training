@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Make prompt.ipynb and solution.ipynb from one source file per chapter.
+"""Make prompt.ipynb and solution.ipynb from one source file per lesson.
 
     uv run python tools/make_notebooks.py            # write all notebooks
     uv run python tools/make_notebooks.py 03 --run   # also execute solution 03
 
-Without --run, an executed solution keeps its outputs and gets only the new Markdown text.
+Without --run, an executed solution keeps its outputs and gets only the new text and comments.
 
 The two notebooks of a chapter differ only in the TODO blocks. One source file for both
 means that a correction cannot reach one and miss the other. The format is small:
@@ -24,6 +24,7 @@ are probably your work. Use --force to overwrite it.
 """
 
 import argparse
+import ast
 import os
 import re
 import subprocess
@@ -60,10 +61,18 @@ def dirty(path: Path) -> bool:
     return r.returncode == 1
 
 
+def same(source: str) -> str:
+    """The code without its comments: a new comment does not make the outputs old."""
+    try:
+        return ast.dump(ast.parse(source))
+    except SyntaxError:                                   # a cell with a shell command
+        return source
+
+
 def refresh_text(new, path: Path) -> bool:
-    """Copy new Markdown into an executed solution. False if the code is not the same."""
+    """Copy new Markdown and comments into an executed solution. False if the code is not the same."""
     old = nbformat.read(path, 4)
-    code = lambda nb: [(c.cell_type, c.source if c.cell_type == "code" else "") for c in nb.cells]
+    code = lambda nb: [(c.cell_type, same(c.source) if c.cell_type == "code" else "") for c in nb.cells]
     if code(old) != code(new):
         return False
     for a, b in zip(old.cells, new.cells):

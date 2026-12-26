@@ -1,5 +1,5 @@
 # %% md
-# Chapter 09: Agentic Architecture Patterns
+# Notebook 09: Agentic Architecture Patterns
 
 One model call is often not sufficient. This notebook builds the common ways to arrange many
 calls. In a **workflow**, your code decides the next step. In an **agent**, the model decides
@@ -17,7 +17,7 @@ calls, tokens and time.
 7. an agent with tools
 
 Then you build a router and an orchestrator on two jobs that need them. Read
-[Chapter 09 of the book](../book/index.html#/ch09) first.
+[the chapter of the book](../book/agents.html#patterns) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import json
@@ -300,7 +300,7 @@ number with the email, exactly. The same small model, asked a second time, does 
 ---
 ## Step 6: An agent
 
-Now give the model the tools of Chapter 08 and the rules. It decides the order of the steps.
+Now give the model the tools of Notebook 08 and the rules. It decides the order of the steps.
 # %%
 def execute(call):
     f = shop.FUNCTIONS.get(call["name"])
@@ -491,5 +491,5 @@ record("ch09", orch=solved(done), orch_one=solved(flat), orch_n=n_parts, orch_to
 - a router and an orchestrator, for the two situations that need them
 - the formula that explains why a long chain of good steps fails
 
-**Next:** [Chapter 10](../10_choosing_a_pattern/prompt.ipynb) puts prices on these patterns
+**Next:** [Notebook 10](../10_choosing_a_pattern/prompt.ipynb) puts prices on these patterns
 and selects one for a real project.

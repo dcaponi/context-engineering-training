@@ -1,0 +1,283 @@
+<section class="chapter" id="layer">
+
+<p class="chapter-meta">notebook <code>13_the_context_layer</code></p>
+<h1>The Context Layer</h1>
+
+<p class="lede">
+A search and a prompt put facts in front of a model. But who writes these facts, and what form do they have? This chapter shows what a context layer contains, what it physically is, and how much each fact is worth.
+</p>
+
+<div class="given">Warehouse  1,500 orders in tables with names such as ord_hdr, st and amt
+Test       {{ch13.n}} questions with an exact number, {{ch13.n_no}} with no answer
+Knowledge  {{ch13.n_facts}} facts that a good colleague knows
+Model      Qwen3 1.7B writes SQL</div>
+
+<h2>The query runs, and the number is wrong</h2>
+
+<p>
+A manager asks: "What was our revenue in fiscal Q3 2026?" The model reads the table definitions and writes correct SQL. The database returns a number. No error occurs. The number is 126 times too large.
+</p>
+
+<p>
+The model did not make a logical mistake. It lacked four facts. The column <code>amt</code> is in cents. Cancelled orders do not count. Status <code>T</code> is a test order of the staff. The fiscal year starts in February, so Q3 is August to October. No table definition contains
+these facts. Switch them on, one after the other:
+</p>
+
+<div class="widget" data-widget="one-number"></div>
+
+<p>
+The first error is easy to see, because it is so large. The others are dangerous. A revenue that is 9% too high looks like a good quarter.
+</p>
+
+<h2>What a context layer contains</h2>
+
+<p>
+A <strong>context layer</strong> is the managed collection of facts, definitions and rules that a company gives to its models. It is larger than a list of table columns, and smaller than a document archive. Six kinds of entry are typical:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Kind</th><th>It answers</th><th>Example at Larkfield</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Meaning</strong></td><td>What does this value stand for?</td><td>segment 3 is a clinic; <code>amt</code> is in cents</td></tr>
+    <tr><td><strong>Definition</strong></td><td>How do we calculate this word?</td><td>an active customer has a valid order in the last 90 days</td></tr>
+    <tr><td><strong>Convention</strong></td><td>What does everybody here assume?</td><td>the fiscal year starts on February 1</td></tr>
+    <tr><td><strong>Trust</strong></td><td>Which source is the correct one?</td><td>use <code>ord_hdr</code>, and not the old table <code>sales</code></td></tr>
+    <tr><td><strong>Approved example</strong></td><td>What does a good answer look like?</td><td>a question with SQL that a person checked</td></tr>
+    <tr><td><strong>Rule</strong></td><td>What is never permitted?</td><td>do not show names of customers</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+A <strong>semantic layer</strong> is one part of it: the definitions of metrics and dimensions in a form that a program can execute. A metric is a number such as revenue. A dimension is a property that divides it, such as the segment. The context layer adds what does not fit into a formula.
+</p>
+
+<h2>What is it, physically?</h2>
+
+<p>
+Is it code? Is it a wiki such as Notion? Is it the channel to the model? Is it a summary in a database that a job writes each night? Each of these is one <em>part</em> of it. The confusion disappears if you compare the layer with a program:
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 250" role="img" aria-label="Sources go into a build step, then into a store, then through a delivery channel to the model. A change of a source starts the build again.">
+  <defs><marker id="cp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif" font-size="14" text-anchor="middle" fill="var(--ink)">
+    <g fill="var(--bg-raised)" stroke="var(--rule-strong)">
+      <rect x="10" y="50" width="160" height="90" rx="6"/><rect x="590" y="50" width="160" height="90" rx="6"/><rect x="205" y="50" width="155" height="90" rx="6"/>
+    </g>
+    <rect x="395" y="50" width="160" height="90" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <g font-weight="600"><text x="90" y="76">1. Sources</text><text x="282" y="76">2. Build</text><text x="475" y="76">3. Store</text><text x="670" y="76">4. Delivery</text></g>
+    <g font-size="12" fill="var(--ink-soft)">
+      <text x="90" y="100">code, Notion, old</text><text x="90" y="118">queries, dashboards</text>
+      <text x="282" y="100">a person writes, or</text><text x="282" y="118">a job compiles</text>
+      <text x="475" y="100">small entries with a</text><text x="475" y="118">source and a version</text>
+      <text x="670" y="100">prompt, search,</text><text x="670" y="118">MCP tool</text>
+      <text x="90" y="30">like source code</text><text x="282" y="30">like a compiler</text><text x="475" y="30">like the released program</text><text x="670" y="30">like the network</text>
+      <text x="282" y="222">a source changes: build again, test, and increase the version</text>
+    </g>
+    <g stroke="var(--ink-soft)" stroke-width="1.8" fill="none" marker-end="url(#cp-a)">
+      <path d="M170 95 H203"/><path d="M360 95 H393"/><path d="M555 95 H588"/><path d="M90 140 V200 H282 V143"/>
+    </g>
+  </g>
+</svg>
+<figcaption><b>The four parts.</b> The store is the layer in the narrow sense. The management of the layer is the arrow at the bottom.</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>The guess</th><th>Correct?</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>"It is code."</td><td>often, for the store</td><td>Many teams keep the entries as YAML or Markdown files in git. YAML is a text format for names and values. Then a change has an author, a review and a history.</td></tr>
+    <tr><td>"It is Notion."</td><td>a source, and not the layer</td><td>A page has no test, and it does not know which column it describes. It can contain two definitions of revenue, and nothing fails.</td></tr>
+    <tr><td>"It is the mechanism that gives the facts to the model."</td><td>only the delivery</td><td>MCP is a pipe ([[tools]]). A perfect pipe also delivers a wrong fact.</td></tr>
+    <tr><td>"It is a summary in a database, made at regular times."</td><td>yes, for the compiled type</td><td>OpenAI describes this design for its internal data agent. A job runs each day. It combines the use of the tables, notes of people and facts from code into one form, and stores it for a search.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  A context layer is a <strong>store of small, checked facts with versions</strong>. A build step fills it from the sources, and a delivery channel gives a part of it to the model. <strong>Context layer management</strong> is the work that keeps the store equal to the reality: find a change, build again, solve conflicts, test, release.
+</div>
+
+<p>
+The form of the store can be simple. In the last step of the notebook, it is one table in SQLite with four columns: version, name, text and fingerprint of the code. The assistant reads only the rows of one version.
+</p>
+
+<h2>Does the knowledge help, or only the longer prompt?</h2>
+
+<p>
+Give the model the same schema and more and more context. Add one control: {{ch13.n_facts}} true sentences about Larkfield that help with no question. In medicine, such a control is a <strong>placebo</strong>.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Context in addition to the schema</th><th>Correct</th><th>Wrong number</th><th>No number</th><th>Input tokens</th></tr></thead>
+  <tbody>
+    <tr><td>nothing</td><td>{{ch13.schema_ok}} of {{ch13.n}}</td><td>{{ch13.schema_silent}}</td><td>{{ch13.schema_none}}</td><td>{{ch13.schema_tok:,.0f}}</td></tr>
+    <tr><td>placebo: 8 sentences without help</td><td>{{ch13.placebo_ok}} of {{ch13.n}}</td><td>{{ch13.placebo_silent}}</td><td>{{ch13.placebo_none}}</td><td>{{ch13.placebo_tok:,.0f}}</td></tr>
+    <tr><td>8 facts</td><td>{{ch13.facts_ok}} of {{ch13.n}}</td><td>{{ch13.facts_silent}}</td><td>{{ch13.facts_none}}</td><td>{{ch13.facts_tok:,.0f}}</td></tr>
+    <tr><td>the 4 most relevant facts</td><td>{{ch13.ret_ok}} of {{ch13.n}}</td><td>{{ch13.ret_silent}}</td><td>{{ch13.ret_none}}</td><td>{{ch13.ret_tok:,.0f}}</td></tr>
+    <tr><td>4 approved queries, no facts</td><td>{{ch13.ex_ok}} of {{ch13.n}}</td><td>{{ch13.ex_silent}}</td><td>{{ch13.ex_none}}</td><td>{{ch13.ex_tok:,.0f}}</td></tr>
+    <tr><td><strong>8 facts + 4 approved queries</strong></td><td><strong>{{ch13.both_ok}} of {{ch13.n}}</strong></td><td>{{ch13.both_silent}}</td><td>{{ch13.both_none}}</td><td>{{ch13.both_tok:,.0f}}</td></tr>
+    <tr><td>4 relevant facts + 4 approved queries</td><td>{{ch13.retex_ok}} of {{ch13.n}}</td><td>{{ch13.retex_silent}}</td><td>{{ch13.retex_none}}</td><td>{{ch13.retex_tok:,.0f}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The placebo changed nothing. The facts did the work. Approved queries alone are weak too, but together with the facts they give the best result. A fact says <em>what</em> is true. An example shows <em>when</em> to use it.
+</p>
+
+<p>
+Why did the facts alone not suffice? Look at one wrong query. The question was "What is our total revenue from clinics?" The query had the correct segment, the correct status and the correct unit. It also had a filter on fiscal Q2, a filter on fiscal Q3 and a filter on the last 90 days. The small model used
+these facts because they were there.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  A context layer has two parts: the <strong>knowledge</strong>, and the <strong>delivery</strong> (a prompt, a search, a tool). Test them separately. If you compare "with the layer" against "without the layer", you do not know which part helped.
+</div>
+
+<p>
+A study from 2026 did this test with large models. On a public benchmark, three models were 20 to 41 points better with a data contract behind lookup tools than with the manual of the benchmark. Then the author added the two facts that the manual lacked, in six sentences. That closed 90% of the gap for one
+model, and all of it for the other two. A placebo note changed nothing.
+</p>
+
+<p>
+With equal facts, the lookup tools were not more accurate than a paste into the prompt, but they became cheaper as the layer grew
+(<a href="https://arxiv.org/abs/2609.22259">Ye, 2026</a>). So write down the missing facts first. Buy or build the delivery later.
+</p>
+
+<h2>Let code own the formula</h2>
+
+<p>
+In a semantic layer, the model does not write SQL. It fills a form, and code writes the query from the approved definition:
+</p>
+
+<div class="given">question   How many units of FK-1 did we sell in October 2026?
+model      {"metric": "units",
+            "filters": {"part": "FK-1", "period": "October 2026"}}
+layer      Error: period cannot be 'October 2026'.
+           Allowed: fiscal_q2, fiscal_q3, november, october, september.
+model      {"metric": "units",
+            "filters": {"part": "FK-1", "period": "october"}}
+layer      106</div>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Method</th><th>Correct</th><th>Wrong number</th><th>No number</th><th>Invented an answer</th></tr></thead>
+  <tbody>
+    <tr><td>free SQL, 8 facts + 4 approved queries</td><td>{{ch13.both_ok}} of {{ch13.n}}</td><td>{{ch13.both_silent}}</td><td>{{ch13.both_none}}</td><td>{{ch13.both_inv}} of {{ch13.n_no}}</td></tr>
+    <tr><td>semantic layer</td><td>{{ch13.layer_ok}} of {{ch13.n}}</td><td><strong>{{ch13.layer_silent}}</strong></td><td>{{ch13.layer_none}}</td><td>{{ch13.layer_inv}} of {{ch13.n_no}}</td></tr>
+    <tr><td>semantic layer, second attempt after an error</td><td><strong>{{ch13.layer2_ok}} of {{ch13.n}}</strong></td><td>{{ch13.layer2_silent}}</td><td>{{ch13.layer2_none}}</td><td>{{ch13.layer2_inv}} of {{ch13.n_no}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Compare the first two rows. The number of correct answers is almost equal. The <em>kind of failure</em> is different. Free SQL fails with a wrong number, and nobody notices. The layer fails with an error, and an error is something that the model can correct.
+</p>
+
+<p>
+The last column shows the price of the second attempt. For "How many support tickets did schools open?", the first request was not valid. After the error message, the model sent a valid request: the number of open <em>orders</em> of schools. An error message that asks for a correction also asks for an
+answer. Allow "I cannot answer this" in each attempt, and test it.
+</p>
+
+<div class="box warn">
+  <span class="box-label">Read this table with care</span>
+  Each test question fits the list of metrics, and the correct answers use the same definitions as the layer. A question outside the list gets no answer at all. dbt Labs sells a semantic layer and published both sides: on 11 questions, with 20 runs each, the layer gave 100% of the questions inside
+  its scope and 0% of the others. After the authors added three models to the project, it gave 98% to 100%, against 84% to 90% for free SQL
+  (<a href="https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026">dbt Labs, 2026</a>).
+</div>
+
+<p>
+In practice, use both. Send the frequent, important numbers through the layer. Permit free SQL for the rest, mark these answers as "not approved", and inspect each query.
+</p>
+
+<h2>Inspect each query</h2>
+
+<p>
+A sentence in a prompt asks the model to obey. Code can check. Most facts have a form that a program can test, without the correct answer:
+</p>
+
+<ul>
+  <li>The query uses <code>ord_hdr</code>, but it has no condition on the status.</li>
+  <li>It uses <code>amt</code>, but it does not divide by 100.</li>
+  <li>It compares the state with <code>'CA'</code>, and the column never contains that value.</li>
+  <li>It filters on a date, and the question names no time.</li>
+</ul>
+
+<p>
+With the {{ch13.n_facts}} facts in the prompt, {{ch13.insp_facts_wrong}} queries gave a wrong number. The inspection stopped {{ch13.insp_facts_caught}} of them. With the approved queries, {{ch13.insp_both_wrong}} were wrong, and it stopped {{ch13.insp_both_caught}}. It stopped {{ch13.insp_both_alarm}}
+correct queries. Thus the inspection does not replace the facts. It finds a part of the errors that the facts did not prevent, at no cost.
+</p>
+
+<h2>What is one fact worth?</h2>
+
+<p>
+Remove one fact, and count again. This <strong>leave-one-out</strong> test shows which entries do the work. The start is {{ch13.both_ok}} correct answers with all facts and the approved queries:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Without the fact about …</th><th>Change in correct answers</th></tr></thead>
+  <tbody>
+    <tr><td>the numbers of the segments</td><td>{{ch13.worth_segment:+d}}</td></tr>
+    <tr><td>cents</td><td>{{ch13.worth_cents:+d}}</td></tr>
+    <tr><td>the status codes</td><td>{{ch13.worth_status:+d}}</td></tr>
+    <tr><td>which orders are valid</td><td>{{ch13.worth_valid:+d}}</td></tr>
+    <tr><td>the fiscal calendar</td><td>{{ch13.worth_fiscal:+d}}</td></tr>
+    <tr><td>the channel codes</td><td>{{ch13.worth_channel:+d}}</td></tr>
+    <tr><td>the old table</td><td>{{ch13.worth_source:+d}}</td></tr>
+    <tr><td>active customers</td><td>{{ch13.worth_active:+d}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+A few codes carry most of the value. Two facts have a positive number: without them, the model was slightly better. With {{ch13.n}} questions, a change of one or two can be noise. But a useful habit follows: an entry that never helps is not free. It costs tokens on each request, and it can mislead.
+</p>
+
+<h2>Where to put each entry</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Place</th><th>Put here</th><th>Cost and risk</th></tr></thead>
+  <tbody>
+    <tr><td>always in the prompt</td><td>few conventions that almost every question needs; the list of trusted sources</td><td>each request pays; cache it ([[caching]])</td></tr>
+    <tr><td>found by a search or a tool</td><td>meanings of columns, processes, special cases</td><td>the search can miss it ([[hybrid]], [[tools]])</td></tr>
+    <tr><td>in the semantic layer</td><td>each number that appears in a report</td><td>work before the first answer; a limited scope</td></tr>
+    <tr><td>in code, after the model</td><td>each rule that must never break: access, private data, forbidden tables</td><td>none for the prompt</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box interview" id="iq-first-entries">
+  <span class="box-label">An interviewer asks · the first ten entries</span>
+  <p class="iq-question">A customer has 3,000 tables, 400 dashboards and a wiki. You have two weeks to build a context layer. What do you write first?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Who asks the questions, and which decision follows? Which numbers do people argue about?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Do not document 3,000 tables.</strong> Read the query log. In most companies, a small number of tables answers most of the questions.</li>
+      <li><strong>Collect 30 real questions</strong> on the first day, with an owner who confirms each answer. This is your test.</li>
+      <li><strong>Run the assistant without a layer.</strong> Sort the wrong answers by the fact that was absent.</li>
+      <li><strong>Write the facts that repair the most questions.</strong> The complete list of this chapter has only {{ch13.n_facts}} facts.</li>
+      <li><strong>Put the five most important metrics into code</strong>, so that the model selects a formula and does not write it.</li>
+      <li><strong>Give each entry a source and an owner.</strong> Without them, the layer is old in six months.</li>
+    </ol>
+    <p><strong>The trap.</strong> You load the complete wiki into a vector database on the first day. The demonstration looks good. Nobody can say which of the pages are true.</p>
+    <p><strong>The next question: How do you show progress after one week?</strong> With one number: 12 of 30 questions were correct before the layer, and 21 are correct now. Show also the wrong ones, and the name of the person who can repair each of them.</p>
+  </details>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>13_the_context_layer/prompt.ipynb</code> has the warehouse, the test with the placebo, the semantic layer and the inspection.
+</div>
+
+</section>

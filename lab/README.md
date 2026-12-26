@@ -1,6 +1,6 @@
 # The lab
 
-Data, three projects and a referee, for Chapters 14 and 15 of the book.
+Data, three projects and a referee, for the pamphlet "The Context Layer".
 
 ```bash
 make lab                                  # lab/data/: DuckDB, SQLite, Parquet, CSV

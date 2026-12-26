@@ -1,4 +1,4 @@
-"""A small training loop for causal language models. Chapter 06 builds it by hand."""
+"""A small training loop for causal language models. Notebook 06 builds it by hand."""
 
 from __future__ import annotations
 

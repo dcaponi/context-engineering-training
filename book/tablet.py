@@ -3,24 +3,21 @@
 # requires-python = ">=3.11"
 # dependencies = ["beautifulsoup4>=4.12", "pypdf>=5"]
 # ///
-"""Build the tablet edition: a PDF to read and to solve with a pen on a reMarkable.
+"""Build the tablet edition: one PDF per pamphlet, for a reMarkable.
 
-    uv run book/tablet.py             # writes dist/context-engineering-by-hand.pdf
-    uv run book/tablet.py --html      # also keep book/.tablet.html, to debug the layout
+    uv run book/tablet.py             # writes dist/1-prompts-and-rag.pdf and the two others
+    uv run book/tablet.py 2           # only the second one
+    uv run book/tablet.py --html      # also keep book/.tablet-N.html, to debug the layout
 
-The source is the same as for the web book: book/chapters/*.html. The text is complete. The
-live figures are printed at their first setting. Each exercise starts on its own page, with a
-workspace under each question. The answers are at the end of the chapter, so you do not see
-an answer while you work.
+The source is the same as for the web pages: book/chapters/. The live figures are printed at
+their first setting. In an interview round, the short questions are together on their own pages,
+and the answers follow after them, so you can answer before you see the text. The discussion of
+a longer question starts under it.
 
-To keep something out of this edition, put data-edition="web" on it in the chapter file:
-
-    on a <section>          the chapter is not in the tablet edition
-    on a heading            its section is dropped, but the exercises in it stay
-    on any other element    that element is dropped
+To keep something out of this edition, put data-edition="web" on the element.
 
 A PDF, not an EPUB: a reader can change the text size of an EPUB, and then the ink is no
-longer next to the question. The pages of a PDF never move.
+longer next to the text. The pages of a PDF never move.
 
 Needs Google Chrome or Chromium to print the page. Set CHROME to its path if this script
 does not find it.
@@ -29,7 +26,6 @@ does not find it.
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 import os
 import re
@@ -37,55 +33,22 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, field
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 from pypdf import PdfReader, PdfWriter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build import BOOK, CHAPTERS, SUBTITLE as BOOK_SUBTITLE, mark_mono_greek, process_fragment  # noqa: E402
+from build import BOOK, TITLE, PAMPHLETS, Chapter, Pamphlet, mark_mono_greek, read_book  # noqa: E402
 
-OUT = BOOK.parent / "dist" / "context-engineering-by-hand.pdf"
-PAGE_HTML = BOOK / ".tablet.html"      # in book/, so that vendor/ and images/ resolve
-
-TITLE = "Context Engineering by Hand"
-SUBTITLE = "The tablet edition"
-
-# Boxes that need a keyboard.
-DROP_BOXES = {"nbref"}
-EXERCISE_BOXES = {"byhand", "feel", "sayback", "interview"}
-
-
-@dataclass
-class Part:
-    number: str                         # "1", "D3", or "" when the exercise has one part
-    nodes: list = field(default_factory=list)
-    lead: list = field(default_factory=list)      # text that comes before this question
-
-
-@dataclass
-class Exercise:
-    key: str                            # "00-7": used in the ids and in the index
-    name: str                           # "Exercise 00.7"
-    title: str                          # HTML, can contain math
-    must: str                           # "Must do", "Recommended" or ""
-    intro: list
-    parts: list[Part]
-    answers: dict[str, list]            # part number -> nodes; "" holds everything else
-    closing: list                       # "The habit" and similar text after the answers
+DIST = BOOK.parent / "dist"
+DROP_BOXES = {"nbref"}                  # boxes that need a keyboard
 
 
 def classes(el) -> set[str]:
     return set(el.get("class") or []) if isinstance(el, Tag) else set()
-
-
-def text_of(el) -> str:
-    return re.sub(r"\s+", " ", el.get_text(" ")).strip()
-
-
-def html_of(nodes) -> str:
-    return "".join(str(n) for n in nodes)
 
 
 # --------------------------------------------------------------------------
@@ -93,39 +56,7 @@ def html_of(nodes) -> str:
 # --------------------------------------------------------------------------
 
 
-def is_exercise(el) -> bool:
-    return "box" in classes(el) and bool(classes(el) & EXERCISE_BOXES)
-
-
-def drop_web_sections(root: Tag) -> None:
-    """Remove the section under each heading marked data-edition="web"."""
-    dropping = 0                        # the level of the marked heading, or 0
-    for el in list(root.contents):
-        level = int(el.name[1]) if isinstance(el, Tag) and re.fullmatch(r"h[1-6]", el.name) else 0
-        if level and dropping and level <= dropping:
-            dropping = 0
-        if level and not dropping and el.get("data-edition") == "web":
-            dropping = level
-        if dropping and not (is_exercise(el) and el.get("data-edition") != "web"):
-            el.extract()
-
-
-def colon_to_stop(el) -> None:
-    """The text before a removed block often ends with a colon. Make it a full stop."""
-    prev = el.previous_sibling
-    while isinstance(prev, NavigableString) and not prev.strip():
-        prev = prev.previous_sibling
-    while isinstance(prev, Tag) and prev.contents:
-        tail = [c for c in prev.contents if not (isinstance(c, NavigableString) and not c.strip())]
-        if not tail:
-            return
-        prev = tail[-1]
-    if isinstance(prev, NavigableString) and prev.rstrip().endswith(":"):
-        prev.replace_with(NavigableString(prev.rstrip()[:-1] + "."))
-
-
 def strip_web_only(root: Tag) -> None:
-    drop_web_sections(root)
     for el in root.select('[data-edition="web"]'):
         el.decompose()
     for el in root.select(".anchor-link, hr, p.chapter-number, p.chapter-kicker"):
@@ -150,84 +81,6 @@ def strip_web_only(root: Tag) -> None:
                     break
 
 
-def meaningful(nodes) -> list:
-    return [n for n in nodes if not (isinstance(n, NavigableString) and not n.strip())]
-
-
-def part_number(el) -> str:
-    """'1' for <p><strong>1.</strong> ..., 'D3' for <p><strong>D3 · ..., else ''."""
-    if not (isinstance(el, Tag) and el.name == "p"):
-        return ""
-    first = meaningful(el.contents)
-    if not first or not isinstance(first[0], Tag) or first[0].name not in ("strong", "b"):
-        return ""
-    m = re.match(r"\s*(D\d+|\d+)\b", first[0].get_text())
-    return m.group(1) if m else ""
-
-
-def read_exercise(box: Tag, chap: str) -> Exercise:
-    label = box.select_one(".box-label").extract()
-    tag = label.select_one(".tag")
-    must = text_of(tag) if tag else ""
-    if tag:
-        tag.decompose()
-    raw = label.decode_contents().strip()
-    if "interview" in classes(box):
-        name, _, title = (t.strip() for t in raw.partition("·"))
-        key = box["id"]
-        m = None
-    else:
-        m = re.match(r"By hand — (?:exercise )?(?P<name>[^·]*?)\s*(?:·\s*(?P<title>.*))?$", raw, re.S)
-    if m and re.match(r"\d", m["name"]):
-        key, name, title = m["name"].replace(".", "-"), f"Exercise {m['name']}", m["title"] or ""
-    elif m:
-        key = f"{chap}-{re.sub(r'[^a-z0-9]+', '-', m['name'].lower()).strip('-')}"
-        name, title = m["name"][0].upper() + m["name"][1:], m["title"] or ""
-    elif "interview" not in classes(box):
-        slug = re.sub(r"[^a-z0-9]+", "-", raw.lower()).strip("-")
-        key, name, title = f"{chap}-{slug}", raw, ""
-
-    intro: list = []
-    parts: list[Part] = []
-    pending: list = []                  # text between two groups of questions
-    answers: dict[str, list] = {"": []}
-    closing: list = []
-    seen_details = False
-    for el in meaningful(list(box.contents)):
-        if isinstance(el, Tag) and el.name == "details":
-            seen_details = True
-            current = ""
-            for a in meaningful(list(el.contents)):
-                if isinstance(a, Tag) and a.name == "summary":
-                    continue
-                current = part_number(a) or current
-                answers.setdefault(current, []).append(a)
-        elif seen_details:
-            closing.append(el)
-        elif isinstance(el, Tag) and el.name == "ol":
-            n = int(el.get("start", len(parts) + 1))
-            for li in el.find_all("li", recursive=False):
-                parts.append(Part(str(n), list(li.contents), pending))
-                pending = []
-                n += 1
-        elif part_number(el).startswith("D"):
-            parts.append(Part(part_number(el), [el]))
-        elif parts and parts[-1].number.startswith("D"):
-            parts[-1].nodes.append(el)
-        else:
-            (pending if parts else intro).append(el)
-    if pending:
-        parts[-1].nodes.extend(pending)
-    if not parts:
-        parts = [Part("", [])]
-    return Exercise(key, name, title, must, intro, parts, answers, closing)
-
-
-# --------------------------------------------------------------------------
-# HTML of an exercise and of its answer. tablet.js divides the parts into pages.
-# --------------------------------------------------------------------------
-
-
 def page_of(target: str) -> str:
     return f'<span class="pg" data-dest="{target}">000</span>'
 
@@ -236,170 +89,81 @@ def link_to_page(target: str) -> str:
     return f'<a href="#{target}">{page_of(target)}</a>'
 
 
-def render_exercise(ex: Exercise) -> str:
-    title = f' <span class="ex-title">{ex.title}</span>' if ex.title else ""
-    must = f'<span class="ex-tag">{ex.must}</span>' if ex.must else ""
-    parts = []
-    for p in ex.parts:
-        num = f'<span class="q-num">{p.number}.</span>' if p.number.isdigit() else ""
-        key = f"{ex.key}:{p.number if p.number in ex.answers else ''}"
-        parts.append(
-            f'<div class="q" data-answer="{key}">{html_of(p.lead)}<div class="q-text">{num}'
-            f'<div class="q-body">{html_of(p.nodes)}</div></div><div class="work"></div></div>'
-        )
-    return (
-        f'<div class="exercise" id="ex-{ex.key}">'
-        f'<div class="ex-head"><div class="ex-name"><b>{ex.name}</b>{title} {must}</div>'
-        f'<a class="ex-link" href="#ans-{ex.key}">Answer: page {page_of("ans-" + ex.key)}</a></div>'
-        f'<div class="ex-intro">{html_of(ex.intro)}</div>{"".join(parts)}</div>'
-    )
-
-
-def render_answer(ex: Exercise) -> str:
-    body = "".join(
-        f'<div class="ans-part" data-key="{ex.key}:{n}">{html_of(nodes)}</div>'
-        for n, nodes in ex.answers.items() if nodes
-    )
-    title = f' <span class="ex-title">{ex.title}</span>' if ex.title else ""
-    return (
-        f'<div class="answer" id="ans-{ex.key}">'
-        f'<div class="ans-head"><div class="ex-name"><b>{ex.name}</b>{title}</div>'
-        f'<a class="ex-link" href="#ex-{ex.key}">Question: page {page_of("ex-" + ex.key)}</a></div>'
-        f"{body}{html_of(ex.closing)}</div>"
-    )
+def unfold_questions(soup: BeautifulSoup, root: Tag, chap: str) -> None:
+    """Paper cannot fold. Print the short questions first, and their answers after the last one."""
+    for d in root.select(".box.interview details"):
+        d.summary.decompose()
+        d.unwrap()
+    quick = root.select("details.quick")
+    if not quick:
+        return
+    answers = soup.new_tag("section", attrs={"class": "answers", "id": f"{chap}-answers"})
+    h2 = soup.new_tag("h2")
+    h2.string = "Answers to the short questions"
+    answers.append(h2)
+    after = None
+    for n, d in enumerate(quick, 1):
+        question = d.summary.decode_contents()
+        d.summary.decompose()
+        a = BeautifulSoup(f'<div class="quick-a"><p><b>{n}. {question}</b></p>{d.decode_contents()}</div>', "html.parser")
+        answers.append(a)
+        q = BeautifulSoup(f'<div class="quick-q"><b>{n}.</b> <span>{question}</span></div>', "html.parser").div
+        d.replace_with(q)
+        after = q
+    after.insert_after(answers)
 
 
 @dataclass
 class TabletChapter:
     chap_id: str
+    number: str
     title: str
     html: str
-    exercises: list[Exercise]
 
 
-def read_chapter(path: Path) -> TabletChapter | None:
-    ch = process_fragment(path)
+def read_chapter(ch: Chapter) -> TabletChapter:
     soup = BeautifulSoup(mark_mono_greek(ch.body), "html.parser")
     root = soup.select_one("section.chapter")
-    if root.get("data-edition") == "web":
-        return None
-    kicker = root.find(recursive=False)
-    if kicker is not None and kicker.name == "p":
-        kicker.decompose()              # "Chapter 04 · notebook 04_rnn_pytorch"
+    root.select_one("p.chapter-meta").decompose()
     strip_web_only(root)
-
-    exercises = []
-    for box in [b for b in root.select("div.box") if is_exercise(b)]:
-        ex = read_exercise(box, ch.chap_id)
-        exercises.append(ex)
-        box.replace_with(BeautifulSoup(render_exercise(ex), "html.parser"))
-
-    num = re.fullmatch(r"ch(\d\d)", ch.chap_id)
-    h1 = root.find("h1")
-    if num:
+    unfold_questions(soup, root, ch.chap_id)
+    if ch.number:
         k = soup.new_tag("p", attrs={"class": "kicker"})
-        k.string = f"Chapter {num.group(1)}"
-        h1.insert_before(k)
-    html = str(root)
-    if exercises:
-        html += (
-            f'<section class="answers"><h1 id="{ch.chap_id}-answers">'
-            f'<span class="kicker">{ch.title}</span>Answers</h1>'
-            + "".join(render_answer(e) for e in exercises) + "</section>"
-        )
-    return TabletChapter(ch.chap_id, ch.title, html, exercises)
+        k.string = f"Chapter {ch.number}"
+        root.h1.insert_before(k)
+    return TabletChapter(ch.chap_id, ch.number, ch.title, str(root))
 
 
-def unlink_missing(html: str) -> str:
-    """A link to something that is only on the web becomes plain text."""
-    html = html.replace('href="#iq-', 'href="#ex-iq-')      # an interview box is an exercise here
+def unlink_other_files(html: str) -> str:
+    """A link to another pamphlet becomes plain text: on the tablet it is another document."""
     soup = BeautifulSoup(html, "html.parser")
     ids = {el["id"] for el in soup.select("[id]")}
-    for a in soup.select('a[href^="#"]'):
-        if a["href"][1:] in ids:
-            continue
-        cell = a.parent
-        if cell.name == "td" and cell.get_text(strip=True) != a.get_text(strip=True):
-            a.decompose()               # the "see ..." at the end of a glossary entry
-        else:
+    for a in soup.select("a[href]"):
+        href = a["href"]
+        if re.match(r"[\w-]+\.html", href) or (href.startswith("#") and href[1:] not in ids):
             a.unwrap()
     return str(soup)
 
 
-FRONT = """
+def render_front(pam: Pamphlet, chapters: list[TabletChapter]) -> str:
+    rows = "".join(f'<tr><td>{c.number}</td><td><a href="#{c.chap_id}">{c.title}</a></td>'
+                   f"<td>{link_to_page(c.chap_id)}</td></tr>" for c in chapters)
+    return f"""
 <section class="title-page">
-  <h1>{title}</h1>
-  <p class="sub">{subtitle}</p>
-  <p class="blurb">{tagline}</p>
-  <p class="blurb">{n_ch} chapters, {n_ex} sets of exercises with space for your pen, and all the
-  worked answers.</p>
+  <p class="sub">{TITLE} · {pam.number} of {len(PAMPHLETS)}</p>
+  <h1>{pam.title}</h1>
+  <p class="blurb">{pam.subtitle}. The last chapter is {pam.interview}.</p>
 </section>
-<section class="how">
-  <h1>How to use this edition</h1>
-  <p>This edition has the complete text of the book. The web edition also has live figures, and
-  the notebooks have the code. Here, each live figure is printed at its first setting.</p>
-  <ol>
-    <li>Read a part of a chapter. Stop at each exercise.</li>
-    <li>Write in the space under each question. If you need more space, add a page on your
-    tablet.</li>
-    <li>When you finish the full exercise, tap <b>Answer</b> at the top of the page. The answers
-    are at the end of each chapter, so you do not see them by accident.</li>
-    <li>If your answer is wrong, find the first line that is different. Then do the exercise
-    again on a new page.</li>
-  </ol>
-  <p>The chapters do not all depend on each other. The preface has a reading path for each
-  goal, so you can start with the part that you need.</p>
-  <p>The <a href="#contents">contents</a> are on page {contents}. A
-  <a href="#exercise-index">list of all the exercises</a> starts on page {index}.</p>
-  <p>You can use a calculator. Keep three significant digits, unless the question gives more.</p>
-</section>
-"""
+<section class="contents"><h1 id="contents">Contents</h1>
+  <table class="toc"><thead><tr><th></th><th>Chapter</th><th>Page</th></tr></thead><tbody>{rows}</tbody></table>
+  <p>The web edition also has live figures, and the notebooks have the code. The words "Chapter 2.1" mean chapter 1 of
+  pamphlet 2.</p>
+</section>"""
 
 
-def render_contents(chapters: list[TabletChapter]) -> str:
-    rows, index = [], []
-    for ch in chapters:
-        m = re.fullmatch(r"ch(\d\d)", ch.chap_id)
-        rows.append(
-            f'<tr><td>{m.group(1) if m else ""}</td><td><a href="#{ch.chap_id}">{ch.title}</a></td>'
-            f"<td>{link_to_page(ch.chap_id)}</td>"
-            f'<td>{link_to_page(ch.chap_id + "-answers") if ch.exercises else ""}</td></tr>'
-        )
-        if ch.exercises:
-            index.append(f'<tr class="group"><td colspan="4">{ch.title}</td></tr>')
-        for ex in ch.exercises:
-            title = ex.title or ex.name
-            name = ex.name.replace("Exercise ", "") if ex.title or "Exercise" in ex.name else ""
-            if name == title or not ex.title:
-                title = "" if "Exercise" in ex.name else ex.name
-            star = " <b>★</b>" if ex.must == "Must do" else ""
-            index.append(
-                f'<tr><td class="nowrap">{name}</td><td><a href="#ex-{ex.key}">{title or "Exercise"}</a>{star}</td>'
-                f'<td>{link_to_page("ex-" + ex.key)}</td><td>{link_to_page("ans-" + ex.key)}</td></tr>'
-            )
-    return (
-        '<section class="contents"><h1 id="contents">Contents</h1><table class="toc">'
-        "<thead><tr><th></th><th>Chapter</th><th>Page</th><th>Answers</th></tr></thead><tbody>"
-        + "".join(rows) + "</tbody></table></section>"
-        '<section class="contents"><h1 id="exercise-index">All the exercises</h1>'
-        "<p>★ marks the exercises that you must do.</p>"
-        '<table class="toc index"><thead><tr><th></th><th>Exercise</th><th>Page</th>'
-        "<th>Answer</th></tr></thead><tbody>" + "".join(index) + "</tbody></table></section>"
-    )
-
-
-def render_book(chapters: list[TabletChapter]) -> str:
-    n_ex = sum(len(c.exercises) for c in chapters)
-    n_q = sum(len(e.parts) for c in chapters for e in c.exercises)
-    front = FRONT.format(title=TITLE, subtitle=SUBTITLE, tagline=BOOK_SUBTITLE + ".", n_ex=n_ex, n_q=n_q,
-                         n_ch=sum(c.chap_id.startswith("ch") for c in chapters),
-                         contents=page_of("contents"), index=page_of("exercise-index"))
-    return unlink_missing(front + render_contents(chapters) + "\n".join(c.html for c in chapters))
-
-
-def page_html(body: str, pages: dict[str, int]) -> str:
+def page_html(title: str, body: str, pages: dict[str, int]) -> str:
     return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
+<html lang="en"><head><meta charset="utf-8"><title>{title}</title>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="tablet.css">
 </head><body><main id="content">{body}</main>
@@ -429,14 +193,14 @@ def find_chrome() -> str:
     raise SystemExit("Google Chrome or Chromium is necessary. Set CHROME to its path.")
 
 
-def print_pdf(chrome: str, html: str, out: Path) -> list[str]:
-    PAGE_HTML.write_text(html, encoding="utf-8")
+def print_pdf(chrome: str, html: str, page: Path, out: Path) -> list[str]:
+    page.write_text(html, encoding="utf-8")
     with tempfile.TemporaryDirectory() as profile:
         run = subprocess.run(
             [chrome, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
              "--no-first-run", "--allow-file-access-from-files", "--no-pdf-header-footer",
              "--virtual-time-budget=120000", "--enable-logging=stderr", "--v=0",
-             f"--print-to-pdf={out}", PAGE_HTML.as_uri()],
+             f"--print-to-pdf={out}", page.as_uri()],
             capture_output=True, text=True, timeout=600,
         )
     if not out.is_file():
@@ -453,68 +217,72 @@ def destinations(pdf: Path) -> dict[str, int]:
     }
 
 
-def finish(raw: Path, chapters: list[TabletChapter], pages: dict[str, int]) -> int:
+def finish(raw: Path, out: Path, title: str, chapters: list[TabletChapter], pages: dict[str, int]) -> int:
     writer = PdfWriter(clone_from=str(raw))
-    writer.add_metadata({"/Title": f"{TITLE}: {SUBTITLE.lower()}"})
+    writer.add_metadata({"/Title": title})
     writer.add_outline_item(title="Contents", page_number=pages["contents"] - 1)
-    writer.add_outline_item(title="All the exercises", page_number=pages["exercise-index"] - 1)
     for ch in chapters:
-        m = re.fullmatch(r"ch(\d\d)", ch.chap_id)
-        name = f"{m.group(1)} {ch.title}" if m else ch.title
-        parent = writer.add_outline_item(title=name, page_number=pages[ch.chap_id] - 1)
-        for ex in ch.exercises:
-            writer.add_outline_item(title=ex.name, page_number=pages["ex-" + ex.key] - 1, parent=parent)
-        if ch.exercises:
-            writer.add_outline_item(title="Answers", page_number=pages[ch.chap_id + "-answers"] - 1, parent=parent)
-    OUT.parent.mkdir(exist_ok=True)
-    writer.write(str(OUT))
+        writer.add_outline_item(title=f"{ch.number} {ch.title}".strip(), page_number=pages[ch.chap_id] - 1)
+    out.parent.mkdir(exist_ok=True)
+    writer.write(str(out))
     return len(writer.pages)
 
 
-def check(chapters: list[TabletChapter], body: str) -> list[str]:
+def check_words(body: str) -> list[str]:
+    """The text must not tell the reader to move something that paper cannot move."""
     problems = []
     soup = BeautifulSoup(body, "html.parser")
     for word in ("slider", "Drag", "Move the slider", "Turn on"):
         for hit in soup.find_all(string=re.compile(rf"\b{re.escape(word)}")):
-            problems.append(f"the text says {word!r}, which is not in this edition: "
-                            f"{re.sub(r'\s+', ' ', hit).strip()[:90]!r}")
-    for ch in chapters:
-        for ex in ch.exercises:
-            if not any(ex.answers.values()):
-                problems.append(f"{ex.name}: no answer")
+            problems.append(f"the text says {word!r}: {' '.join(hit.split())[:90]!r}")
     return problems
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--html", action="store_true", help="keep book/.tablet.html")
-    args = ap.parse_args()
-
-    chapters = [c for p in sorted(CHAPTERS.glob("*.html")) if (c := read_chapter(p))]
-    body = render_book(chapters)
-    problems = check(chapters, body)
-    chrome = find_chrome()
+def make(pam: Pamphlet, source: list[Chapter], chrome: str, keep_html: bool) -> list[str]:
+    out = DIST / f"{pam.number}-{pam.slug}.pdf"
+    page = BOOK / f".tablet-{pam.number}.html"      # in book/, so that vendor/ resolves
+    title = f"{TITLE} {pam.number}: {pam.title}"
+    chapters = [read_chapter(c) for c in source]
+    # Chrome records only targets that a link points to, and "contents" has none in the text
+    body = unlink_other_files(render_front(pam, chapters) + "\n".join(c.html for c in chapters)
+                              + '<a href="#contents" class="hidden-link">.</a>')
+    problems = check_words(body)
     try:
         with tempfile.TemporaryDirectory() as tmp:
             raw = Path(tmp) / "raw.pdf"
-            print_pdf(chrome, page_html(body, {}), raw)       # pass 1: where is everything?
+            print_pdf(chrome, page_html(title, body, {}), page, raw)              # pass 1: where is everything?
             pages = destinations(raw)
             raw.unlink()
-            log = print_pdf(chrome, page_html(body, pages), raw)      # pass 2: with page numbers
+            log = print_pdf(chrome, page_html(title, body, pages), page, raw)     # pass 2: with page numbers
             if destinations(raw) != pages:
                 problems.append("the page numbers changed between the two passes")
             missing = set(re.findall(r'data-dest="([^"]+)"', body)) - set(pages)
             problems += [f"no page for #{m}" for m in sorted(missing)]
             problems += [line[7:] for line in log if line.startswith("TABLET!")]
-            n = finish(raw, chapters, pages)
+            if not any(line == "TABLET ready" for line in log):
+                problems.append("the layout script did not finish")
+            n = finish(raw, out, title, chapters, pages)
     finally:
-        if not args.html:
-            PAGE_HTML.unlink(missing_ok=True)
+        if not keep_html:
+            page.unlink(missing_ok=True)
+    print(f"wrote {out.relative_to(BOOK.parent)}  ({out.stat().st_size / 1e6:.1f} MB, {n} pages)")
+    return [f"{out.name}: {p}" for p in problems]
 
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("numbers", nargs="*", type=int, help="1, 2 or 3; default: all")
+    ap.add_argument("--html", action="store_true", help="keep the HTML pages in book/")
+    args = ap.parse_args()
+
+    book, problems = read_book()
+    chrome = find_chrome()
+    jobs = [(pam, chapters) for pam, chapters in book.items() if not args.numbers or pam.number in args.numbers]
+    with ThreadPoolExecutor() as pool:
+        for found in pool.map(lambda j: make(*j, chrome, args.html), jobs):
+            problems += found
     for p in problems:
         print(f"warning: {p}", file=sys.stderr)
-    print(f"wrote {OUT.relative_to(BOOK.parent)}  ({OUT.stat().st_size / 1e6:.1f} MB, {n} pages, "
-          f"{sum(len(c.exercises) for c in chapters)} exercises)")
     return 1 if problems else 0
 
 

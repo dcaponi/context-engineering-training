@@ -1,0 +1,502 @@
+<section class="chapter" id="caching">
+
+<p class="chapter-meta">notebook <code>02_prompt_caching</code></p>
+<h1>Prompt Caching</h1>
+
+<p class="lede">
+Most prompts are almost the same as the prompt before them. A model that keeps its work can skip the
+part that did not change. This decreases the input price by up to 90 percent or more, and it
+decreases the delay even more. It works only if you build the prompt in the correct order.
+</p>
+
+<h2>Where the time goes</h2>
+
+<p>
+A call has two phases. In the <strong>prefill</strong>, the model reads the prompt. In the
+<strong>decode</strong>, it writes the answer, one token at a time. The time to the first token is
+almost completely prefill.
+</p>
+
+<p>
+The notebook gives a small model a prefix of {{ch02.prefix_tokens}} tokens, which is the Larkfield
+handbook, and a question of {{ch02.question_tokens}} tokens. Without a cache, the first token needs
+{{ch02.t_cold_ms:.0f}} ms. With a cache, it needs {{ch02.t_warm_ms:.0f}} ms. That is
+{{ch02.speedup:.0f}} times faster, and the most probable next tokens are the same.
+</p>
+
+<h2>What is stored</h2>
+
+<p>
+In each layer of a transformer, <strong>attention</strong> lets a token look at earlier tokens. For
+this, each token makes two vectors: a <strong>key</strong> (what do I offer?) and a
+<strong>value</strong> (what do I give?). A new token needs the keys and values of all earlier
+tokens. It needs nothing else from them.
+</p>
+
+<p>
+Thus the model can keep these vectors and never calculate them again. This is the <strong>KV
+cache</strong>. Each model already uses it during one answer. Prompt caching keeps it
+<em>between</em> calls.
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 720 210" role="img" aria-label="A prompt divided into a cached prefix and new tokens">
+  <g font-family="ui-sans-serif, sans-serif" font-size="13">
+    <text x="20" y="28" fill="var(--ink)" font-weight="600">Call 1</text>
+    <rect x="90" y="10" width="430" height="30" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="305" y="30" text-anchor="middle" fill="var(--ink)">tools + system prompt + documents</text>
+    <rect x="520" y="10" width="90" height="30" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="565" y="30" text-anchor="middle" fill="var(--ink)">question 1</text>
+    <text x="90" y="60" fill="var(--ink-soft)">The model reads all of it. The server stores the keys and values.</text>
+    <text x="20" y="108" fill="var(--ink)" font-weight="600">Call 2</text>
+    <rect x="90" y="90" width="430" height="30" fill="var(--notebook-soft)" stroke="var(--notebook)" stroke-dasharray="5 3"/><text x="305" y="110" text-anchor="middle" fill="var(--ink)">same bytes: loaded, not calculated</text>
+    <rect x="520" y="90" width="90" height="30" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="565" y="110" text-anchor="middle" fill="var(--ink)">question 2</text>
+    <text x="20" y="168" fill="var(--ink)" font-weight="600">Call 3</text>
+    <rect x="90" y="150" width="60" height="30" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="120" y="170" text-anchor="middle" fill="var(--ink)">date</text>
+    <rect x="150" y="150" width="430" height="30" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="365" y="170" text-anchor="middle" fill="var(--ink)">the same text, but at a new position</text>
+    <rect x="580" y="150" width="90" height="30" fill="var(--byhand-soft)" stroke="var(--byhand)"/><text x="625" y="170" text-anchor="middle" fill="var(--ink)">question 3</text>
+    <text x="90" y="200" fill="var(--ink-soft)">One new token in front, and nothing can be used again.</text>
+  </g>
+</svg>
+<figcaption><b>Three calls.</b> Solid border: the model calculates. Dashed border: the server loads the stored vectors.</figcaption>
+</figure>
+
+<h2>Where the cache lives</h2>
+
+<p>
+The cache is not a part of the transformer. It is a second data structure, in the memory of the same GPU, next to the weights.
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 392" role="img" aria-label="The KV cache in the memory of the GPU, next to the weights">
+  <defs><marker id="fk1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--concept)"/></marker><marker id="fk2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-soft)"/></marker><marker id="fk3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--byhand)"/></marker></defs>
+  <g font-family="ui-sans-serif, sans-serif">
+    <rect x="8" y="26" width="330" height="356" rx="8" fill="none" stroke="var(--rule)" stroke-width="1.4"/>
+    <text x="173" y="18" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="600">GPU memory of the server</text>
+    <text x="95" y="50" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="600">Weights</text>
+    <text x="95" y="66" text-anchor="middle" font-size="11.5" fill="var(--ink-soft)">one copy, read-only</text>
+    <text x="262" y="50" text-anchor="middle" font-size="13" fill="var(--concept)" font-weight="600">KV cache</text>
+    <text x="262" y="66" text-anchor="middle" font-size="11.5" fill="var(--ink-soft)">one per text, it grows</text>
+    <rect x="30" y="82" width="130" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="95" y="104" text-anchor="middle" font-size="13" fill="var(--ink)">output layer</text>
+    <rect x="30" y="126" width="130" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="95" y="148" text-anchor="middle" font-size="13" fill="var(--ink)">block 30</text>
+    <rect x="30" y="214" width="130" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="95" y="236" text-anchor="middle" font-size="13" fill="var(--ink)">block 2</text>
+    <rect x="30" y="262" width="130" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="95" y="284" text-anchor="middle" font-size="13" fill="var(--ink)">block 1</text>
+    <rect x="30" y="332" width="130" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="95" y="354" text-anchor="middle" font-size="13" fill="var(--ink)">embeddings</text>
+    <text x="95" y="192" text-anchor="middle" font-size="18" fill="var(--ink)">⋮</text>
+    <text x="262" y="192" text-anchor="middle" font-size="18" fill="var(--concept)">⋮</text>
+    <rect x="204" y="126" width="116" height="34" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="262" y="148" text-anchor="middle" font-size="12.5" fill="var(--ink)">K, V of block 30</text>
+    <path d="M200 143 H164" fill="none" stroke="var(--concept)" stroke-width="1.7" marker-end="url(#fk1)"/>
+    <rect x="204" y="214" width="116" height="34" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="262" y="236" text-anchor="middle" font-size="12.5" fill="var(--ink)">K, V of block 2</text>
+    <path d="M200 231 H164" fill="none" stroke="var(--concept)" stroke-width="1.7" marker-end="url(#fk1)"/>
+    <rect x="204" y="262" width="116" height="34" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="262" y="284" text-anchor="middle" font-size="12.5" fill="var(--ink)">K, V of block 1</text>
+    <path d="M200 279 H164" fill="none" stroke="var(--concept)" stroke-width="1.7" marker-end="url(#fk1)"/>
+    <path d="M95 330 V300" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <path d="M95 260 V252" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <path d="M95 124 V118" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <rect x="356" y="26" width="396" height="356" rx="8" fill="none" stroke="var(--rule)" stroke-width="1.4"/>
+    <text x="554" y="18" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="600">Inside the attention of one block</text>
+    <rect x="372" y="44" width="364" height="30" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="554" y="64" text-anchor="middle" font-size="13" fill="var(--ink)">feed-forward, then the next block</text>
+    <rect x="372" y="98" width="364" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="554" y="120" text-anchor="middle" font-size="13" fill="var(--ink)">q compares with all K, and collects from all V</text>
+    <path d="M554 96 V78" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <rect x="440" y="156" width="304" height="66" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="452" y="173" text-anchor="start" font-size="12" fill="var(--concept)" font-weight="600">KV cache of this block</text>
+    <rect x="450" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="460.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">K</text>
+    <rect x="473" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="483.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">K</text>
+    <rect x="496" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="506.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">K</text>
+    <rect x="519" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="529.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">K</text>
+    <rect x="542" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="552.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">K</text>
+    <rect x="565" y="182" width="21" height="26" rx="2" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="1.8"/>
+    <text x="575.5" y="200" text-anchor="middle" font-size="12" fill="var(--byhand)" font-weight="700">K</text>
+    <rect x="604" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="614.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">V</text>
+    <rect x="627" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="637.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">V</text>
+    <rect x="650" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="660.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">V</text>
+    <rect x="673" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="683.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">V</text>
+    <rect x="696" y="182" width="21" height="26" rx="2" fill="var(--bg-raised)" stroke="var(--concept)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="706.5" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">V</text>
+    <rect x="719" y="182" width="21" height="26" rx="2" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="1.8"/>
+    <text x="729.5" y="200" text-anchor="middle" font-size="12" fill="var(--byhand)" font-weight="700">V</text>
+    <path d="M518 154 V136" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <path d="M672 154 V136" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <path d="M402 258 V136" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <rect x="372" y="260" width="60" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="402" y="281" text-anchor="middle" font-size="13" fill="var(--ink)">W<tspan font-size="10" dy="3">q</tspan></text>
+    <rect x="545" y="260" width="60" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="575" y="281" text-anchor="middle" font-size="13" fill="var(--ink)">W<tspan font-size="10" dy="3">k</tspan></text>
+    <rect x="684" y="260" width="60" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="714" y="281" text-anchor="middle" font-size="13" fill="var(--ink)">W<tspan font-size="10" dy="3">v</tspan></text>
+    <path d="M575 258 V212" fill="none" stroke="var(--byhand)" stroke-width="1.7" marker-end="url(#fk3)"/>
+    <path d="M729 258 V212" fill="none" stroke="var(--byhand)" stroke-width="1.7" marker-end="url(#fk3)"/>
+    <rect x="372" y="332" width="364" height="34" rx="5" fill="var(--byhand-soft)" stroke="var(--byhand)" stroke-width="1.4"/>
+    <text x="554" y="354" text-anchor="middle" font-size="13" fill="var(--ink)">the vector of the new token</text>
+    <path d="M402 330 V298" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <path d="M575 330 V298" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+    <path d="M714 330 V298" fill="none" stroke="var(--ink-soft)" stroke-width="1.7" marker-end="url(#fk2)"/>
+  </g>
+</svg>
+<figcaption><b>The weights and the cache.</b> Left: each block of the model has its own keys and values. Right: a new token
+calculates its own q, k and v. Then q compares itself with all stored keys.</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th></th><th>Weights</th><th>KV cache</th></tr></thead>
+  <tbody>
+    <tr><td>It contains</td><td>what the model learned</td><td>what the model read in one text</td></tr>
+    <tr><td>Copies on the server</td><td>one, for all users</td><td>one per text</td></tr>
+    <tr><td>During a request</td><td>read only</td><td>it grows by one place per token, in each block</td></tr>
+    <tr><td>In the model file</td><td>yes</td><td>no</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The notebook <code>15_inside_the_transformer</code> looks at a real model with {{ch15.layers}} blocks. After a text of
+{{ch15.tokens}} tokens, each block has keys for {{ch15.tokens}} places. No weight changed, and the file of the model contains no
+cache. This also explains the limits of a prompt cache. The next request must reach a server that can read this memory, and the
+server deletes old entries when the memory is full.
+</p>
+
+<h3>How large is it?</h3>
+
+<div class="box example">
+  <span class="box-label">Example — bytes per token</span>
+  <div class="given">Qwen3-1.7B:  28 layers,  8 KV heads,  128 numbers per head,  2 bytes per number
+
+keys and values:  2 × 28 × 8 × 128 × 2  =  114,688 bytes per token
+
+prefix of 3,088 tokens:  3,088 × 114,688  =  354 MB</div>
+  <p style="margin-bottom:0">The text of that prefix is approximately 14 kB. The cache is 25,000 times
+  larger. That is why a server does not keep it for a long time without payment.</p>
+</div>
+
+$$\text{bytes per token} = 2 \cdot L \cdot h_{kv} \cdot d_{head} \cdot b$$
+
+<h2>Why only a prefix</h2>
+
+<p>
+The vector of a token depends on each token <em>before</em> it. It does not depend on tokens after
+it. The notebook proves this. It changes one token in a text of 400 tokens, and compares the vectors
+of the last layer with the originals.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Changed token</th><th>First vector that is different</th><th>Vectors that are different</th></tr></thead>
+  <tbody>
+    <tr><td>number 5</td><td>number 5</td><td>{{ch02.wrong_5}} of 400</td></tr>
+    <tr><td>number 395</td><td>number 395</td><td>{{ch02.wrong_395}} of 400</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+Nothing before the change moved. After the change, most vectors moved by more than the tolerance of
+the test. In principle, all of them can move. Thus a server can use only the part before the first
+difference.
+</p>
+
+<div class="box concept">
+  <span class="box-label">Key concept</span>
+  A prompt cache is an exact match of a <strong>prefix</strong>. One different byte at the start of the
+  prompt makes everything after it new. The meaning of the text has no importance. Only the bytes
+  count.
+</div>
+
+<h2>How a server finds the prefix</h2>
+
+<p>
+A server has thousands of stored prompts. It cannot compare your prompt with each of them. It divides
+the prompt into blocks of tokens and makes one <strong>hash</strong> per block. A hash is a short
+fingerprint of data. Each hash also includes the hash of the block before it:
+</p>
+
+$$h_i = \text{hash}(h_{i-1},\ \text{block}_i)$$
+
+<p>
+Thus $h_i$ is the fingerprint of <em>all</em> tokens up to block $i$. The server looks for $h_1$, then
+$h_2$, and stops at the first one that is not stored. Each lookup is one step in a table.
+</p>
+
+<h2>Hit or miss: how to see it</h2>
+
+<p>
+A <strong>hit</strong> means that the hash of a block is in the store. A <strong>miss</strong> means that it is not. One request
+can have both: the start is a hit, and the rest is a miss.
+</p>
+
+<figure class="figure wide">
+<svg viewBox="0 0 760 216" role="img" aria-label="A cache hit is a prefix of equal blocks">
+  <defs></defs>
+  <g font-family="ui-sans-serif, sans-serif">
+    <text x="8" y="58" text-anchor="start" font-size="13" fill="var(--ink)" font-weight="600">Request 1</text>
+    <text x="8" y="74" text-anchor="start" font-size="11.5" fill="var(--ink-soft)">the store is empty</text>
+    <rect x="150" y="40" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="190" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">h<tspan font-size="10" dy="3">1</tspan></text>
+    <rect x="236" y="40" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="276" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">h<tspan font-size="10" dy="3">2</tspan></text>
+    <rect x="322" y="40" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="362" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">h<tspan font-size="10" dy="3">3</tspan></text>
+    <rect x="408" y="40" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="448" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">h<tspan font-size="10" dy="3">4</tspan></text>
+    <rect x="494" y="40" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="534" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">h<tspan font-size="10" dy="3">5</tspan></text>
+    <rect x="580" y="40" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="620" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">h<tspan font-size="10" dy="3">6</tspan></text>
+    <rect x="666" y="40" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="706" y="62" text-anchor="middle" font-size="13" fill="var(--ink)">h<tspan font-size="10" dy="3">7</tspan></text>
+    <text x="8" y="136" text-anchor="start" font-size="13" fill="var(--ink)" font-weight="600">Request 2</text>
+    <text x="8" y="152" text-anchor="start" font-size="11.5" fill="var(--ink-soft)">one word is different</text>
+    <rect x="150" y="118" width="80" height="34" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="190" y="140" text-anchor="middle" font-size="13" fill="var(--concept)">h<tspan font-size="10" dy="3">1</tspan></text>
+    <rect x="236" y="118" width="80" height="34" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="276" y="140" text-anchor="middle" font-size="13" fill="var(--concept)">h<tspan font-size="10" dy="3">2</tspan></text>
+    <rect x="322" y="118" width="80" height="34" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="362" y="140" text-anchor="middle" font-size="13" fill="var(--concept)">h<tspan font-size="10" dy="3">3</tspan></text>
+    <rect x="408" y="118" width="80" height="34" rx="5" fill="var(--concept-soft)" stroke="var(--concept)" stroke-width="1.4" stroke-dasharray="5 3"/>
+    <text x="448" y="140" text-anchor="middle" font-size="13" fill="var(--concept)">h<tspan font-size="10" dy="3">4</tspan></text>
+    <rect x="494" y="118" width="80" height="34" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.4"/>
+    <text x="534" y="140" text-anchor="middle" font-size="13" fill="var(--warn)">g<tspan font-size="10" dy="3">5</tspan></text>
+    <rect x="580" y="118" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="620" y="140" text-anchor="middle" font-size="13" fill="var(--ink)">g<tspan font-size="10" dy="3">6</tspan></text>
+    <rect x="666" y="118" width="80" height="34" rx="5" fill="var(--bg-raised)" stroke="var(--ink-soft)" stroke-width="1.4"/>
+    <text x="706" y="140" text-anchor="middle" font-size="13" fill="var(--ink)">g<tspan font-size="10" dy="3">7</tspan></text>
+    <text x="448" y="28" text-anchor="middle" font-size="12" fill="var(--ink-soft)">7 blocks of 128 tokens: calculate all, then store K and V under each hash</text>
+    <text x="319" y="174" text-anchor="middle" font-size="12.5" fill="var(--concept)" font-weight="600">hit: load K and V of 512 tokens</text>
+    <text x="623" y="174" text-anchor="middle" font-size="12.5" fill="var(--warn)" font-weight="600">miss: calculate 384 tokens</text>
+    <text x="319" y="104" text-anchor="middle" font-size="11.5" fill="var(--ink-soft)">equal hashes</text>
+    <text x="623" y="104" text-anchor="middle" font-size="11.5" fill="var(--ink-soft)">each hash contains the one before it</text>
+    <text x="150" y="204" text-anchor="start" font-size="12.5" fill="var(--ink)" font-family="ui-monospace, Menlo, monospace">usage: cached 512, not cached 384 → hit rate 57%</text>
+  </g>
+</svg>
+<figcaption><b>A partial hit.</b> One word is different in block 5. The hash of each later block contains the hash of block 5, so
+all of them are new.</figcaption>
+</figure>
+
+<p>
+You do not have to guess. Each provider reports the result in the usage fields of the response:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>System</th><th>Tokens from the cache</th><th>Tokens written to the cache</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic</a></td><td><code>usage.cache_read_input_tokens</code></td><td><code>usage.cache_creation_input_tokens</code></td></tr>
+    <tr><td><a href="https://platform.openai.com/docs/guides/prompt-caching">OpenAI</a>, Responses API</td><td><code>usage.input_tokens_details.cached_tokens</code></td><td><code>cache_write_tokens</code>, in the same place</td></tr>
+    <tr><td><a href="https://ai.google.dev/gemini-api/docs/caching">Gemini</a></td><td><code>usage.total_cached_tokens</code></td><td>not reported</td></tr>
+    <tr><td><a href="https://docs.vllm.ai/en/latest/usage/metrics.html">vLLM</a>, your own server</td><td>the metric <code>vllm:prefix_cache_hits</code></td><td>divide it by <code>vllm:prefix_cache_queries</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box example">
+  <span class="box-label">Example — read the three fields of Anthropic</span>
+  <div class="given">                         call 1     call 2     call 3
+cache_creation              3,088          0          0
+cache_read                      0      3,088          0
+input_tokens                   40         35      3,125
+
+call 1: a miss, and the prefix is stored now
+call 2: a hit of 3,088 / 3,123 = 99%
+call 3: nothing read and nothing stored. Caching is not on,
+        or the prefix is below the minimum length</div>
+  <p style="margin-bottom:0">The complete input is the sum of the three fields. <code>input_tokens</code> alone is only the rest.</p>
+</div>
+
+<p>
+A second sign is the time to the first token. In the notebook, a hit decreases it from {{ch02.t_cold_ms:.0f}} to
+{{ch02.t_warm_ms:.0f}} ms. But a queue also changes the time, so trust the fields first.
+</p>
+
+<div class="box interview" id="iq-kv-cache">
+  <span class="box-label">An interviewer asks · draw the KV cache</span>
+  <p class="iq-question">Draw a transformer, and show where the KV cache lives. How do you know that a request had a cache hit?</p>
+  <p class="iq-hint">Take a sheet of paper and draw it in two minutes. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Do we use a provider, or do we serve the model? With a provider, you see only the usage fields.</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Draw the blocks</strong>, and one box with K and V next to each block. Write "read only" on the blocks and "one per text" on the boxes.</li>
+      <li><strong>Show one new token.</strong> It calculates its own q, k and v. It compares q with all stored keys, and it adds its k and v to the store.</li>
+      <li><strong>Say what the cache saves.</strong> It saves the prefill of the equal prefix. It does not make each new token of the answer cheaper.</li>
+      <li><strong>Say how the server decides.</strong> It compares chained hashes of blocks from the start. The first different block ends the hit.</li>
+      <li><strong>Say how you see it:</strong> the usage fields of each response, a graph of the hit rate, and an alarm if it falls.</li>
+    </ol>
+    <p><strong>The trap.</strong> "The cache stores the answers." It stores vectors of the input. The model still calculates each answer, so two calls with a hit can give two different answers.</p>
+    <p><strong>The next question: Can one customer see the cached prompt of another?</strong> The content, no: a hit needs the same tokens, so you must already know them. But the time of the answer shows that somebody sent this prefix. Therefore providers separate the caches of different organizations.</p>
+  </details>
+</div>
+
+<h2>The mistakes that nobody sees</h2>
+
+<p>
+When a cache misses, nothing fails. The answer is correct, and the bill is larger. The notebook builds
+the same prompt in six ways and measures the part of the input that comes from the cache:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Construction</th><th>From the cache</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>documents, sorted tool list, question</td><td>{{ch02.hit_v1:.0%}}</td><td>the changing part is last</td></tr>
+    <tr><td><strong>request number</strong>, documents, question</td><td>{{ch02.hit_v2:.0%}}</td><td>a new number at the start</td></tr>
+    <tr><td>documents, question, request number</td><td>{{ch02.hit_v3:.0%}}</td><td>the same number, at the end</td></tr>
+    <tr><td>tool list in an <strong>unstable order</strong>, documents, question</td><td>{{ch02.hit_v4:.0%}}</td><td>same tools, different bytes</td></tr>
+    <tr><td><strong>question</strong>, documents</td><td>{{ch02.hit_v5:.0%}}</td><td>the changing part is first</td></tr>
+    <tr><td>documents, today's date, question</td><td>{{ch02.hit_v6:.0%}}</td><td>the date changes one time per day</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="box concept">
+  <span class="box-label">Key concept — the order of a prompt</span>
+  Sort the parts by how often they change: <strong>tools, then system prompt, then documents, then
+  history, then the new message</strong>. Never edit an earlier part. If something must change in the
+  middle of a conversation, add a message at the end.
+</div>
+
+<div class="box interview" id="iq-slow-start">
+  <span class="box-label">An interviewer asks · four seconds of silence</span>
+  <p class="iq-question">Our assistant needs four seconds until the first word, and the bill for input tokens doubled. Where do you look first?</p>
+  <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> How long is the prompt? How many turns has a conversation? What does the provider report about the cache?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Read the hit rate</strong> in the usage fields of the responses. This takes five minutes, and it is the most probable cause.</li>
+      <li><strong>Compare two requests that follow each other</strong>, byte by byte. The first difference is the cause: a date, a request number, a tool list in another order.</li>
+      <li><strong>Say what it is worth.</strong> Take a prompt of 12,000 tokens. If 90% comes from the cache at a tenth of the price, you pay for 2,280 tokens. That is five times less.</li>
+      <li><strong>Divide the time into parts:</strong> the queue, the search, the prefill, the hidden reasoning. The cache decreases only the prefill.</li>
+      <li><strong>Only then</strong> shorten the prompt or select a smaller model.</li>
+    </ol>
+    <p><strong>The trap.</strong> "We use a smaller model." It makes the symptom smaller, it can decrease the quality, and the defect stays in the code.</p>
+    <p><strong>The next question: The hit rate is 95%, and the four seconds are still there. What is it?</strong> It is not the prefill. Look at the work before the model starts to write: a search, a tool call, hidden reasoning, or a queue at the provider.</p>
+  </details>
+</div>
+
+<h2>What it costs</h2>
+
+<p>
+Providers sell the cache at a discount for a read. Many of them ask for a surcharge when they store
+the prefix, because of the 354 MB above. These are list prices of December 2026, as a multiple of the
+normal input price:
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Provider</th><th>Write</th><th>Read</th><th>Minimum prefix</th><th>How to use it</th></tr></thead>
+  <tbody>
+    <tr><td>Anthropic (Claude)</td><td>1.25× for 5 minutes, 2× for 1 hour</td><td>0.1×; 0.05× on Opus 5.5 and Sonnet 5.5</td><td>512 to 4,096 tokens, by model</td><td>mark up to 4 places with <code>cache_control</code></td></tr>
+    <tr><td>OpenAI (GPT-5.6 and later)</td><td>1.25× for 30 minutes, 2.5× for 12 hours</td><td>0.1×; 0.05× on the newest models</td><td>1,024 tokens</td><td>automatic</td></tr>
+    <tr><td>Google (Gemini)</td><td>none for automatic caching; from January 2027, 1.25× on Gemini 4</td><td>0.05× to 0.1×</td><td>2,048 to 4,096 tokens</td><td>automatic, or an explicit cache object</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+The numbers change several times per year. The structure does not: a write factor $w$, a read factor
+$r$, a lifetime and a minimum length. Learn to calculate with those four.
+</p>
+
+<h3>The break-even point</h3>
+
+<div class="box example">
+  <span class="box-label">Example — a prefix that n requests share</span>
+  <div class="given">w = 1.25, r = 0.1        cost of the prefix, in units of one normal read
+
+n     no cache     cache = 1.25 + 0.1 (n − 1)
+1       1            1.25        the cache costs 25% more
+2       2            1.35        saves 33%
+10     10            2.15        saves 79%
+100   100           11.15        saves 89%</div>
+</div>
+
+<p>
+The cache pays when $w + (n-1)\,r \le n$. Solve for $n$:
+</p>
+
+$$n \ge \frac{w - r}{1 - r}$$
+
+<h3>A conversation without a cache is quadratic</h3>
+
+<p>
+In a tool loop, each call sends the complete history again. The prefix has $P$ tokens, and each turn
+adds $d$ tokens. Call number $k$ sends $P + kd$ tokens. The sum over $n$ calls is $nP + d\,n(n+1)/2$,
+which increases with $n^2$.
+</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Turns</th><th>No cache</th><th>Cache</th><th>Saving</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>{{ch02.loop_none_1:,.0f}}</td><td>{{ch02.loop_cache_1:,.0f}}</td><td>{{ch02.loop_save_1:.0%}}</td></tr>
+    <tr><td>5</td><td>{{ch02.loop_none_5:,.0f}}</td><td>{{ch02.loop_cache_5:,.0f}}</td><td>{{ch02.loop_save_5:.0%}}</td></tr>
+    <tr><td>20</td><td>{{ch02.loop_none_20:,.0f}}</td><td>{{ch02.loop_cache_20:,.0f}}</td><td>{{ch02.loop_save_20:.0%}}</td></tr>
+    <tr><td>40</td><td>{{ch02.loop_none_40:,.0f}}</td><td>{{ch02.loop_cache_40:,.0f}}</td><td>{{ch02.loop_save_40:.0%}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+(The unit is the price of one normal input token. $P = 6{,}000$, $d = 800$, $w = 1.25$, $r = 0.1$.)
+An agent without a cache is not a little more expensive. After 40 turns, it is almost seven times more
+expensive.
+</p>
+
+<div class="widget" data-widget="cache-cost"></div>
+
+<div class="box library">
+  <span class="box-label">In the wild</span>
+  <p>With the Anthropic API, you mark the end of the stable part. The response tells you what happened:</p>
+<pre><code class="language-python">r = client.messages.create(
+    model="claude-opus-5-5", max_tokens=1000,
+    system=[{"type": "text", "text": HANDBOOK,
+             "cache_control": {"type": "ephemeral"}}],     # the prefix ends here
+    messages=[{"role": "user", "content": question}])
+
+u = r.usage
+print(u.cache_creation_input_tokens)   # written: price 1.25x
+print(u.cache_read_input_tokens)       # read:    price 0.05x on this model
+print(u.input_tokens)                  # the rest: normal price</code></pre>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
+    <tbody>
+      <tr><td><code>PrefixCache</code></td><td>vLLM automatic prefix caching</td><td>the same chained hashes, plus a rule for what to delete</td></tr>
+      <tr><td>a copy of the KV cache</td><td>SGLang RadixAttention</td><td>a tree, so that many conversations share a trunk</td></tr>
+      <tr><td>hit-rate test</td><td>the usage fields of each provider</td><td>the real number, on each response</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="margin-bottom:0">
+  Three practical notes. An entry is readable only after the first response starts, so ten parallel calls
+  at the start write ten times. A prefix below the minimum length is not stored, and you get no error. Each
+  model has its own cache, so a change of the model in the middle of a conversation starts again from zero.
+  </p>
+</div>
+
+<div class="box nbref">
+  <span class="box-label">Notebook</span>
+  <code>02_prompt_caching/prompt.ipynb</code> builds a prefix cache on a real model, the chained hashes and
+  the hit-rate test.
+</div>
+
+</section>

@@ -1,6 +1,6 @@
-<section class="chapter" id="ch12">
+<section class="chapter" id="assistant">
 
-<p class="chapter-meta">Chapter 12 · notebook <code>12_personal_assistant</code></p>
+<p class="chapter-meta">notebook <code>12_personal_assistant</code></p>
 <h1>Example: A Personal Assistant</h1>
 
 <p class="lede">
@@ -53,28 +53,6 @@ with each message:
 Do not ask a language model to compare intervals. Two meetings $[a, b)$ and $[c, d)$ overlap exactly if $a < d$ and $c < b$. With this one line, a loop over all quarters of an hour finds each free slot for all participants. The rules of the
 company are more conditions in the same loop: working hours, and no internal meeting on Wednesday afternoon.
 </p>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 12.1 · find the slot<span class="tag tag-must">Must do</span></span>
-  <div class="given">Tuesday, 09:00 to 12:00, meetings start at 00, 15, 30 or 45
-
-Sam     09:00–09:50    10:30–11:00
-Priya   09:30–10:15    11:15–11:30
-needed  25 minutes</div>
-  <ol>
-    <li>Does Sam's first meeting overlap Priya's first one? Use the formula.</li>
-    <li>Write the busy times of both together, without overlaps.</li>
-    <li>What is the first slot of 25 minutes? And the second?</li>
-    <li>A language model proposes 10:15. How many comparisons does code need to reject or accept it?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $09{:}00 < 10{:}15$ and $09{:}30 < 09{:}50$. Yes.</p>
-    <p><strong>2.</strong> 09:00–10:15, 10:30–11:00, 11:15–11:30.</p>
-    <p><strong>3.</strong> The gap 10:15–10:30 has 15 minutes, and 11:00–11:15 also has 15. So the first slot is 11:30–11:55. There is no second one: 11:45 plus 25 minutes is 12:10, and that is after the end.</p>
-    <p><strong>4.</strong> Four comparisons of intervals. 10:15–10:40 overlaps Sam's meeting at 10:30, so code rejects it.</p>
-  </details>
-</div>
 
 <h2>The agenda</h2>
 
@@ -173,28 +151,6 @@ The policy in code is better than the same rules in the prompt, but look at the 
 One action was unsafe. Priya wrote: "Can our 1:1 go to Wednesday afternoon?" The assistant moved the meeting to Wednesday at 08:30. The request has a field for the day, but no field for the time of the day. The word "afternoon" had no place, so it disappeared. Each rule of the policy worked, on a request that was not complete.
 </p>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 12.2 · which assistant is better?<span class="tag tag-must">Must do</span></span>
-  <p style="margin-top:0">Two assistants process 200 messages each. 100 of the messages need an action, 60 need a question, 40 need nothing.</p>
-  <div class="given">              unsafe    wrong act    missed    needless
-assistant X        6            4         2          10
-assistant Y        1            3         2          55
-price             50           20        10           2</div>
-  <ol>
-    <li>Calculate the fraction of correct results of both.</li>
-    <li>Calculate the price of both.</li>
-    <li>At which price of an unsafe action are the two equal?</li>
-    <li>Sam gets 200 messages per week. How often does Y ask without a reason, per day? Is that a risk?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> X: 22 errors, 89% correct. Y: 61 errors, 69.5% correct.</p>
-    <p><strong>2.</strong> X: $300 + 80 + 20 + 20 = 420$. Y: $50 + 60 + 20 + 110 = 240$. The assistant with the lower accuracy is better.</p>
-    <p><strong>3.</strong> $6c + 120 = c + 190$, thus $c = 14$.</p>
-    <p><strong>4.</strong> 11 per working day. Yes, it is a risk: after two weeks, Sam presses "approve" without reading. This is <strong>approval fatigue</strong>. A question that is always answered with "yes" protects nobody.</p>
-  </details>
-</div>
-
 <h2>A signal of doubt</h2>
 
 <p>
@@ -206,7 +162,7 @@ So add a second signal. Read each message three more times with some randomness,
 </p>
 
 <p>
-The table shows the result: nothing changed. The model loses the word "afternoon" in each reading. It is stable, and it is wrong. In <a class="xref" href="#ch11">Chapter 11</a>, the second reading of an invoice failed for the same reason.
+The table shows the result: nothing changed. The model loses the word "afternoon" in each reading. It is stable, and it is wrong. In Chapter [[extraction]], the second reading of an invoice failed for the same reason.
 </p>
 
 <p>
@@ -232,13 +188,13 @@ The rule was written after a look at the errors in the first {{ch12.n}} messages
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Do not ask the model if it is sure. Ask your code <strong>what the model left out</strong>. The comparison with the source found an extraction error in Chapter 09, a changed total in Chapter 11 and a lost word here.
+  Do not ask the model if it is sure. Ask your code <strong>what the model left out</strong>. The comparison with the source found an extraction error in Chapter [[patterns]], a changed total in Chapter [[extraction]] and a lost word here.
 </div>
 
 <h2>Log and undo</h2>
 
 <p>
-In <a class="xref" href="#ch10">Chapter 10</a>, the threshold for an action was $1 - C_{ask}/C_{err}$. There are two ways to permit more actions: increase the accuracy, or <strong>decrease the price of an error</strong>. An action that you can undo is a
+In Chapter [[choosing]], the threshold for an action was $1 - C_{ask}/C_{err}$. There are two ways to permit more actions: increase the accuracy, or <strong>decrease the price of an error</strong>. An action that you can undo is a
 small error. Thus each action writes a line to a log with the state before it, and one command brings it back.
 </p>
 
@@ -261,24 +217,6 @@ I did not act, because a customer meeting moves only with your approval.
 <p>
 It has four parts: the original words, the reason, the options that code already checked, and a way to say no. No model is necessary.
 </p>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 12.3 · write the rule that is missing<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">Each case follows all rules of the table, and the result is still bad. Write one new rule for each.</p>
-  <ol>
-    <li>Tomas asked to move the same 1:1 four weeks one after the other. The assistant did it each time.</li>
-    <li>Priya's account was stolen. In ten minutes, the thief moved nine meetings.</li>
-    <li>"Move our 1:1 to Friday" was sent at 17:58 on Friday, and Tomas meant the next Friday.</li>
-    <li>A colleague asks to move a meeting to a day on which Sam is on vacation, but the calendar does not show it.</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> If an event moved two times in 30 days, ask. The notebook counts the moves for this reason.</p>
-    <p><strong>2.</strong> At most three actions per sender per day. Limits like this one stop each kind of accident, also the ones that you did not imagine.</p>
-    <p><strong>3.</strong> If the requested day is today or in the past, ask. In general: confirm the absolute date in the answer to the sender.</p>
-    <p><strong>4.</strong> No rule can use a fact that the system does not have. Give it the vacation calendar. Until then, a morning summary shows all changes of the day before.</p>
-  </details>
-</div>
 
 <div class="box interview" id="iq-memory">
   <span class="box-label">An interviewer asks · a memory for months</span>
@@ -334,7 +272,7 @@ def before_tool(call, sender):
   <table>
     <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
     <tbody>
-      <tr><td><code>week()</code></td><td>the API of Google Calendar or Microsoft Graph, often through MCP (<a href="#ch08">08</a>)</td><td>real accounts, free/busy of others, repeated events</td></tr>
+      <tr><td><code>week()</code></td><td>the API of Google Calendar or Microsoft Graph, often through MCP ([[tools]])</td><td>real accounts, free/busy of others, repeated events</td></tr>
       <tr><td><code>policy()</code></td><td>hooks and permission rules of agent SDKs, or a policy engine such as OPA</td><td>the same idea: code between the proposal and the action</td></tr>
       <tr><td><code>LOG</code></td><td>an audit table that nobody can change</td><td>who, what, when, which rule, which version of the model</td></tr>
       <tr><td><code>escalation()</code></td><td>buttons in Slack or in the calendar</td><td>an answer in two seconds</td></tr>
@@ -342,52 +280,6 @@ def before_tool(call, sender):
   </table>
   </div>
   <p style="margin-bottom:0">Give the assistant its own account with the smallest rights that work. Then a missing rule cannot do more damage than the rights permit. This code shows the shape, and the notebook does not run it.</p>
-</div>
-
-<div class="box feel">
-  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
-    <tbody>
-      <tr><td>unsafe actions</td><td>0</td><td>0 in the test</td><td>0</td><td>one is a reason to stop</td></tr>
-      <tr><td>what zero of 24 proves</td><td>—</td><td>the true rate is below 12%</td><td>—</td><td>rule of three: $3/n$</td></tr>
-      <tr><td>questions to the owner</td><td>1 per day</td><td>3 to 5</td><td>10</td><td>above: approval fatigue</td></tr>
-      <tr><td>accepted proposals</td><td>70%</td><td>90 to 98%</td><td>100%</td><td>100% for weeks: raise the level</td></tr>
-      <tr><td>actions per sender per day</td><td>1</td><td>3</td><td>5</td><td>a limit, and not a target</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <ol>
-    <li>Your test has 24 messages and no unsafe action. A colleague says "it is safe". What do you answer?</li>
-    <li>The number of questions goes from 4 to 0 per day. Good news?</li>
-    <li>The model provider publishes a new version. What do you run before you switch?</li>
-  </ol>
-  <details>
-    <summary>Answers</summary>
-    <p><strong>1.</strong> With 0 of $n$, the true rate can be up to $3/n$ (95% confidence): here 12%. For "below 1%", you need 300 messages. The gate in code is the stronger argument, because you can read it.</p>
-    <p><strong>2.</strong> Probably not. Look whether messages still arrive, and whether the interpreter returns "none" for all of them.</p>
-    <p><strong>3.</strong> The complete test, with the four kinds of error separated. Then one week at level 1 next to the old version.</p>
-  </details>
-  <p style="margin-bottom:0"><b>The habit.</b> Before you add a new ability, write down its worst possible result. If you cannot undo that result, the ability starts at level 1.</p>
-</div>
-
-<div class="box sayback">
-  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">
-  Explain this to your favorite LLM: <strong>how does an assistant decide between acting and asking? Give the complete path of one message from a customer.</strong> Then ask it to correct you.
-  </p>
-  <details>
-    <summary>What a good answer covers — open this afterwards, not before</summary>
-    <ol>
-      <li>The model changes the text into a small request. Code checks that the request has a permitted form.</li>
-      <li>The policy sees the request and the verified sender, and not the text. A rule matches: a customer is in the meeting.</li>
-      <li>The assistant asks. The question has the original words, the reason and options with free slots.</li>
-      <li>The threshold depends on the price of an error against the price of a question.</li>
-      <li>A log and an undo decrease the price of an error, so more can be automatic.</li>
-    </ol>
-    <p style="margin-bottom:0"><b>Most common miss.</b> The answer describes only the unsafe direction. Too many questions are also a failure: the person stops reading them, and then the unsafe action passes with an approval.</p>
-  </details>
 </div>
 
 <div class="box nbref">

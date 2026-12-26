@@ -1,5 +1,5 @@
 # %% md
-# Chapter 04: RAG and RAGAS
+# Notebook 04: RAG and RAGAS
 
 A language model knows what was in its training data. It does not know your company
 handbook. **Retrieval-augmented generation** (RAG) finds the correct paragraph and puts it in
@@ -18,7 +18,7 @@ You build:
 The corpus is the handbook of Larkfield Instruments. The company does not exist. Thus the
 model cannot know an answer from training, and each correct answer comes from your retrieval.
 
-Read [Chapter 04 of the book](../book/index.html#/ch04) first.
+Read [the chapter of the book](../book/prompts-and-rag.html#rag) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import json
@@ -221,7 +221,7 @@ print(f"{'complete handbook':<22}{ok:>9.0%}{ref:>9.0%}{n:>11.0f}")
 record("ch04", all_ok=ok, all_ref=ref, all_tok=n)
 # %% md
 Look at the last row before you build a vector database. A small corpus can go into the
-prompt complete, and Chapter 02 makes the repeated tokens cheap. RAG becomes necessary when
+prompt complete, and Notebook 02 makes the repeated tokens cheap. RAG becomes necessary when
 the corpus does not fit, or when the extra text makes the answers worse.
 
 ---
@@ -465,4 +465,4 @@ record("ch04", prec_tested=p_good, badret_prec_tested=p_bad)
 - a fault injection that shows what each metric can and cannot see, and that found
   one broken metric
 
-**Next:** [Chapter 05](../05_hybrid_search_reranking/prompt.ipynb) combines BM25 and vectors.
+**Next:** [Notebook 05](../05_hybrid_search_reranking/prompt.ipynb) combines BM25 and vectors.

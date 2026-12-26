@@ -2,9 +2,9 @@
   "name": "ctxbook-tests",
   "private": true,
   "version": "1.0.0",
-  "description": "Headless tests for the book single-page app",
+  "description": "Headless tests for the pamphlet pages",
   "scripts": {
-    "test": "node spa.test.js"
+    "test": "node spa.test.js prompts-and-rag.html && node spa.test.js agents.html && node spa.test.js context-layer.html && node cover.test.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"

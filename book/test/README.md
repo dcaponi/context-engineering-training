@@ -1,8 +1,9 @@
 # Book tests
 
-`spa.test.js` loads the built `book/index.html` in jsdom and exercises the router,
+`spa.test.js` loads one built pamphlet in jsdom and exercises the router,
 search, chapter navigation, cross-reference handling, mode switching, and widget
-mounting. It exists because the book is a client-side app and nothing else in this
+mounting. `cover.test.js` checks the cover, the links between the pages, and the redirects of old
+links. They exist because each page is a client-side app and nothing else in this
 repository would catch a routing regression.
 
 ```bash

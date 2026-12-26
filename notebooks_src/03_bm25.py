@@ -1,5 +1,5 @@
 # %% md
-# Chapter 03: BM25
+# Notebook 03: BM25
 
 BM25 is a ranking formula from 1994. It has no neural network, no GPU and no training step. It
 is still the baseline that a new retrieval system must beat, and many do not.
@@ -16,7 +16,7 @@ The test is **SciFact**: 5,183 scientific abstracts and 300 claims. Experts deci
 abstracts are relevant to each claim. Thus you can calculate a score, and you do not have to
 look at ten results and nod.
 
-Read [Chapter 03 of the book](../book/index.html#/ch03) first.
+Read [the chapter of the book](../book/prompts-and-rag.html#bm25) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import math
@@ -138,7 +138,7 @@ class BM25:
         return top[np.argsort(-s[top], kind="stable")]
 
 
-# Exercise 03.1 of the book, as a test
+# A small case that you can check on paper
 toy = BM25(["cat sat mat", "dog sat log", "cat cat dog cat"], tokenizer=str.split)
 print("toy scores for 'cat':", np.round(toy.scores("cat"), 3))
 assert np.allclose(toy.scores("cat"), [0.490, 0, 0.708], atol=1e-3)
@@ -329,5 +329,5 @@ print("(k1 + 1) multiplies each score by the same number. Thus it never changes 
 - an ablation that shows which part of the formula does the work
 - a list of failures that no parameter can correct: the words are different
 
-**Next:** [Chapter 04](../04_rag_and_ragas/prompt.ipynb) searches by meaning, and then gives
+**Next:** [Notebook 04](../04_rag_and_ragas/prompt.ipynb) searches by meaning, and then gives
 the result to a language model.

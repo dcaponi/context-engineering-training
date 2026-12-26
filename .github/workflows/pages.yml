@@ -1,4 +1,4 @@
-name: Deploy book to GitHub Pages
+name: Deploy the pamphlets to GitHub Pages
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
           python-version: '3.13'
 
       # build.py is standard-library only, so there is nothing to install
-      - name: Build the book
+      - name: Build the pages
         run: python3 book/build.py
 
       - name: Fail if any cross-reference is dangling
@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Test the single-page app
+      - name: Test the pages
         working-directory: book/test
         run: |
           npm install --no-fund --no-audit
@@ -49,7 +49,7 @@ jobs:
       - name: Prepare the artifact
         run: |
           mkdir -p _site
-          cp -R book/index.html book/vendor _site/
+          cp -R book/*.html book/vendor _site/
           # GitHub Pages runs Jekyll by default, which would skip our _ prefixed
           # paths and rewrite things we do not want rewritten
           touch _site/.nojekyll

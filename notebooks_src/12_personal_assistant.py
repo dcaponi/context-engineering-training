@@ -1,5 +1,5 @@
 # %% md
-# Chapter 12: A Personal Assistant
+# Notebook 12: A Personal Assistant
 
 The assistant reads messages for Sam Okafor, who leads a team at Larkfield. It moves meetings,
 writes the agenda for the day, and prepares answers. The difficult part is not to act. The
@@ -14,7 +14,7 @@ You build:
 - a test with 24 messages, which counts unsafe actions and unnecessary questions
 - a log, an undo and a good question
 
-All parts come from the earlier chapters. Read [Chapter 12 of the book](../book/index.html#/ch12)
+All parts come from the earlier chapters. Read [the chapter of the book](../book/agents.html#assistant)
 first.
 # %%
 import sys; sys.path.insert(0, "..")
@@ -521,5 +521,5 @@ for c in (1, 10, 50, 500):
 - a test that separates an unsafe action from an unnecessary question
 - a log with an undo, and a question that Sam can answer with one letter
 
-**Next:** [Chapter 13](../13_the_context_layer/prompt.ipynb) keeps the facts correct that all these
+**Next:** [Notebook 13](../13_the_context_layer/prompt.ipynb) keeps the facts correct that all these
 systems depend on.

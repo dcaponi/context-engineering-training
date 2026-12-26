@@ -1,5 +1,5 @@
 # %% md
-# Chapter 11: Document Extraction
+# Notebook 11: Document Extraction
 
 Suppliers send invoices as PDF files. Each supplier has a different layout. Larkfield wants
 the data in a table, and it wants to pay only the correct ones. This is a complete project,
@@ -16,7 +16,7 @@ You build:
 
 The files are 48 synthetic invoices in four layouts, so the correct answer is known. Some of
 them contain a deliberate error of the supplier. Read
-[Chapter 11 of the book](../book/index.html#/ch11) first.
+[the chapter of the book](../book/agents.html#extraction) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import json
@@ -398,5 +398,5 @@ for i in wrong_pay: print("   paid by mistake:", truth[i]["id"], {k: (C[i][k], t
 - a coverage and precision table, which is what a finance team really asks for
 - a payment decision where the model only reads, and code decides
 
-**Next:** [Chapter 12](../12_personal_assistant/prompt.ipynb) builds an assistant that changes
+**Next:** [Notebook 12](../12_personal_assistant/prompt.ipynb) builds an assistant that changes
 things, and must know when to stop and ask.

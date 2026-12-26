@@ -13,7 +13,7 @@ data/invoices/
 
 # The tablet edition: `uv run book/tablet.py`
 dist/
-book/.tablet.html
+book/.tablet-*.html
 
 # The game data: `make lab` makes it again. The small Parquet files stay in git.
 lab/data/*

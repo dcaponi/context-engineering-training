@@ -1,5 +1,5 @@
 # %% md
-# Chapter 02: Prompt Caching
+# Notebook 02: Prompt Caching
 
 An agent sends the same instructions, the same tools and the same history with each request.
 Without a cache, the model reads all of it again each time. In this notebook you build the
@@ -13,7 +13,7 @@ You build:
 - a cost model with the prices of real providers
 - a detector for the small mistakes that make a cache useless
 
-Read [Chapter 02 of the book](../book/index.html#/ch02) first.
+Read [the chapter of the book](../book/prompts-and-rag.html#caching) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import copy
@@ -328,5 +328,5 @@ assert break_even(1.25, .1) == 2 and break_even(2.0, .1) == 3
 - a list of silent mistakes, and a hit-rate measurement that finds them
 - the break-even point for a cache write
 
-**Next:** [Chapter 03](../03_bm25/prompt.ipynb) starts the retrieval cluster. A cache makes a
+**Next:** [Notebook 03](../03_bm25/prompt.ipynb) starts the retrieval cluster. A cache makes a
 long context cheap. Retrieval makes it short.

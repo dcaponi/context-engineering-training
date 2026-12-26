@@ -2,7 +2,7 @@
 """Make an empty workshop for the AI that builds your product.
 
     uv run lab/kit.py a ~/my-ask             # project a, b or c, and a new folder
-    uv run lab/kit.py a ~/my-ask --short     # project a with the short brief, for the experiment of Chapter 14
+    uv run lab/kit.py a ~/my-ask --short     # project a with the short brief, for the experiment of notebook 14
 
 The folder gets the brief, the materials and the known cases. It does not get lab/referee/, which
 contains the hidden cases. So start your AI in the new folder, and not in this repository.

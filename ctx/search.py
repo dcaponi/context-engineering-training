@@ -1,4 +1,4 @@
-"""BM25 and the retrieval metrics. Chapter 03 builds each of these by hand."""
+"""BM25 and the retrieval metrics. Notebook 03 builds each of these by hand."""
 
 from __future__ import annotations
 

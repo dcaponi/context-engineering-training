@@ -1,4 +1,4 @@
-"""The data warehouse of Larkfield, for Chapter 13: three tables with difficult names.
+"""The data warehouse of Larkfield, for Notebook 13: three tables with difficult names.
 
 The table names and codes are deliberately unclear, as in a real company. The facts that make
 them clear are in ENTRIES, and in the head of an experienced colleague. `gold` calculates the

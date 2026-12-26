@@ -355,7 +355,7 @@ window.BookWidgets = (function () {
   }
   function check(name, label, value) { return { name: name, label: label, type: 'check', value: value }; }
 
-  /* -- chapter 01: how much of a score is noise -------------------------- */
+  /* -- how much of a score is noise -------------------------- */
   REGISTRY['eval-noise'] = function (el) {
     function se(v) { return Math.sqrt(v.p * (1 - v.p) / v.n); }
     build(el, {
@@ -377,7 +377,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 02: cost of an agent loop --------------------------------- */
+  /* -- cost of an agent loop --------------------------------- */
   REGISTRY['cache-cost'] = function (el) {
     function none(v, n) { return n * v.P + v.d * n * (n + 1) / 2; }
     function hit(v, n) {
@@ -407,7 +407,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 03: saturation and length --------------------------------- */
+  /* -- saturation and length --------------------------------- */
   REGISTRY['bm25-saturation'] = function (el) {
     function part(tf, k1, b, ratio) { return tf * (k1 + 1) / (tf + k1 * (1 - b + b * ratio)); }
     build(el, {
@@ -430,7 +430,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 04: context precision -------------------------------------- */
+  /* -- context precision -------------------------------------- */
   REGISTRY['context-precision'] = function (el) {
     build(el, {
       title: 'Context precision: the same chunks, in a different order',
@@ -451,7 +451,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 05: reciprocal rank fusion --------------------------------- */
+  /* -- reciprocal rank fusion --------------------------------- */
   REGISTRY['rrf'] = function (el) {
     build(el, {
       title: 'Reciprocal rank fusion of two lists',
@@ -470,26 +470,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 06: the DPO loss ------------------------------------------- */
-  REGISTRY['dpo'] = function (el) {
-    var sig = function (x) { return 1 / (1 + Math.exp(-x)); };
-    build(el, {
-      title: 'The DPO loss, and how hard it pushes',
-      height: 220, xrange: [-40, 40], yrange: [0, 4],
-      controls: [range('m', 'margin gained over the reference', -40, 40, 1, 0), range('beta', 'β', 0.02, 0.5, 0.02, 0.1, function (x) { return x.toFixed(2); })],
-      draw: function (g, v) {
-        g.axes({ xticks: 8, yticks: 4, xdec: 0, xlabel: 'margin (nats)' });
-        var f = function (m) { return -Math.log(sig(v.beta * m)); };
-        g.curve(f, g.p.accent, 2.5); g.dot(v.m, f(v.m), g.p.warn, 5);
-      },
-      readout: function (v) {
-        return 'loss = −ln σ(' + v.beta.toFixed(2) + ' × ' + v.m + ') = <b>' + (-Math.log(sig(v.beta * v.m))).toFixed(3) + '</b>   push = σ(−βm) = <b>' + sig(-v.beta * v.m).toFixed(3) + '</b>\n' +
-          (v.m === 0 ? 'At the start, the model is the reference. The loss is ln 2 = 0.693 for each pair.' : v.m > 0 ? 'The model already prefers the better answer. Each further step pushes less.' : 'The model prefers the worse answer. This pair pushes hard.');
-      }
-    });
-  };
-
-  /* -- chapter 07: memory for training ------------------------------------ */
+  /* -- memory for training ------------------------------------ */
   REGISTRY['qlora-memory'] = function (el) {
     function parts(v) {
       var P = v.n * 1e9, a = P * v.share / 100;
@@ -512,7 +493,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 08: what the tool list costs ------------------------------- */
+  /* -- what the tool list costs ------------------------------- */
   REGISTRY['tool-cost'] = function (el) {
     function tok(v) { return v.turns * (v.tools * v.size + 500) + 400 * v.turns * (v.turns - 1) / 2; }
     build(el, {
@@ -532,7 +513,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 09: compounding errors -------------------------------------- */
+  /* -- compounding errors -------------------------------------- */
   REGISTRY['chain-success'] = function (el) {
     var f = function (p, c, n) { return Math.pow(p + (1 - p) * c * p, n); };
     build(el, {
@@ -554,7 +535,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 10: act or ask ----------------------------------------------- */
+  /* -- act or ask ----------------------------------------------- */
   REGISTRY['act-or-ask'] = function (el) {
     build(el, {
       title: 'Act, or ask a person?',
@@ -600,7 +581,7 @@ window.BookWidgets = (function () {
     }
   };
 
-  /* -- chapter 13: one question, sixteen answers. The values are SQL results from ctx/warehouse.py -- */
+  /* -- one question, sixteen answers. The values are SQL results from ctx/warehouse.py -- */
   REGISTRY['one-number'] = function (el) {
     var V = { '0000': 192582000, '0001': 189990500, '0010': 183048500, '0011': 177659500, '0100': 166638000, '0101': 165419500, '0110': 157104500, '0111': 153088500,
               '1000': 1925820, '1001': 1899905, '1010': 1830485, '1011': 1776595, '1100': 1666380, '1101': 1654195, '1110': 1571045, '1111': 1530885 };
@@ -623,7 +604,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 11: what does a review rule cost ----------------------------- */
+  /* -- what does a review rule cost ----------------------------- */
   REGISTRY['review-queue'] = function (el) {
     function cost(v) {
       var bad = 1000 * v.err, slip = bad * (1 - v.catch), queue = bad * v.catch + (1000 - bad) * v.fa;
@@ -646,7 +627,7 @@ window.BookWidgets = (function () {
     });
   };
 
-  /* -- chapter 12: the policy ------------------------------------------------ */
+  /* -- the policy ------------------------------------------------ */
   REGISTRY['policy'] = function (el) {
     function why(v) {
       if (!v.known) return 'the sender is not a known person';

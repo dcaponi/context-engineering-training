@@ -1,6 +1,6 @@
 """The systems of Larkfield Instruments: products, customers, orders, prices, shipping.
 
-Chapters 08 and 09 give these functions to a model as tools. All of the rules come from the
+Notebooks 08 and 09 give these functions to a model as tools. All of the rules come from the
 pages in data/handbook. `quote` is the correct answer that the chapters compare with.
 """
 
@@ -189,7 +189,7 @@ def reset():
     RETURNS.clear()
 
 
-# -- order emails with a known correct quote (Chapter 09) -----------------------------------
+# -- order emails with a known correct quote (Notebook 09) -----------------------------------
 
 SPOKEN = {"KX-110": ["KX-110 spectrometer", "KX-110"], "KX-220": ["KX-220 spectrometer", "KX-220"],
           "PH-9": ["PH-9 meter", "PH-9 pH meter"], "TR-3": ["TR-3 centrifuge", "TR-3"],

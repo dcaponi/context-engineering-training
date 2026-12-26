@@ -1,0 +1,197 @@
+<section class="chapter" id="round-design">
+
+<p class="chapter-meta">20 short questions and two cases</p>
+<h1>The System Design Round</h1>
+
+<p class="lede">
+In this round, you draw a system and defend it. The interviewer wants to see limits, failures and costs. A drawing with only boxes and arrows is not sufficient.
+</p>
+
+<p>
+First read a question, and say your answer aloud. Then open it. Two or three sentences are sufficient for a short question. If the interviewer wants more, they ask.
+</p>
+
+<p>
+The questions are typical ones. We collected the themes from public preparation guides (see the <a href="#reference">sources</a>), and not from the companies themselves. The answers are our own.
+</p>
+
+<h2>Architecture</h2>
+
+<details class="quick">
+  <summary>What is the difference between a workflow and an agent?</summary>
+  <p>In a workflow, your code selects the next step. In an agent, the model selects it. A workflow is cheaper, and you can test each step alone. Use an agent only if you cannot write the steps down before the start ([[patterns]]).</p>
+</details>
+
+<details class="quick">
+  <summary>What occurs in a tool call?</summary>
+  <p>You send the model a list of tools with names, descriptions and schemas. The model writes text in a fixed format: the name of a tool and its arguments. Your program checks this text, runs the function, and sends the result back.</p>
+  <p>The model never runs anything. So your program is the place for each permission ([[tools]]).</p>
+</details>
+
+<details class="quick">
+  <summary>Function calling or MCP: when do you use which one?</summary>
+  <p>Function calling is how a model asks for a tool. MCP is a standard for how an application finds and calls tools of another program. For three functions in your own application, you do not need MCP.</p>
+  <p>Use it when several applications need the same tools, or when another team owns them ([[tools]]).</p>
+</details>
+
+<details class="quick">
+  <summary>One agent or several agents?</summary>
+  <p>Start with one. Several agents help if the parts are independent and each one reads much text, for example a search in ten sources. They cost more tokens, and each handover loses details.</p>
+  <p>Do not divide by job title. Divide by what each part must know ([[patterns]]).</p>
+</details>
+
+<details class="quick">
+  <summary>Do you use a framework?</summary>
+  <p>Say what you get from it: saved states, retries, traces, a person in the loop. If the project needs two of these, use one. If it needs a loop with four tools, write the loop. It is about 40 lines, and you can read each error.</p>
+</details>
+
+<details class="quick">
+  <summary>When should you not build an agent?</summary>
+  <p>If a query, a rule or a scheduled script solves the problem. If nobody can check the result. If one error is more expensive than the work that the agent saves. A good engineer says this in the first meeting ([[choosing]]).</p>
+</details>
+
+<h2>Failures and safety</h2>
+
+<details class="quick">
+  <summary>A tool returns an error or nonsense. What does the agent do?</summary>
+  <p>Your code checks the result before the model reads it. Then it returns a message that helps: what is wrong, and what is possible. Retry a timeout two times with a longer pause. Do not retry a permission error.</p>
+  <p>After the limit, the agent tells the user what it could not do.</p>
+</details>
+
+<details class="quick">
+  <summary>The agent calls the same tool again and again. Why?</summary>
+  <p>Usually the result does not say anything new. "Error" is not information, so the model tries again. Write a better message. In code, stop after two equal calls, and set a limit for steps, tokens and time.</p>
+</details>
+
+<details class="quick">
+  <summary>An agent sent the same email two times. How do you prevent it?</summary>
+  <p>The network failed after the first send, and the program tried again. Give each action its own key, and store it before the action. The second call with the same key does nothing. This is called idempotency, and each action with an effect needs it.</p>
+</details>
+
+<details class="quick">
+  <summary>Your agent can work without a person. How do you make this safe?</summary>
+  <p>Give it few rights, for a short time, and only for its task. Sort the actions: read, change with undo, change without undo. The last group always needs a person. Add a budget and a stop switch. Write each action into a log ([[assistant]]).</p>
+</details>
+
+<details class="quick">
+  <summary>How do you stop a prompt injection?</summary>
+  <p>You cannot stop it completely with a prompt. So assume that it succeeds. An agent that reads text from strangers must not also have private data and a way to send it out. Remove one of the three, or put a person before the last step ([[tools]]).</p>
+</details>
+
+<details class="quick">
+  <summary>The user closes the browser during a run of 20 minutes. What occurs?</summary>
+  <p>The run must not depend on the connection. Put it into a queue, save the state after each step, and let the page only show this state. If the server restarts, the run continues from the last saved step.</p>
+</details>
+
+<details class="quick">
+  <summary>The provider has an outage, or it limits your requests. What is your plan?</summary>
+  <p>Retry with a pause that grows, plus a random part. Put urgent requests before batch work. Prepare a second model, and test your prompts on it before the outage. For some functions, a clear message is better than a weak answer.</p>
+</details>
+
+<h2>Quality, cost and operation</h2>
+
+<details class="quick">
+  <summary>How do you evaluate an agent, compared with one model call?</summary>
+  <p>Look at three things. The result: is the final state correct? The path: did it use forbidden or useless steps? The price: tokens, time and steps. Run each case several times, because the same agent can succeed and fail on the same case ([[patterns]]).</p>
+</details>
+
+<details class="quick">
+  <summary>What do you log, what is an alarm, and what is on the dashboard?</summary>
+  <p>Log each step: model, prompt version, tool, arguments, tokens, time. An alarm is for something that needs a person now: an unsafe action, the budget, many errors. The dashboard shows trends: success, price per task, questions to people, cache hits.</p>
+</details>
+
+<details class="quick">
+  <summary>Users say that "the model is getting worse". How do you find out?</summary>
+  <p>Run your fixed test set again. If the score is the same, the users changed, and not the model: new topics, longer inputs. If it fell, compare the versions: model, prompt, tools, documents.</p>
+  <p>Without a fixed test set, you cannot answer this question. That is the real lesson.</p>
+</details>
+
+<details class="quick">
+  <summary>Hosted model or your own server?</summary>
+  <p>Take a hosted model first. Three reasons justify your own server: data must not leave the building, you need your own tuned model, or the GPUs work most of the day. A GPU that waits costs the same as a GPU that works. Add the salary of the people who keep it alive.</p>
+</details>
+
+<details class="quick">
+  <summary>How do you make an A/B test of two agents?</summary>
+  <p>Give each user one version, and keep it. Select one main number before the start, for example tasks without a later correction. Add limits for the price and the unsafe actions. Then calculate how many tasks you need ([[prompts]]).</p>
+</details>
+
+<details class="quick">
+  <summary>Many customers use one system. How do you separate them?</summary>
+  <p>The identity comes from the login, and never from the text. Each search, tool and cache gets this identity from your code. Test it: a user of customer A asks for a document of customer B, in each release. Set a limit for each customer, so that one cannot use the capacity of all.</p>
+</details>
+
+<details class="quick">
+  <summary>How do you decrease the price of an agent by half?</summary>
+  <p>Read where the tokens go. Usually it is the repeated history. So cache the prefix, shorten the results of the tools, and remove tools that nobody uses. Then send the easy steps to a smaller model. Measure the price per solved task, and not per call ([[caching]], [[choosing]]).</p>
+</details>
+
+<h2>Two cases</h2>
+
+<p>
+You have 40 minutes in a real interview. Use the first five for questions. Do the calculation before the drawing. The largest design case is in Chapter [[choosing]]: <a href="#iq-design">an assistant for 2,000 employees</a>.
+</p>
+
+<div class="box interview" id="iq-claims">
+  <span class="box-label">A case · claims of an insurer</span>
+  <p class="iq-question">Design an agent that processes insurance claims: 5,000 per day, with photos, forms and emails. The budget is 40 cents per claim. How do you build it, and how do you control the cost?</p>
+  <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> How long does a person need today? Which claims are simple? Who is responsible for a wrong payment? Is a decision without a person permitted by law?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Calculate first.</strong> 5,000 claims at 40 cents are 2,000 dollars per day. With an input price of 4 dollars per million tokens, 40 cents are 100,000 tokens. One reading of 10,000 tokens is cheap. A free loop of 30 steps is not.</li>
+      <li><strong>Draw a workflow, and not a free agent:</strong> receive, extract, check the policy, find signs of fraud, propose, decide. The order is known, so code controls it.</li>
+      <li><strong>Let code decide the rules.</strong> Coverage, limits and dates are comparisons. The model reads the documents and explains.</li>
+      <li><strong>Divide by risk.</strong> Small and complete claims go through. All others go to a person, with a prepared summary. Start with 0% automatic, and increase it slowly.</li>
+      <li><strong>Limit each claim:</strong> at most 12 calls and 60,000 tokens. At the limit, a person gets the claim, with everything that is already known.</li>
+      <li><strong>Measure:</strong> correct payments, share without a person, cents per claim, and complaints. Read a random sample of the automatic claims each week.</li>
+    </ol>
+    <p><strong>The trap.</strong> You draw five agents with names such as "fraud agent" and "policy agent". The interviewer asks what they say to each other, and why a function call is not sufficient.</p>
+    <p><strong>The next question: One claim in a hundred needs 20 dollars of tokens. What do you do?</strong> The limit stops it. Then read ten of them. Probably one kind of document, such as a report of 300 pages, goes into each call again. Extract from it one time, and send only the result.</p>
+  </details>
+</div>
+
+<div class="box interview" id="iq-scale">
+  <span class="box-label">A case · from prototype to product</span>
+  <p class="iq-question">The prototype answers 200 questions per day. In six months, it must answer ten million per month. What changes?</p>
+  <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
+  <details>
+    <summary>The discussion</summary>
+    <p><strong>Ask first.</strong> Is the load equal over the day? What is the limit for the time? What does one wrong answer cost? What is the budget per month?</p>
+    <p><strong>A strong answer.</strong></p>
+    <ol>
+      <li><strong>Calculate the load.</strong> Ten million per month are about four per second on average. With a peak of five times the average, plan for 20 per second. This is normal for a web server, and large for a model.</li>
+      <li><strong>Calculate the tokens.</strong> 20 requests per second with 4,000 input tokens are 4.8 million tokens per minute. Ask the provider for this limit today, because it can take weeks.</li>
+      <li><strong>Calculate the bill.</strong> 4,000 input tokens and 300 output tokens cost 2.2 cents at 4 and 20 dollars per million. For ten million questions, that is 220,000 dollars per month.</li>
+      <li><strong>Decrease the bill in this order.</strong> Cache the prefix, answer repeated questions from a store, send easy questions to a small model, and shorten the context.</li>
+      <li><strong>Prepare for failures:</strong> queues, limits per customer, a second model, and a message for the time without a model.</li>
+      <li><strong>Release in steps:</strong> 1%, 10%, 50%, 100%. At each step, look at the quality, and not only at the errors of the server.</li>
+    </ol>
+    <p><strong>The trap.</strong> You talk only about servers. The first real problem is usually the quality: with 1,500 times more questions, you meet all the rare cases.</p>
+    <p><strong>The next question: What do you build first?</strong> The test set and the traces, from the 200 questions per day that you already have. Without them, you cannot see if a cheaper model is good enough.</p>
+  </details>
+</div>
+
+<h2>Numbers to know</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Number</th><th>Typical value</th><th>Use it for</th></tr></thead>
+  <tbody>
+    <tr><td>success of one step</td><td>0.95 to 0.99</td><td>ten steps with 0.95 give 60%</td></tr>
+    <tr><td>calls of a workflow</td><td>2 to 6</td><td>known before the start</td></tr>
+    <tr><td>calls of an agent</td><td>5 to 30</td><td>set a limit in code</td></tr>
+    <tr><td>input tokens, agent against one call</td><td>4 to 10 times</td><td>each step reads the history again</td></tr>
+    <tr><td>definition of one tool</td><td>100 to 300 tokens</td><td>50 tools are 10,000 tokens in each call</td></tr>
+    <tr><td>tools per agent</td><td>5 to 20</td><td>above 50, load them when necessary</td></tr>
+    <tr><td>zero errors in n tests</td><td>the true rate can be 3/n</td><td>0 of 300 proves only "below 1%"</td></tr>
+    <tr><td>accuracy per field</td><td>0.97 to 0.995</td><td>nine fields with 0.99 give 91% complete documents</td></tr>
+    <tr><td>one minute of a person</td><td>about 0.75 dollars</td><td>usually the largest cost in the calculation</td></tr>
+    <tr><td>questions to the owner per day</td><td>3 to 5</td><td>above 10, people approve without reading</td></tr>
+  </tbody>
+</table>
+</div>
+
+</section>

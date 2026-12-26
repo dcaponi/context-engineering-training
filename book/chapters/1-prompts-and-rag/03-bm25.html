@@ -1,6 +1,6 @@
-<section class="chapter" id="ch03">
+<section class="chapter" id="bm25">
 
-<p class="chapter-meta">Chapter 03 · notebook <code>03_bm25</code></p>
+<p class="chapter-meta">notebook <code>03_bm25</code></p>
 <h1>BM25: Search by Words</h1>
 
 <p class="lede">
@@ -98,32 +98,6 @@ $$\text{score}(q, d) = \sum_{w \in q} \text{idf}(w)\cdot\frac{f\,(k_1 + 1)}{f + 
   is not in the document adds zero.
 </div>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 03.1 · three tiny documents<span class="tag tag-must">Must do</span></span>
-  <div class="given">d1:  cat sat mat
-d2:  dog sat log
-d3:  cat cat dog cat
-
-query: cat      k₁ = 1.2      b = 0.75</div>
-  <ol>
-    <li>Calculate $N$, $n$ and the IDF of "cat". Calculate the average length.</li>
-    <li>Calculate the length factor $1 - b + b\,|d|/\text{avg}$ for d1 and d3.</li>
-    <li>Calculate the scores of all three documents.</li>
-    <li>d3 has the word three times. Why is its score not three times the score of d1?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $N = 3$, $n = 2$. IDF $= \ln(1 + 1.5/2.5) = \ln 1.6 = 0.470$. The average length is
-    $(3 + 3 + 4)/3 = 3.333$.</p>
-    <p><strong>2.</strong> d1: $0.25 + 0.75 \times 3/3.333 = 0.925$. d3: $0.25 + 0.75 \times 4/3.333 = 1.150$.</p>
-    <p><strong>3.</strong> d1: $0.470 \times \frac{1 \times 2.2}{1 + 1.2 \times 0.925} = 0.470 \times 1.043 =
-    0.490$. d2: 0, because it does not contain the word. d3: $0.470 \times \frac{3 \times 2.2}{3 + 1.2 \times
-    1.150} = 0.470 \times 1.507 = 0.708$. The notebook uses these values as a test of your code.</p>
-    <p><strong>4.</strong> Two causes. Saturation decreases the value of the second and third occurrence. And d3
-    is longer than the average, so each occurrence counts a little less.</p>
-  </details>
-</div>
-
 <h2>The inverted index</h2>
 
 <p>
@@ -201,27 +175,8 @@ ranking. There are three usual metrics:
 <p>
 Which one is important? If a person reads the list, use nDCG or MRR. If the list goes to a second step that
 reads all of it, use recall. A reranker can move a document up, but it cannot find a document that is not in
-the list. <a class="xref" href="#ch05">Chapter 05</a> depends on this sentence.
+the list. Chapter [[hybrid]] depends on this sentence.
 </p>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 03.2 · score a ranking<span class="tag tag-must">Must do</span></span>
-  <p style="margin-top:0">A query has 3 relevant documents. Your system returns five documents. Those at rank 2
-  and at rank 4 are relevant.</p>
-  <ol>
-    <li>Calculate recall@5 and the reciprocal rank.</li>
-    <li>Calculate nDCG@5. Use $1/\log_2 2 = 1$, $1/\log_2 3 = 0.631$, $1/\log_2 4 = 0.5$, $1/\log_2 5 = 0.431$.</li>
-    <li>You move the document from rank 4 to rank 1. Which of the three metrics change?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> recall@5 $= 2/3 = 0.667$. Reciprocal rank $= 1/2 = 0.5$.</p>
-    <p><strong>2.</strong> The sum is $0.631 + 0.431 = 1.062$. The best sum has relevant documents at ranks 1, 2
-    and 3: $1 + 0.631 + 0.5 = 2.131$. Thus nDCG@5 $= 0.498$.</p>
-    <p><strong>3.</strong> The reciprocal rank becomes 1. The documents are now at ranks 1 and 3, so nDCG
-    becomes $1.5/2.131 = 0.704$. Recall does not change, because the set is the same.</p>
-  </details>
-</div>
 
 <h2>The result, and what each part is worth</h2>
 
@@ -269,7 +224,7 @@ correct this.
 </p>
 
 <p>
-This is the <strong>vocabulary gap</strong>. <a class="xref" href="#ch04">Chapter 04</a> closes it with
+This is the <strong>vocabulary gap</strong>. Chapter [[rag]] closes it with
 vectors that represent the meaning. But the strength of BM25 comes from the same property. If a user types
 the error code <code>E-4412</code>, they want exactly that string, and not one with a similar meaning.
 </p>
@@ -279,28 +234,6 @@ the error code <code>E-4412</code>, they want exactly that string, and not one w
   BM25 fails when the <strong>words are different and the meaning is the same</strong>. Vectors fail when the
   <strong>meaning is similar and the words must be exact</strong>: codes, names, part numbers, versions.
   These failures are independent, and that is why the combination is so strong.
-</div>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 03.3 · the IDF at three scales<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">A collection has 1,000,000 documents.</p>
-  <ol>
-    <li>Calculate the IDF of a word in 10 documents, in 500,000 documents, and in 990,000 documents.</li>
-    <li>A query has one word of the first kind and one of the second. Document A contains only the rare word, one
-    time. Document B contains only the frequent word, 50 times. Both have average length, and $k_1 = 1.2$. Which one
-    is first?</li>
-    <li>Is it necessary to remove stop words?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $\ln(1 + 999990.5/10.5) = \ln 95238 = 11.46$. Then $\ln(1 + 1) = 0.693$. Then $\ln(1 +
-    10000.5/990000.5) = 0.010$.</p>
-    <p><strong>2.</strong> A: $11.46 \times 1 = 11.46$. B: $0.693 \times \frac{50 \times 2.2}{51.2} = 0.693 \times
-    2.148 = 1.49$. Document A wins easily. Because of the saturation, B can never get more than $0.693 \times 2.2 =
-    1.52$.</p>
-    <p><strong>3.</strong> For the ranking, almost never: the IDF already gives them a weight near zero. For the
-    speed, it helps, because their posting lists are the longest.</p>
-  </details>
 </div>
 
 <div class="box interview" id="iq-error-codes">
@@ -313,9 +246,9 @@ the error code <code>E-4412</code>, they want exactly that string, and not one w
     <p><strong>A strong answer.</strong></p>
     <ol>
       <li><strong>Not yet.</strong> Take 50 failed queries from the log, and sort them: codes, names, ordinary sentences.</li>
-      <li><strong>Run BM25 on them.</strong> In <a href="#ch05">Chapter 05</a>, BM25 finds the correct sentence for {{ch05.codes_bm25}} of {{ch05.codes}} codes. The dense search finds {{ch05.codes_dense}}.</li>
+      <li><strong>Run BM25 on them.</strong> In Chapter [[hybrid]], BM25 finds the correct sentence for {{ch05.codes_bm25}} of {{ch05.codes}} codes. The dense search finds {{ch05.codes_dense}}.</li>
       <li><strong>Look at the tokenizer.</strong> If it cuts <code>E-4412</code> into <code>e</code> and <code>4412</code>, the index cannot see the complete code.</li>
-      <li><strong>Keep both searches.</strong> Codes need equal words. Sentences need equal meaning. <a href="#ch05">Chapter 05</a> combines the two lists.</li>
+      <li><strong>Keep both searches.</strong> Codes need equal words. Sentences need equal meaning. Chapter [[hybrid]] combines the two lists.</li>
       <li><strong>Use a shortcut.</strong> If the query is a known code, open its page directly. No ranking is necessary.</li>
     </ol>
     <p><strong>The trap.</strong> You discuss which embedding model is the best one. The question contains the diagnosis of the team, and the interviewer wants to know if you accept it without a test.</p>
@@ -344,63 +277,6 @@ ids, scores = index.retrieve(bm25s.tokenize("inductive biomaterials", stemmer=st
   <p style="margin-bottom:0">Lucene leaves out the factor $(k_1 + 1)$. That multiplies each score by the same
   number, so the ranking stays the same. If the scores of two libraries are different, compare the order before
   you look for an error.</p>
-</div>
-
-<div class="box feel">
-  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
-    <tbody>
-      <tr><td>$k_1$</td><td>0</td><td>1.2</td><td>2</td><td>how long repetitions count</td></tr>
-      <tr><td>$b$</td><td>0</td><td>0.75</td><td>1</td><td>how strong the length correction is</td></tr>
-      <tr><td>IDF, one million documents</td><td>0</td><td>3 to 7</td><td>13.4</td><td>a word in one document</td></tr>
-      <tr><td>count factor</td><td>0</td><td>1 to 2</td><td>$k_1 + 1$</td><td>never more, for any count</td></tr>
-      <tr><td>nDCG@10 on real benchmarks</td><td>0.1</td><td>0.2 to 0.7</td><td>1</td><td>compare systems on the same data only</td></tr>
-      <tr><td>one query, small collection</td><td>—</td><td>less than 1 ms</td><td>—</td><td>1,000 times faster than a model call</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <ol>
-    <li>A score of 14.2 is at the top for query 1, and a score of 6.1 for query 2. Is the first result more
-    relevant?</li>
-    <li>You add 100,000 very short documents to the collection. The old documents did not change. Do their scores
-    change?</li>
-    <li>A colleague wants to make $k_1$ larger because "the important word is in the document 40 times". What do you
-    say?</li>
-  </ol>
-  <details>
-    <summary>Answers</summary>
-    <p><strong>1.</strong> You cannot know. The score depends on how many words the query has and on how rare they are.
-    BM25 scores are comparable only inside one query. Thus never use a fixed limit such as "score above 10".</p>
-    <p><strong>2.</strong> Yes. $N$ and each $n$ change the IDF, and the average length decreases, so the old documents
-    now look long. The scores are a property of the collection.</p>
-    <p><strong>3.</strong> The number 40 against 20 has almost no information. Without saturation, the notebook loses
-    12 points of nDCG. Look at the queries where the ranking is wrong, before you turn a parameter.</p>
-  </details>
-  <p style="margin-bottom:0"><b>The habit.</b> When you build any search, run BM25 first. Its score is the price of
-  admission for everything more complicated.</p>
-</div>
-
-<div class="box sayback">
-  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">
-  Explain this to your favorite LLM: <strong>start from "count the words", and find the reason for each part of the
-  BM25 formula.</strong> Then ask it to correct you.
-  </p>
-  <details>
-    <summary>What a good answer covers — open this afterwards, not before</summary>
-    <ol>
-      <li>A plain count gives the same weight to rare and frequent words. The IDF corrects that.</li>
-      <li>A plain count increases without a limit. The saturation has the limit $k_1 + 1$.</li>
-      <li>Long documents have higher counts by accident. The factor with $b$ corrects that.</li>
-      <li>The sum over the query words needs no order and no grammar. "Dog bites man" and "man bites dog" are the
-      same query.</li>
-      <li>A document with no common word has the score zero, for any meaning.</li>
-    </ol>
-    <p style="margin-bottom:0"><b>Most common miss.</b> The answer gives the formula but not the limit $k_1 + 1$. The
-    limit is the reason that nobody can win by repeating a word.</p>
-  </details>
 </div>
 
 <div class="box nbref">

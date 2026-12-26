@@ -1,6 +1,6 @@
-<section class="chapter" id="ch11">
+<section class="chapter" id="extraction">
 
-<p class="chapter-meta">Chapter 11 · notebook <code>11_document_extraction</code></p>
+<p class="chapter-meta">notebook <code>11_document_extraction</code></p>
 <h1>Example: Document Extraction</h1>
 
 <p class="lede">
@@ -10,7 +10,7 @@ Suppliers send invoices as PDF files, each with a different layout. You want cor
 <h2>The project on one page</h2>
 
 <p>
-Use the form of <a class="xref" href="#ch10">Chapter 10</a>:
+Use the form of Chapter [[choosing]]:
 </p>
 
 <div class="given">Job        PDF invoice in, one of four decisions out: pay, return, block, person
@@ -122,22 +122,6 @@ $$0.98^9 = 0.83$$
   Report the fraction of <strong>completely correct documents</strong>. The fraction of correct fields always looks better, and nobody can use a payment with eight correct fields of nine.
 </div>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 11.1 · from fields to documents<span class="tag tag-must">Must do</span></span>
-  <ol>
-    <li>A form has 20 fields. Each is correct with 99%, independently. Which fraction of the forms is complete?</li>
-    <li>You need 95% complete forms. How good must each field be?</li>
-    <li>In a test, 90% of the fields and 85% of the documents of nine fields are correct. Is that possible? What does it tell you?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $0.99^{20} = 0.818$.</p>
-    <p><strong>2.</strong> $0.95^{1/20} = 0.9974$.</p>
-    <p><strong>3.</strong> Yes. With independent errors, only $0.9^9 = 39\%$ of the documents would be correct. So the errors come together: a few documents are completely wrong. Look for one layout or one supplier that fails, and not for a
-    difficult field.</p>
-  </details>
-</div>
-
 <h2>Let the document check itself</h2>
 
 <p>
@@ -164,7 +148,7 @@ But look at the difference: {{ch11.n_wrong}} errors, and only {{ch11.n_flag_wron
 <h2>The second attempt</h2>
 
 <p>
-Give the problem back to the model: "the sum of the items is 1,204.50, but the subtotal is 1,240.50". Also give it the other reading of the page. This is the evaluator pattern of <a class="xref" href="#ch09">Chapter 09</a>, with an evaluator that
+Give the problem back to the model: "the sum of the items is 1,204.50, but the subtotal is 1,240.50". Also give it the other reading of the page. This is the evaluator pattern of Chapter [[patterns]], with an evaluator that
 really knows something.
 </p>
 
@@ -227,25 +211,6 @@ reading makes the same "correction", because the same model made it.
 With the third signal, no error passes, and {{ch11.auto_printed:.0%}} of the documents need no person. Be careful with this 100%: the rule was written after a look at the errors of this test set. Before you trust it, test it on new invoices.
 </p>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 11.2 · what is a review rule worth?<span class="tag tag-must">Must do</span></span>
-  <p style="margin-top:0">There are 1,000 invoices per month. 12% have an extraction error. Your rule sends 90% of these to a person, and also 10% of the correct ones. A review takes 3 minutes at 40 dollars per hour. An error that passes costs 60
-  dollars.</p>
-  <ol>
-    <li>How many documents go to a person? How many errors pass?</li>
-    <li>Calculate the coverage and the precision of the automatic part.</li>
-    <li>Calculate the monthly cost, and compare it with the cost of reading all invoices.</li>
-    <li>A second rule finds 99% of the errors but sends 40% of the correct ones to a person. Which rule is better?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $120 \times 0.9 + 880 \times 0.1 = 108 + 88 = 196$ documents. $12$ errors pass.</p>
-    <p><strong>2.</strong> Coverage $= 804/1000 = 80\%$. Precision $= 792/804 = 98.5\%$.</p>
-    <p><strong>3.</strong> A review costs 2 dollars. $196 \times 2 + 12 \times 60 = 392 + 720 = 1{,}112$ dollars. All invoices: 2,000 dollars.</p>
-    <p><strong>4.</strong> $118.8 + 352 = 470.8$ reviews cost 942 dollars, and $1.2$ errors cost 72 dollars: together 1,014 dollars. The second rule is a little cheaper. If an error cost 20 dollars, the first one would win.</p>
-  </details>
-</div>
-
 <div class="widget" data-widget="review-queue"></div>
 
 <div class="box interview" id="iq-million-invoices">
@@ -264,7 +229,7 @@ With the third signal, no error passes, and {{ch11.auto_printed:.0%}} of the doc
       <li><strong>Increase the coverage in steps</strong>, one supplier at a time, while the precision stays above the limit of the finance team.</li>
     </ol>
     <p><strong>The trap.</strong> "Our model reads 98% of the fields correctly." With nine fields, only 83% of the documents are complete.</p>
-    <p><strong>The next question: Nobody reads the automatic invoices. How do you know their precision?</strong> Read a random sample. If 3,000 random invoices contain no error, the error rate is probably below 0.1%, because $3/3{,}000 = 0.001$ (exercise 14.2). Continue the sample each month, because suppliers change their layouts.</p>
+    <p><strong>The next question: Nobody reads the automatic invoices. How do you know their precision?</strong> Read a random sample. If 3,000 random invoices contain no error, the error rate is probably below 0.1%, because $3/3{,}000 = 0.001$. This is the rule of three: after n tests without an error, the true rate can still be 3/n. Continue the sample each month, because suppliers change their layouts.</p>
   </details>
 </div>
 
@@ -308,24 +273,6 @@ prevent this payment. The printed-number rule sends fewer, and it does.
   <li>Take 2% of the automatic documents at random for a review. Without this, you never see the errors that pass.</li>
 </ol>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 11.3 · design the checks<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">For each document, find two checks that need no correct answer.</p>
-  <ol>
-    <li>A bank statement with an opening balance, a list of transactions, and a closing balance.</li>
-    <li>A résumé with jobs and dates.</li>
-    <li>A delivery note with a weight per box and a total weight.</li>
-    <li>A rental contract.</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> Opening balance + sum of the transactions = closing balance. All dates are inside the period of the statement.</p>
-    <p><strong>2.</strong> The start of a job is before its end. No date is in the future, except "today".</p>
-    <p><strong>3.</strong> Boxes × weight = total. The order number exists.</p>
-    <p><strong>4.</strong> The start date is before the end date. Each extracted clause is, word by word, a part of the document. This check works for any text, and it finds inventions.</p>
-  </details>
-</div>
-
 <div class="box library">
   <span class="box-label">In the wild</span>
 <pre><code class="language-python">from pydantic import BaseModel
@@ -352,52 +299,6 @@ print(reply.parsed_output)</code></pre>
   </table>
   </div>
   <p style="margin-bottom:0">This code needs a paid model, so the notebook does not run it.</p>
-</div>
-
-<div class="box feel">
-  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
-    <tbody>
-      <tr><td>accuracy per field</td><td>0.90</td><td>0.97 to 0.995</td><td>0.999</td><td>to the power of the fields</td></tr>
-      <tr><td>complete documents</td><td>0.4</td><td>0.75 to 0.95</td><td>0.99</td><td>the number to report</td></tr>
-      <tr><td>coverage at the start</td><td>0</td><td>0.3 to 0.6</td><td>0.9</td><td>increase it slowly</td></tr>
-      <tr><td>a person, one invoice</td><td>1 min</td><td>3 min</td><td>10 min</td><td>about 1 to 7 dollars</td></tr>
-      <tr><td>a large model, one invoice</td><td>0.002</td><td>0.01</td><td>0.05 dollars</td><td>100 times cheaper than a person</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <ol>
-    <li>Persons who type invoices make errors in about 1% of the fields. What does that mean for your target?</li>
-    <li>All checks pass, but the supplier name is wrong. Why did no check find it?</li>
-    <li>Your coverage goes from 78% to 41% in one night. What do you look at?</li>
-  </ol>
-  <details>
-    <summary>Answers</summary>
-    <p><strong>1.</strong> With nine fields, persons have $0.99^9 = 91\%$ complete documents. Perfection is not the comparison. Your correct answers can also contain errors of persons.</p>
-    <p><strong>2.</strong> Arithmetic checks see only numbers. Compare the name with the list of suppliers, or with the supplier of the order.</p>
-    <p><strong>3.</strong> The reviews by supplier. Probably one large supplier changed its layout. Then look at the version of the model and of the PDF library.</p>
-  </details>
-  <p style="margin-bottom:0"><b>The habit.</b> For each field, ask: "How would I notice that it is wrong?" If there is no answer, a person must look at it, or you must accept the risk.</p>
-</div>
-
-<div class="box sayback">
-  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">
-  Explain this to your favorite LLM: <strong>how do you know, without the correct answer, that an extracted invoice is probably correct? And what do you do when you do not know?</strong> Then ask it to correct you.
-  </p>
-  <details>
-    <summary>What a good answer covers — open this afterwards, not before</summary>
-    <ol>
-      <li>The document contains redundant numbers. Code compares them.</li>
-      <li>Your systems know something: the order, the supplier, the earlier invoices.</li>
-      <li>Each amount must be printed on the page. A second answer of the same model is weaker evidence.</li>
-      <li>One more attempt with a precise message, and then a person.</li>
-      <li>A random sample of the automatic documents measures what the rules do not see.</li>
-    </ol>
-    <p style="margin-bottom:0"><b>Most common miss.</b> The answer asks the model "how sure are you?" <a href="#ch01">Chapter 01</a> showed that this number is not honest. Use evidence from outside the model.</p>
-  </details>
 </div>
 
 <div class="box nbref">

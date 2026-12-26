@@ -1,5 +1,5 @@
 # %% md
-# Chapter 13: The Context Layer
+# Notebook 13: The Context Layer
 
 The model of this chapter writes SQL for the warehouse of Larkfield. The SQL runs without an
 error, and the number is wrong. The model does not lack intelligence. It lacks facts that only
@@ -20,7 +20,7 @@ You build:
 - two detectors for old facts: one reads the data, and one reads the code
 - a gate for each change, and a release with a version on each answer
 
-Read [Chapter 13 of the book](../book/index.html#/ch13) first.
+Read [the chapter of the book](../book/context-layer.html#layer) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import ast
@@ -134,7 +134,7 @@ So a context layer must also decide what to leave out.
 ---
 ## Step 3: Give each question only its facts, and show approved queries
 
-Two methods, from Chapters 03 and 01:
+Two methods, from Notebooks 03 and 01:
 
 1. **Retrieval.** Search the entries with the question. Paste the best four.
 2. **Approved queries.** Paste a few questions with the SQL that a person has checked. They show
@@ -169,11 +169,11 @@ _ = arm("+ 4 relevant facts + approved", "retex", [facts(relevant(q)) + "\n\n" +
 ## Step 4: A semantic layer
 
 In a **semantic layer**, the model does not write SQL. It selects a metric and filters from a
-list. Code writes the query from the approved definition. This is the "form" of Chapter 09: the
+list. Code writes the query from the approved definition. This is the "form" of Notebook 09: the
 model reads, and code calculates.
 
 Be strict. If the model sends an unknown metric, filter or value, return an error that names the
-problem and the allowed values (Chapter 08). Do not guess.
+problem and the allowed values (Notebook 08). Do not guess.
 # %%
 MENU = """Metrics:
 - revenue: money from valid orders, in dollars

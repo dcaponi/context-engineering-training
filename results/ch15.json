@@ -1,0 +1,13 @@
+{
+ "cut_error": 1.9028716087341309,
+ "head_dim": 64,
+ "kv_heads": 3,
+ "layers": 30,
+ "loss_first": 4.029287815093994,
+ "loss_last": 2.5594351291656494,
+ "n_base": 273,
+ "n_changed": 0,
+ "n_open": 273,
+ "n_trainable": 120,
+ "tokens": 18
+}

@@ -1,5 +1,5 @@
 # %% md
-# Chapter 06: Fine-Tuning
+# Notebook 06: Fine-Tuning
 
 Until now you changed the input of the model. Now you change the weights. **Fine-tuning**
 continues the training of a finished model on your own examples.
@@ -13,8 +13,8 @@ You build:
 - a measurement of what the model forgets
 - the DPO loss, which learns from "this answer is better than that one"
 
-The model is SmolLM2-135M-Instruct. It is 13 times smaller than the Qwen model of Chapter 01.
-Read [Chapter 06 of the book](../book/index.html#/ch06) first.
+The model is SmolLM2-135M-Instruct. It is 13 times smaller than the Qwen model of Notebook 01.
+Read [the chapter of the book](../book/prompts-and-rag.html#adapt) first.
 # %%
 import sys; sys.path.insert(0, "..")
 import copy
@@ -54,7 +54,7 @@ print(f"{len(train_all)} training messages, {len(test)} test messages (the same 
 ---
 ## Step 1: The starting point
 
-Give this small model the prompt with definitions from Chapter 01. Then give it the message
+Give this small model the prompt with definitions from Notebook 01. Then give it the message
 alone, which is the input that you will train on.
 # %%
 @torch.no_grad()
@@ -193,8 +193,8 @@ record("ch06", nomask_acc=a_nomask)
 ## Step 4: How much data?
 
 Repeat the training with 5, 20 and 80 examples per class. Compare with two methods that need
-no GPU: a **logistic regression** on the sentence vectors of Chapter 04, and the prompts of
-Chapter 01 on the larger model.
+no GPU: a **logistic regression** on the sentence vectors of Notebook 04, and the prompts of
+Notebook 01 on the larger model.
 # %%
 from sklearn.linear_model import LogisticRegression
 
@@ -308,7 +308,7 @@ there, but the behavior is gone.
 
 This is **catastrophic forgetting**. For a model with one job, it does not matter. For a model
 that must also do other things, mix general examples into the training data, use a smaller
-learning rate, or leave the original weights alone. Chapter 07 does the last one.
+learning rate, or leave the original weights alone. Notebook 07 does the last one.
 
 ---
 ## Step 7: Learn from a preference
@@ -334,7 +334,7 @@ def dpo_loss(win, lose, win_ref, lose_ref, beta=0.1):
 z = torch.zeros(1)
 print("at the start:", dpo_loss(z, z, z, z).item(), "= ln 2 =", np.log(2))
 assert np.isclose(dpo_loss(z, z, z, z).item(), np.log(2))
-assert np.isclose(dpo_loss(z - 10, z - 30, z - 12, z - 20).item(), 0.2633, atol=1e-3)   # exercise 06.3
+assert np.isclose(dpo_loss(z - 10, z - 30, z - 12, z - 20).item(), 0.2633, atol=1e-3)
 
 
 def logp(model, pairs):
@@ -384,5 +384,5 @@ record("ch06", dpo_loss0=hist[0], dpo_loss1=hist[-1], dpo_m0=m0, dpo_m1=m1,
 - a measurement of forgetting
 - a preference trainer, from its formula
 
-**Next:** [Chapter 07](../07_lora_and_qlora/prompt.ipynb) trains less than two percent of
+**Next:** [Notebook 07](../07_lora_and_qlora/prompt.ipynb) trains less than two percent of
 the parameters, and gets almost the same result.

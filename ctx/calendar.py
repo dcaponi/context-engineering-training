@@ -1,4 +1,4 @@
-"""A small calendar world for Chapter 12: one week, one owner, internal and external people."""
+"""A small calendar world for Notebook 12: one week, one owner, internal and external people."""
 
 from __future__ import annotations
 

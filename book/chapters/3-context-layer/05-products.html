@@ -1,10 +1,10 @@
-<section class="chapter" id="ch15">
+<section class="chapter" id="products">
 
-<p class="chapter-meta">Chapter 15 · the lab, folder <code>lab/</code></p>
+<p class="chapter-meta">the lab, folder <code>lab/</code></p>
 <h1>Run It: Real Products, One Set of Data</h1>
 
 <p class="lede">
-Chapter 13 compared products by their own words. Now you test them with the same data, the same questions and the same traps. Two products run on your computer without an account. The others have a free plan, a free trial or a pilot.
+Chapter [[industry]] compared products by their own words. Now you test them with the same data, the same questions and the same traps. Two products run on your computer without an account. The others have a free plan, a free trial or a pilot.
 </p>
 
 <div class="given">Data       the invented studio Fernlight, one mobile game
@@ -56,24 +56,6 @@ A demonstration shows the questions that work. So bring your own. These six need
   A wrong number is a <strong>signature</strong>. If each absent fact gives its own wrong number, you do not only see <em>that</em> a product fails. You see <em>which fact</em> it needs. Build your own test questions in this way.
 </div>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 15.1 · read the signature<span class="tag tag-must">Must do</span></span>
-  <p style="margin-top:0">A shop has five purchases in May: 10 dollars, 20 dollars, 40 dollars (refunded), 80 dollars (a test), 160 dollars (by a colleague). Net revenue contains no refunds, no tests and no colleagues. Four products answer the question "What was our net revenue in May?"</p>
-  <ol>
-    <li>What is the correct answer?</li>
-    <li>Product A says 70, B says 110, C says 190, and D says 310. Which facts does each one lack?</li>
-    <li>Why are the amounts 10, 20, 40, 80, 160 a good choice for a test?</li>
-    <li>Product E says 30, and its SQL has no filter on refunds. What do you do?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $10 + 20 = 30$ dollars.</p>
-    <p><strong>2.</strong> A: $70 - 30 = 40$, so refunds. B: $110 - 30 = 80$, so tests. C: $190 - 30 = 160$, so colleagues. D: $310 - 30 = 280 = 40 + 80 + 160$, so all three.</p>
-    <p><strong>3.</strong> Each amount is double the one before. So each combination of absent facts gives a different sum, and the sum names the combination.</p>
-    <p><strong>4.</strong> The value and the evidence disagree. Do not accept the answer. Perhaps the product saw the number in an old report, or the model wrote it.</p>
-  </details>
-</div>
-
 <h2>Step 1: your own AI and one MCP server</h2>
 
 <p>
@@ -114,7 +96,7 @@ ktx ingest --all                    # reads the tables, and builds the context
 ktx status</code></pre>
 
 <p>
-Now look at the folders <code>semantic-layer/</code> and <code>wiki/</code>. This is the "store" of <a href="#ch13">Chapter 13</a>, as files that you can read. Two pages of our wiki disagree about "active player". Search for the place where ktx shows this conflict. Then ask the six questions through your agent.
+Now look at the folders <code>semantic-layer/</code> and <code>wiki/</code>. This is the "store" of Chapter [[layer]], as files that you can read. Two pages of our wiki disagree about "active player". Search for the place where ktx shows this conflict. Then ask the six questions through your agent.
 </p>
 
 <div class="box warn">
@@ -248,70 +230,10 @@ Make one row for each product, with two runs. Write the reason next to each erro
   <thead><tr><th>Product</th><th>Correct, tables only</th><th>Correct, with context</th><th>Minutes to add the context</th><th>Does it show a source?</th><th>What happens after release 0.43?</th></tr></thead>
   <tbody>
     <tr><td>agent + MCP server</td><td>… of 6</td><td>… of 6</td><td></td><td></td><td>you must tell it</td></tr>
-    <tr><td>your product from <a href="#ch14">Chapter 14</a></td><td>… of 6</td><td>… of 6</td><td></td><td></td><td></td></tr>
+    <tr><td>your product from Chapter [[brief]]</td><td>… of 6</td><td>… of 6</td><td></td><td></td><td></td></tr>
     <tr><td>…</td><td></td><td></td><td></td><td></td><td></td></tr>
   </tbody>
 </table>
-</div>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 15.2 · plan a free month<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">A plan gives 5 credits per month. Assume that a simple question costs 1 credit, and a deep analysis costs 3.</p>
-  <ol>
-    <li>You want to ask the six questions with and without context. How many months do you need?</li>
-    <li>You have only one month. Which questions do you ask, and in which run?</li>
-    <li>A product answers 4 of 6 questions without context, and 5 of 6 with context. Is the context useful?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $2 \times 6 = 12$ credits, thus $12/5 = 2.4$, so three months.</p>
-    <p><strong>2.</strong> For example questions 1, 2 and 6 with context, and 1 and 2 without. Question 1 has five different signatures, so one credit tests four facts. Question 2 tests the code. Question 6 tests the limits.</p>
-    <p><strong>3.</strong> You cannot say. A difference of one question in six is noise. Read the SQL of the question that changed. If the new query uses the new fact, you have a reason, and not only a count.</p>
-  </details>
-</div>
-
-<div class="box feel">
-  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
-    <tbody>
-      <tr><td>set-up of a tool on your computer</td><td>2 minutes</td><td>10 to 30</td><td>2 hours</td><td>longer: something does not fit your system</td></tr>
-      <tr><td>set-up of a cloud product with a warehouse</td><td>15 minutes</td><td>30 to 90</td><td>a week, with a sales call</td><td>most of it is access rights</td></tr>
-      <tr><td>test questions for a first look</td><td>5</td><td>6 to 20</td><td>50</td><td>with answers that you calculated before</td></tr>
-      <tr><td>facts to add before a second run</td><td>3</td><td>5 to 15</td><td>40</td><td>begin with the facts that a signature shows</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <ol>
-    <li>A vendor shows its product on its own sample data. All answers are correct. What did you learn?</li>
-    <li>A product answers all six questions correctly, in the first run without context. What do you check first?</li>
-  </ol>
-  <details>
-    <summary>Answers</summary>
-    <p><strong>1.</strong> That the product can start. The vendor selected the data and the questions.</p>
-    <p><strong>2.</strong> Whether it could see the answers. Perhaps the agent ran in this repository, or a memory from an earlier session was active. The skip rule is in no table, so nobody can know it from the tables only.</p>
-  </details>
-  <p style="margin-bottom:0"><b>The habit.</b> Calculate the answers before the demonstration, and not after it.</p>
-</div>
-
-<div class="box sayback">
-  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">
-  Explain this to your favorite LLM: <strong>how do I compare two data assistants in one afternoon, so that the result says more than the demonstration of the vendor?</strong> Then ask it to correct you.
-  </p>
-  <details>
-    <summary>What a good answer covers — open this afterwards, not before</summary>
-    <ol>
-      <li>The same data, the same questions, and answers that a person calculated before.</li>
-      <li>A baseline: a normal agent with read access and the same facts.</li>
-      <li>Two runs, without and with the context. The difference is the value of the context, and not of the product.</li>
-      <li>Questions with signatures, so that a wrong number names the absent fact. At least one question has no answer.</li>
-      <li>A change of meaning in the code, and the time until the product notices it.</li>
-      <li>Safe access: invented data, a new project, read only, a token that you delete.</li>
-    </ol>
-    <p style="margin-bottom:0"><b>Most common miss.</b> People compare the first answers. The larger difference between the products appears after the first change.</p>
-  </details>
 </div>
 
 <div class="box nbref">

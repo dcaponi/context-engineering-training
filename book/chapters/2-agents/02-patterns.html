@@ -1,6 +1,6 @@
-<section class="chapter" id="ch09">
+<section class="chapter" id="patterns">
 
-<p class="chapter-meta">Chapter 09 · notebook <code>09_agentic_patterns</code></p>
+<p class="chapter-meta">notebook <code>09_agentic_patterns</code></p>
 <h1>Agentic Architecture Patterns</h1>
 
 <p class="lede">
@@ -69,7 +69,7 @@ advice is also the main result of this chapter: start with the simplest solution
   </g>
 </svg>
 <figcaption><b>Six workflows.</b> In each of them, your code owns the arrows. In the seventh pattern, the agent, the model selects the arrow (see the
-loop in <a href="#ch08">Chapter 08</a>).</figcaption>
+loop in Chapter [[tools]]).</figcaption>
 </figure>
 
 <h2>One job, seven solutions</h2>
@@ -195,64 +195,6 @@ fraction $c$ of the errors and permits one more attempt changes $p$ to $p + (1 -
 
 <div class="widget" data-widget="chain-success"></div>
 
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 09.1 · a better model or a check?<span class="tag tag-must">Must do</span></span>
-  <p style="margin-top:0">An agent needs 20 steps. Each step is correct with $p = 0.95$.</p>
-  <ol>
-    <li>What is the chance that the complete run is correct?</li>
-    <li>A better model has $p = 0.97$. What is the chance now? ($0.97^{20} = 0.544$)</li>
-    <li>You keep the old model and add a check that finds 80% of the errors, with one more attempt. Calculate the new $p$ and the chance.
-    ($0.988^{20} = 0.785$)</li>
-    <li>How many extra model calls does the check cause in a run, on average?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> $0.95^{20} = 0.358$.</p>
-    <p><strong>2.</strong> 0.544.</p>
-    <p><strong>3.</strong> $0.95 + 0.05 \times 0.8 \times 0.95 = 0.988$. The chance is $0.785$. The check wins clearly.</p>
-    <p><strong>4.</strong> The check itself is code and costs no call. It causes a repetition in $0.05 \times 0.8 = 4\%$ of the steps, thus $20 \times 0.04 = 0.8$
-    calls.</p>
-  </details>
-</div>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 09.2 · when does a vote help?<span class="tag tag-must">Must do</span></span>
-  <p style="margin-top:0">Three independent calls answer a yes/no question. Each is correct with the probability $p$. You take the majority.</p>
-  <ol>
-    <li>Write the formula for the chance that the majority is correct.</li>
-    <li>Calculate it for $p = 0.8$, $p = 0.5$ and $p = 0.4$.</li>
-    <li>In the notebook, five votes cost five times as much. Why is the improvement smaller than this formula promises?</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> Three correct or exactly two correct: $p^3 + 3p^2(1 - p)$.</p>
-    <p><strong>2.</strong> $0.512 + 0.384 = 0.896$. Then $0.125 + 0.375 = 0.5$. Then $0.064 + 0.288 = 0.352$. A vote makes a good system better and a bad system
-    worse.</p>
-    <p><strong>3.</strong> The calls are not independent. It is the same model with the same prompt. If the email is difficult for it, it makes the same error five
-    times.</p>
-  </details>
-</div>
-
-<div class="box byhand">
-  <span class="box-label">By hand — exercise 09.3 · draw the pattern<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">Select a pattern for each job. Say where the gate is.</p>
-  <ol>
-    <li>Translate a product page into 12 languages.</li>
-    <li>Read a contract, find each clause about a termination, and write a table.</li>
-    <li>Answer the messages of a help desk: billing, technical questions, complaints.</li>
-    <li>Find out why the checkout page has been slow since Tuesday.</li>
-    <li>Write a poem for a birthday card.</li>
-  </ol>
-  <details>
-    <summary>Worked solution</summary>
-    <p><strong>1.</strong> Sections: 12 independent calls. Gate: all product codes and numbers of the original are in each translation.</p>
-    <p><strong>2.</strong> Orchestrator or a loop over pages, and then a join. Gate: each quoted clause is a string of the document.</p>
-    <p><strong>3.</strong> Router. Gate: low confidence goes to a person.</p>
-    <p><strong>4.</strong> Agent with tools for logs, metrics and deployments, all read-only. The steps depend on what it finds.</p>
-    <p><strong>5.</strong> One call. Do not build anything.</p>
-  </details>
-</div>
-
 <div class="box interview" id="iq-four-of-five">
   <span class="box-label">An interviewer asks · four of five runs</span>
   <p class="iq-question">Your agent completes the job in four of five runs. How do you find the cause, and how do you improve it?</p>
@@ -302,8 +244,8 @@ before it.
       <li><strong>Keep the plan outside.</strong> The agent writes its plan and its state into a file, and it reads the file after each summary.</li>
       <li><strong>Give wide searches to other agents.</strong> They return half a page, and their search results stay in their own windows.</li>
     </ol>
-    <p><strong>The trap.</strong> "We use a model with a larger window." Each call then costs more, and a long text can also hide the facts. In <a href="#ch04">Chapter 04</a>, the complete handbook gave {{ch04.all_ok:.0%}} correct answers, and five chunks gave {{ch04.rag5_ok:.0%}}.</p>
-    <p><strong>The next question: How do you know that the summary did not lose something important?</strong> Write ten questions about the first hour, and ask them after the summary. Also make summaries rarely and in large steps, because each one starts a new prefix in the cache (<a href="#ch02">02</a>).</p>
+    <p><strong>The trap.</strong> "We use a model with a larger window." Each call then costs more, and a long text can also hide the facts. In Chapter [[rag]], the complete handbook gave {{ch04.all_ok:.0%}} correct answers, and five chunks gave {{ch04.rag5_ok:.0%}}.</p>
+    <p><strong>The next question: How do you know that the summary did not lose something important?</strong> Write ten questions about the first hour, and ask them after the summary. Also make summaries rarely and in large steps, because each one starts a new prefix in the cache ([[caching]]).</p>
   </details>
 </div>
 
@@ -333,54 +275,6 @@ print(runner.until_done())</code></pre>
   </div>
   <p style="margin-bottom:0">This code needs a paid model, so the notebook does not run it. A framework does not select the pattern for you. Build the first version
   without one. Then you know what the framework hides.</p>
-</div>
-
-<div class="box feel">
-  <span class="box-label">Feel for the numbers<span class="tag tag-must">Must do</span></span>
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Quantity</th><th>Floor</th><th>Typical</th><th>Ceiling</th><th>Read it as</th></tr></thead>
-    <tbody>
-      <tr><td>calls, workflow</td><td>1</td><td>2 to 6</td><td>20</td><td>known before the start</td></tr>
-      <tr><td>calls, agent</td><td>2</td><td>5 to 30</td><td>your limit</td><td>different for each input</td></tr>
-      <tr><td>tokens, agent against one call</td><td>2×</td><td>4 to 10×</td><td>100×</td><td>the history is read again in each step</td></tr>
-      <tr><td>success per step</td><td>0.9</td><td>0.95 to 0.99</td><td>0.999</td><td>to the power of the steps</td></tr>
-      <tr><td>rounds of evaluate and correct</td><td>1</td><td>1 or 2</td><td>3</td><td>later rounds change words only</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <ol>
-    <li>An agent succeeds in 60% of its runs and needs 10 steps. What is the approximate success per step?</li>
-    <li>A workflow has three parallel calls of 1.0 s, 1.4 s and 2.6 s, and then a join of 0.8 s. How long does the user wait?</li>
-    <li>Your evaluator approves 100% of the drafts. What do you do?</li>
-  </ol>
-  <details>
-    <summary>Answers</summary>
-    <p><strong>1.</strong> $0.6^{1/10} = 0.95$.</p>
-    <p><strong>2.</strong> $2.6 + 0.8 = 3.4$ s. One after the other, it would be 5.8 s.</p>
-    <p><strong>3.</strong> Give it ten drafts with deliberate errors. If it approves them, remove it: it costs tokens and gives false safety.</p>
-  </details>
-  <p style="margin-bottom:0"><b>The habit.</b> For each model call in your drawing, ask: "What happens if I remove it?" Then remove it, and measure.</p>
-</div>
-
-<div class="box sayback">
-  <span class="box-label">Say it back<span class="tag tag-rec">Recommended</span></span>
-  <p style="margin-top:0">
-  Explain this to your favorite LLM: <strong>a team wants to build a multi-agent system that processes orders from emails. Which questions do you ask, and what do you build
-  first?</strong> Then ask it to correct you.
-  </p>
-  <details>
-    <summary>What a good answer covers — open this afterwards, not before</summary>
-    <ol>
-      <li>Can you draw the steps? If yes, it is a workflow, and not an agent.</li>
-      <li>Which steps are reading, and which are calculation or rules? The second kind goes into code.</li>
-      <li>What does one call with a good prompt achieve? This is the baseline.</li>
-      <li>What is the success per step, and how many steps are there?</li>
-      <li>Where is the gate, and what happens when it says no?</li>
-    </ol>
-    <p style="margin-bottom:0"><b>Most common miss.</b> The answer adds a "reviewer agent" for quality. A reviewer that is the same model, with the same information, makes the same errors.
-    Give the evaluator something new: a rule, a test, or a document.</p>
-  </details>
 </div>
 
 <div class="box nbref">

@@ -1,5 +1,5 @@
 # %% md
-# Chapter 05: Hybrid Search and Reranking
+# Notebook 05: Hybrid Search and Reranking
 
 BM25 finds the same words. Vectors find the same meaning. Each one fails where the other one
 works. A **hybrid** search runs both and combines the two lists. A **reranker** then reads the
@@ -14,7 +14,7 @@ You build:
 - a test of each step against the noise
 
 The test is SciFact again, so each number compares with
-[Chapter 03](../03_bm25/prompt.ipynb). Read [Chapter 05 of the book](../book/index.html#/ch05)
+[Notebook 03](../03_bm25/prompt.ipynb). Read [the chapter of the book](../book/prompts-and-rag.html#hybrid)
 first.
 # %%
 import sys; sys.path.insert(0, "..")
@@ -106,7 +106,7 @@ def rrf(rankings, k=60):
 #: end
 
 
-# Exercise 05.1 of the book
+# A small case that you can check on paper
 print(rrf([["a", "b", "c"], ["c", "a", "d"]]))
 assert rrf([["a", "b", "c"], ["c", "a", "d"]]) == ["a", "c", "b", "d"]
 
@@ -218,7 +218,7 @@ a better reranker.
 ---
 ## Step 6: Is each step real?
 
-Use the paired bootstrap of Chapter 01 on the 300 queries.
+Use the paired bootstrap of Notebook 01 on the 300 queries.
 # %%
 def interval(a, b, reps=10_000):
     rng = np.random.default_rng(0)
@@ -288,7 +288,7 @@ print(f"correct first result:  BM25 {hit['bm25']}/{len(codes)}   dense {hit['den
 print("dense, for E-4412:", sent[int(np.argmax(vec @ embed(['E-4412'])[0]))])
 record("ch05", codes=len(codes), codes_bm25=hit["bm25"], codes_dense=hit["dense"])
 # %% md
-Now give the pipeline the 40 ordinary questions of Chapter 04, over the sections of the handbook.
+Now give the pipeline the 40 ordinary questions of Notebook 04, over the sections of the handbook.
 This is the kind of text that the reranker learned from.
 # %%
 known = [q for q in handbook_questions() if q["evidence"]]
@@ -315,5 +315,5 @@ texts. Measure it.
 - a reranker, its ceiling, and its latency
 - an interval for each step, so that you know which ones to pay for
 
-**Next:** [Chapter 06](../06_fine_tuning/prompt.ipynb) changes the weights of the model
+**Next:** [Notebook 06](../06_fine_tuning/prompt.ipynb) changes the weights of the model
 instead of its input.
