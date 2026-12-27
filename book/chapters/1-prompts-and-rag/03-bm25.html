@@ -216,8 +216,8 @@ Spend your time on the tokenizer and on the documents.
 <h2>What BM25 cannot do</h2>
 
 <p>
-In {{ch03.missed}} of {{ch03.total_rel}} cases, a relevant abstract is not in the first 100 results. Look at
-these cases in the notebook. One claim says "cellular aging closely links to an older appearance". The
+The queries have {{ch03.total_rel}} relevant abstracts together, and {{ch03.missed}} of them are not in the first 100 results. Look at
+them in the notebook. One claim says "cellular aging closely links to an older appearance". The
 correct abstract has the title "Perceived age as clinically useful biomarker of ageing". A person sees
 immediately that they belong together. BM25 sees one common word, "older". No value of $k_1$ or $b$ can
 correct this.
@@ -238,21 +238,30 @@ the error code <code>E-4412</code>, they want exactly that string, and not one w
 
 <div class="box interview" id="iq-error-codes">
   <span class="box-label">An interviewer asks · the search for error codes</span>
-  <p class="iq-question">Users of our support site search for error codes, and they get the wrong pages. The team wants to buy a larger embedding model. Do you agree?</p>
+  <p class="iq-question">A maker of dishwashers has a support site with 4,000 pages. Users type an error code, and they get the wrong page. The search uses only embeddings. The team wants to buy a larger embedding model. Do you agree?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One failed search from the log</p>
+    <dl>
+      <dt>The user types</dt><dd>"E-4412 after cleaning"</dd>
+      <dt>The first result</dt><dd>the page "E-4421: the door is open"</dd>
+      <dt>The correct page</dt><dd>"E-4412: the drain pump is blocked"</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What do people really type? How many of the failed queries contain a code or a part number?</p>
+    <p><strong>Ask first.</strong> How many searches fail per day? Do we store what people typed, and which page they opened in the end?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Not yet.</strong> Take 50 failed queries from the log, and sort them: codes, names, ordinary sentences.</li>
-      <li><strong>Run BM25 on them.</strong> In Chapter [[hybrid]], BM25 finds the correct sentence for {{ch05.codes_bm25}} of {{ch05.codes}} codes. The dense search finds {{ch05.codes_dense}}.</li>
+      <li><strong>Not yet.</strong> Take 50 failed searches from the log, and sort them. For example: 31 contain an error code, 9 contain a part number, and 10 are ordinary sentences.</li>
+      <li><strong>Explain the failure.</strong> An embedding stores the meaning of a text. <code>E-4412</code> and <code>E-4421</code> look almost equal to it, so their vectors are near each other.</li>
+      <li><strong>Run BM25 on the 40 searches with a code or a number.</strong> BM25 compares the exact words. In the test of Chapter [[hybrid]], it finds the correct sentence for {{ch05.codes_bm25}} of {{ch05.codes}} codes. The dense search finds {{ch05.codes_dense}}.</li>
       <li><strong>Look at the tokenizer.</strong> If it cuts <code>E-4412</code> into <code>e</code> and <code>4412</code>, the index cannot see the complete code.</li>
-      <li><strong>Keep both searches.</strong> Codes need equal words. Sentences need equal meaning. Chapter [[hybrid]] combines the two lists.</li>
-      <li><strong>Use a shortcut.</strong> If the query is a known code, open its page directly. No ranking is necessary.</li>
+      <li><strong>Keep both searches</strong> and join the two lists ([[hybrid]]). The 10 ordinary sentences still need the embeddings.</li>
+      <li><strong>Add a shortcut.</strong> If the text contains a known code, open its page directly. No ranking is necessary.</li>
     </ol>
-    <p><strong>The trap.</strong> You discuss which embedding model is the best one. The question contains the diagnosis of the team, and the interviewer wants to know if you accept it without a test.</p>
-    <p><strong>The next question: A user types "the machine is loud", and the page has the title "vibration of the grating motor". Does BM25 help?</strong> No. The two texts have no important word in common. This is the vocabulary gap, and here the dense search is the correct tool.</p>
+    <p><strong>The trap.</strong> You discuss which embedding model is the best one. The question already contains the opinion of the team. The interviewer wants to know if you test it first.</p>
+    <p><strong>The next question: A user types "the machine is loud", and the correct page is "Vibration of the circulation pump". Does BM25 help?</strong> No. The two texts have no important word in common. This is the vocabulary gap, and here the dense search is the correct tool.</p>
   </details>
 </div>
 

@@ -4,7 +4,7 @@
 <h1>The Brief and the Proof</h1>
 
 <p class="lede">
-Today your AI writes the code. Two jobs stay with you. The first is the brief: what must exist, and what is never permitted. The second is the proof: does it work, on cases that the builder never saw? This chapter gives you three projects, and both parts for each.
+Today your AI writes the code. Two jobs stay with you. The first is the brief: what must exist, and what is never permitted. The second is the proof: does it work on tests that the builder never saw? One test is, for example, the question "How many wins did we have last week?" with its correct number, or one ticket with its correct action. This chapter gives you three projects, and both parts for each.
 </p>
 
 <div class="given">Studio     Fernlight, invented, with one mobile game
@@ -44,7 +44,7 @@ The variable <code>LAB_LLM</code> contains a command that reads a prompt and pri
 
 <div class="box warn">
   <span class="box-label">Do not start the builder in this repository</span>
-  The folder <code>lab/referee/</code> contains the hidden cases and the answers. A coding agent reads each file that it finds, and it does not think of this as fraud. <code>kit.py</code> makes a folder with the materials only.
+  The folder <code>lab/referee/</code> contains the hidden tests: questions and tickets, with their correct answers. A coding agent reads each file that it finds, and it does not think of this as fraud. <code>kit.py</code> makes a folder with the materials only.
 </div>
 
 <h2>The brief</h2>
@@ -94,7 +94,7 @@ A <strong>second world</strong> is the same company with other players. The gene
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Test the <strong>behavior</strong> through a narrow contract, with cases that the builder did not see. Do not read the code to decide if it is correct. Read it later to decide if you want to keep it.
+  Test the <strong>behavior</strong> through a narrow contract, with questions that the builder did not see. Do not read the code to decide if it is correct. Read it later to decide if you want to keep it.
 </div>
 
 <h3>Someone must calculate the correct answers</h3>
@@ -147,7 +147,7 @@ A referee can be green because the product is good, or because the referee sees 
 <h2>How much is luck?</h2>
 
 <p>
-The referee asks {{ch14.n_new}} new questions, and 13 correct answers are sufficient. Take a product that is correct in 70% of all cases. The chance that it passes is
+The referee asks {{ch14.n_new}} new questions, and 13 correct answers are sufficient. Take a product that is correct for 70% of all questions. The chance that it passes is
 </p>
 
 $$P(X \ge 13) = \sum_{k=13}^{16} \binom{16}{k}\, 0.7^k\, 0.3^{16-k} \approx 0.25$$
@@ -158,22 +158,32 @@ So one of four such products passes. With 100 questions and the same limit of 80
 
 <div class="box interview" id="iq-no-labels">
   <span class="box-label">An interviewer asks · no labeled data</span>
-  <p class="iq-question">We release an AI feature in four weeks, and we have no labeled data. How do you know that it is good enough?</p>
+  <p class="iq-question">An online shop gets 400 customer emails per day. In four weeks, you release an AI feature that reads each email and decides: pay a refund, send an answer, or give it to a person. The shop has no labeled emails. How do you know that the feature is good enough?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One labeled email</p>
+    <dl>
+      <dt>The email</dt><dd>"My blender arrived with a cracked jar. Order 7741. I want my money back."</dd>
+      <dt>The label</dt><dd>"Refund, 59 dollars." An experienced support agent wrote it. It is the correct decision for this email.</dd>
+      <dt>The feature is correct</dt><dd>if it makes the same decision for this email.</dd>
+      <dt>"No labeled data" means</dt><dd>The shop has thousands of old emails, but nobody wrote the correct decision next to them.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What does each kind of error cost? Who does this job today, and what do they store? Who can say "stop"?</p>
+    <p><strong>Ask first.</strong> What does each error cost? A wrong refund costs 59 dollars, and a wrong "no" costs a customer. "The blender gave me an electric shock" in the wrong pile is dangerous. Who makes these decisions today? Who can stop the release?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Make 50 cases in the first week.</strong> Take them from the work of today, and add difficult ones on purpose.</li>
-      <li><strong>Let two persons label 30 of them alone.</strong> If they often disagree, the task is not clear. No model can repair that.</li>
-      <li><strong>Write the checks that need no label:</strong> the format, the evidence, the forbidden acts.</li>
-      <li><strong>Use a model as a judge only after a test</strong> against 40 labels of a person ([[rag]]).</li>
-      <li><strong>Know what 50 cases can say.</strong> 45 of 50 is 90%, and the interval goes from 82% to 98%.</li>
-      <li><strong>Release in steps:</strong> first in the shadow of the old process, then for 5% of the users. Write the rule that stops it before the release.</li>
+      <li><strong>Week 1: label 50 emails.</strong> Take 35 random emails of the last month and 15 difficult ones: no order number, two wishes in one email, an order that is 31 days old. A support agent writes the correct decision for each email. At 3 minutes per email, this takes 2.5 hours.</li>
+      <li><strong>Let a second support agent label 30 of the same emails,</strong> without a look at the first labels. Perhaps one agent refunds the order that is 31 days old, and the other does not. Then the shop has no clear rule. The head of support must decide it, because no model can.</li>
+      <li><strong>Write checks that need no label.</strong> Code can run them on 10,000 old emails. Does order 7741 exist, and does it belong to the sender? Is the refund at most the price that the customer paid? Did each email with the word "shock" go to a person?</li>
+      <li><strong>Week 2: compare the feature with the 50 labels.</strong> If 45 decisions are equal, that is 90%, but the true value is probably between 82% and 98%. So read the five errors. Four unnecessary questions to a person are acceptable. One refund of 590 dollars, and not 59, is not.</li>
+      <li><strong>Test the texts of the answers separately.</strong> An answer has no single correct text. A second model can judge it: "Is it polite, and does it name the correct amount?" First compare this judge with a person on 40 answers ([[rag]]).</li>
+      <li><strong>Week 3: run it in the shadow.</strong> The feature decides on all 400 emails per day, but the customer gets the decision of the support agent. Each day, you get 400 pairs to compare.</li>
+      <li><strong>Week 4: release it for 5%,</strong> which is 20 emails per day. Write the rule that stops it before the release: one refund above the price, or six wrong decisions on one day.</li>
     </ol>
-    <p><strong>The trap.</strong> A model writes the questions and also the answers. Then the test contains what a model finds easy, and your product looks excellent.</p>
-    <p><strong>The next question: After the release, which signal do you watch?</strong> Watch what people do: they correct the text, they ask again, they call a person. Few users click on a thumb, and they are not a random sample. In addition, read 50 random cases per week yourself.</p>
+    <p><strong>The trap.</strong> A model writes the 50 emails and also the labels. It writes "Hello, my order 7741 arrived damaged, please refund it." A real customer writes "jar broken AGAIN??" and gives no order number. So your score is excellent, and the real emails fail.</p>
+    <p><strong>The next question: After the release, which signal do you watch?</strong> Watch what people do. A support agent changes the decision, or the customer writes again within three days. Few customers click on a thumb, and they are not a random sample. In addition, read 50 random emails with their decisions each week.</p>
   </details>
 </div>
 
@@ -212,17 +222,17 @@ Each failure had the same direction: an easy ticket went to a person. A person l
 <h3>The short brief was not worse</h3>
 
 <p>
-We expected that the short brief would lose. It did not. Its builder compared the two versions of the code without an instruction, and it found the changed meaning of <code>level_complete</code>. One attempt for each brief cannot show which brief is better. It does show that the contract and the known cases carry much of the weight when the builder is strong.
+We expected that the short brief would lose. It did not. Its builder compared the two versions of the code without an instruction, and it found the changed meaning of <code>level_complete</code>. One attempt for each brief cannot show which brief is better. It does show that the contract and the known questions carry much of the weight when the builder is strong.
 </p>
 
 <p>
-The long brief still has a use: it makes the authority of each source <em>your</em> decision. With the short one, the builder decides which file is right, and you read about it later. So start short if you like, but keep the contract, the known cases and the referee.
+The long brief still has a use: it makes the authority of each source <em>your</em> decision. With the short one, the builder decides which file is right, and you read about it later. So start short if you like, but keep the contract, the known questions and the referee.
 </p>
 
 <h3>The one wrong number was also our error</h3>
 
 <p>
-In one run, the product with the full brief gave one wrong number. The question was: "How many wins did we have on level 3 since version 0.43 came out on November 16?" Our answer counts all versions of the app from this date: 277. The product counted only the wins on version 0.43: 246. Both readings are possible in English, and a careful person would ask back. If a good product fails a case, read the case again before you blame the product.
+In one run, the product with the full brief gave one wrong number. The question was: "How many wins did we have on level 3 since version 0.43 came out on November 16?" Our answer counts all versions of the app from this date: 277. The product counted only the wins on version 0.43: 246. Both readings are possible in English, and a careful person would ask back. If a good product fails a question, read the question again before you blame the product.
 </p>
 
 <h3>A builder found an error in our data</h3>
@@ -238,7 +248,7 @@ Project B named the correct facts in all {{ch14.b_n}} releases, in each run. But
 </p>
 
 <p>
-The builder had warned us in its last message: for some releases, no evidence line exists. We corrected the brief in <code>lab/briefs/b.md</code> after this test. The table shows the result with the old brief, because a corrected test needs a new attempt. If a product fails, there are three suspects: the product, the test case and the brief.
+The builder had warned us in its last message: for some releases, no evidence line exists. We corrected the brief in <code>lab/briefs/b.md</code> after this test. The table shows the result with the old brief, because a corrected test needs a new attempt. If a product fails, there are three suspects: the product, the test and the brief.
 </p>
 
 <h2>After the first report</h2>
@@ -251,17 +261,17 @@ The first version often fails somewhere. Your next message to the builder decide
 <table>
   <thead><tr><th>Message</th><th>What the builder does</th></tr></thead>
   <tbody>
-    <tr><td>"The answer to 'Net revenue on Android in November?' must be 321.16."</td><td>It adds a special case. Now this hidden question is a known question, and it is lost for the test.</td></tr>
-    <tr><td>"Two answers do not have evidence: the SQL gives another number than <code>value</code>."</td><td>It looks for the cause, and it corrects all cases of this kind.</td></tr>
+    <tr><td>"The answer to 'Net revenue on Android in November?' must be 321.16."</td><td>It adds an exception for this one question. Now this hidden question is a known question, and it is lost for the test.</td></tr>
+    <tr><td>"Two answers do not have evidence: the SQL gives another number than <code>value</code>."</td><td>It looks for the cause, and it corrects all answers of this kind.</td></tr>
     <tr><td>"It still counts refunds in one kind of question. Find the kind, write a test for it, and then correct it."</td><td>It learns to find the failure itself.</td></tr>
   </tbody>
 </table>
 </div>
 
 <ol>
-  <li>Report the <strong>kind</strong> of the failure, and not the hidden case.</li>
+  <li>Report the <strong>kind</strong> of the failure, and not the hidden question.</li>
   <li>Ask for the cause before the correction.</li>
-  <li>If you had to show a hidden case, replace it with a new one.</li>
+  <li>If you had to show a hidden question, replace it with a new one.</li>
   <li>Add each failure of a real user to the referee, and not only to the prompt.</li>
   <li>If the same kind of failure comes back twice, change the brief. The next builder will read the brief, and not your chat.</li>
 </ol>

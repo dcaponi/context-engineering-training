@@ -114,21 +114,30 @@ Take one idea from each neighbor too. From Omni: put context at the smallest lev
 
 <div class="box interview" id="iq-build-or-buy">
   <span class="box-label">An interviewer asks · build or buy</span>
-  <p class="iq-question">We have dbt, 200 metrics and four data engineers. Do we build our context layer, or do we buy one?</p>
+  <p class="iq-question">We deliver food in 12 cities. We have dbt, 200 metrics and four data engineers. Do we build our context layer, or do we buy one?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One metric, and the work after a change</p>
+    <dl>
+      <dt>The metric in dbt</dt><dd><code>delivery_time</code> = time of delivery − <code>ordered_at</code></dd>
+      <dt>The change on December 1</dt><dd>The app now writes <code>ordered_at</code> when the kitchen accepts the order, and not when the customer pays.</dd>
+      <dt>The effect</dt><dd>The average falls from 38 to 31 minutes, but no delivery is faster.</dd>
+      <dt>The work</dt><dd>Notice the change, ask the owner, correct the entry, test it, release it.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Where do your facts come from today: files, code, or heads? How often do they change? Who will read the answers?</p>
+    <p><strong>Ask first.</strong> Who noticed the last change of this kind, and after how many days? How many such changes occur per month?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Separate the content from the machine.</strong> You must write the content in both cases. Nobody sells the definition of your active customer.</li>
+      <li><strong>Separate the content from the machine.</strong> You must write "<code>ordered_at</code> starts at the kitchen" in both designs. Nobody sells this sentence.</li>
       <li><strong>You already have a part of it.</strong> 200 metrics in dbt are a semantic layer. An MCP server in front of them is a pilot of some days.</li>
-      <li><strong>Find the expensive part.</strong> Usually it is the maintenance: to notice a change, to ask the owner, to test and to release. Compare products on this part, and not on the chat window.</li>
-      <li><strong>Calculate.</strong> One engineer for one day per week costs about 40 days per year. Compare this with the price of the product and the days that it still needs.</li>
-      <li><strong>Keep the exit open.</strong> The entries must be exportable as files, with their history.</li>
+      <li><strong>Find the expensive part.</strong> It is usually the five kinds of work above, and not the chat window. So compare products with this change: which product notices it, and who gets a message?</li>
+      <li><strong>Calculate.</strong> One engineer for one day per week is about 40 days per year. Compare this with the price of the product and the days that it still needs.</li>
+      <li><strong>Keep the exit open.</strong> You must be able to export the entries as files, with their history.</li>
     </ol>
     <p><strong>The trap.</strong> You compare a finished product with a perfect internal tool that nobody has built. Compare it with the pilot that exists after two weeks.</p>
-    <p><strong>The next question: When do you change your mind?</strong> Agree on the number before the start. For example: if the owners spend more than two hours per week on old entries, we buy the part that finds them.</p>
+    <p><strong>The next question: When do you change your mind?</strong> Agree on the number before the start. For example: if three changes such as <code>ordered_at</code> stay unnoticed for more than a week in one quarter, we buy the part that finds them.</p>
   </details>
 </div>
 

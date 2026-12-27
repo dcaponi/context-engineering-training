@@ -256,22 +256,31 @@ A few codes carry most of the value. Two facts have a positive number: without t
 
 <div class="box interview" id="iq-first-entries">
   <span class="box-label">An interviewer asks · the first ten entries</span>
-  <p class="iq-question">A customer has 3,000 tables, 400 dashboards and a wiki. You have two weeks to build a context layer. What do you write first?</p>
+  <p class="iq-question">A company with 80 supermarkets has 3,000 tables, 400 dashboards and a wiki. An assistant must answer the questions of its managers. You have two weeks for the context layer. What do you write first?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One wrong answer, and the entry that repairs it</p>
+    <dl>
+      <dt>A manager asks</dt><dd>"What was our revenue in Berlin last week?"</dd>
+      <dt>The assistant says</dt><dd>1,310,000 euros. It added all rows of the table <code>sales</code>.</dd>
+      <dt>The correct number</dt><dd>1,184,000 euros</dd>
+      <dt>The absent fact, as one entry</dt><dd>"Revenue is without returned goods. They are in the table <code>returns</code>. Owner: Ines, finance."</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Who asks the questions, and which decision follows? Which numbers do people argue about?</p>
+    <p><strong>Ask first.</strong> Which managers ask, and which decision follows? Which numbers do they argue about in meetings?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Do not document 3,000 tables.</strong> Read the query log. In most companies, a small number of tables answers most of the questions.</li>
-      <li><strong>Collect 30 real questions</strong> on the first day, with an owner who confirms each answer. This is your test.</li>
-      <li><strong>Run the assistant without a layer.</strong> Sort the wrong answers by the fact that was absent.</li>
-      <li><strong>Write the facts that repair the most questions.</strong> The complete list of this chapter has only {{ch13.n_facts}} facts.</li>
-      <li><strong>Put the five most important metrics into code</strong>, so that the model selects a formula and does not write it.</li>
-      <li><strong>Give each entry a source and an owner.</strong> Without them, the layer is old in six months.</li>
+      <li><strong>Do not document 3,000 tables.</strong> Read the query log. In most companies, a small number of tables, such as <code>sales</code> and <code>returns</code>, answers most of the questions.</li>
+      <li><strong>Collect 30 real questions</strong> on the first day, as the one above. For each one, an owner confirms the correct number. This is your test.</li>
+      <li><strong>Ask the assistant all 30 questions without a layer.</strong> If 18 answers are wrong, write next to each one which fact was absent.</li>
+      <li><strong>Write the entry that repairs the most answers.</strong> For example, 7 of the 18 forgot the returned goods, so one entry repairs 7 answers. The complete list of this chapter has only {{ch13.n_facts}} facts.</li>
+      <li><strong>Put the five most important metrics into code,</strong> for example <code>revenue(city, week)</code>. Then the model selects a formula and does not write it.</li>
+      <li><strong>Give each entry a source and an owner.</strong> Without Ines, nobody notices when the rule for returned goods changes.</li>
     </ol>
-    <p><strong>The trap.</strong> You load the complete wiki into a vector database on the first day. The demonstration looks good. Nobody can say which of the pages are true.</p>
-    <p><strong>The next question: How do you show progress after one week?</strong> With one number: 12 of 30 questions were correct before the layer, and 21 are correct now. Show also the wrong ones, and the name of the person who can repair each of them.</p>
+    <p><strong>The trap.</strong> You load the complete wiki into a vector database on the first day. The demonstration looks good. But the wiki has three pages about "revenue", and nobody can say which one is true.</p>
+    <p><strong>The next question: How do you show progress after one week?</strong> With one number: 12 of the 30 answers were correct before the layer, and 21 are correct now. Show also the nine wrong ones, and the name of the person who can repair each of them.</p>
   </details>
 </div>
 

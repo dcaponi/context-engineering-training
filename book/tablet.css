@@ -29,7 +29,8 @@
 
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; background: #fff; color: #000; font: 10.5pt/1.45 var(--serif); }
+body { margin: 0; background: #fff; color: #000; font: 10.5pt/1.45 var(--serif);
+       font-variant-ligatures: no-common-ligatures; }   /* with the fi ligature, copied text says "ifrst" */
 #content { width: var(--page-w); }
 
 h1, h2, h3, h4 { font-family: var(--sans); line-height: 1.2; break-after: avoid; }
@@ -80,6 +81,7 @@ figcaption { font: 8.5pt/1.4 var(--sans); margin-top: 1.5mm; }
 /* ---- interview questions ------------------------------------------------ */
 
 .box.interview { break-inside: auto; }
+.iq-head { break-inside: avoid; }
 .box.interview .box-label, .iq-question, .iq-hint { break-after: avoid; }
 .quick-q { display: flex; gap: 2mm; padding: 2.2mm 0 7mm; border-bottom: .4pt solid #999; break-inside: avoid; }
 .quick-a { margin: 0 0 4mm; break-inside: avoid; }
@@ -87,6 +89,11 @@ figcaption { font: 8.5pt/1.4 var(--sans); margin-top: 1.5mm; }
 .hidden-link { color: transparent; text-decoration: none; font-size: 1pt; }
 .iq-question { font-size: 12pt; font-weight: 600; line-height: 1.4; }
 .iq-hint { font: 8.5pt/1.4 var(--sans); }
+.iq-item { border: .5pt solid #777; background: #fff; padding: 2mm 2.5mm; margin: 2mm 0; break-inside: avoid; }
+.iq-item .iq-unit { font: 600 9pt/1.35 var(--sans); margin: 0 0 1.5mm; }
+.iq-item dl { display: grid; grid-template-columns: 27mm 1fr; gap: 1.2mm 3mm; margin: 0; font-size: 9.5pt; line-height: 1.4; }
+.iq-item dt { color: #333; }
+.iq-item dd { margin: 0; overflow-wrap: anywhere; }
 
 /* ---- front matter ------------------------------------------------------ */
 

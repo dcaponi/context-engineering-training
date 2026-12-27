@@ -103,34 +103,43 @@ So store a second fingerprint: which functions write this value, and what is the
 <div class="box interview" id="iq-slack">
   <span class="box-label">An interviewer asks · the messages in Slack</span>
   <p class="iq-question">We want to use our Slack messages for the context layer. How do you decide which messages are worth the cost, and how often do you update?</p>
+  <div class="iq-item">
+    <p class="iq-unit">Two threads from the same day</p>
+    <dl>
+      <dt>In #data-help</dt><dd>Priya: "Why did signups fall by half on Monday?" Jon: "They did not. Since version 4.2, the event is called <code>signup_done</code>. Count both names."</dd>
+      <dt>The entry that we want</dt><dd>"Signups = <code>signup</code> + <code>signup_done</code>, since version 4.2. Source: this thread. Owner: Jon."</dd>
+      <dt>In #office</dt><dd>"Lunch at 12?" "Yes!"</dd>
+      <dt>The entry that we want</dt><dd>none</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Which questions does the assistant answer wrongly today? In which channels do people answer these questions? May we read these channels?</p>
+    <p><strong>Ask first.</strong> Which questions does the assistant answer wrongly today? In which channels do people such as Jon answer them? May we read these channels?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Start with the gaps.</strong> Take the failed questions of the last month. Find the five or ten channels that contain the answers, for example the help channel for data, the releases and the incidents.</li>
+      <li><strong>Start with the gaps.</strong> Take the questions that the assistant answered wrongly last month, for example the one about signups. Find the five or ten channels that contain the answers: #data-help, the releases, the incidents.</li>
       <li><strong>Calculate the real cost.</strong> 100,000 messages of 60 tokens are 6 million tokens. A large model reads them for 24 dollars. But if 5% become proposals, and a person needs 2 minutes for each, that is 167 hours. The expensive resource is the person, and not the model.</li>
-      <li><strong>Filter with rules first.</strong> Remove bots, greetings and private messages. Use a complete thread as the unit, because one message has no meaning alone. Keep a thread if it names a table or a metric, if an expert answered, or if it contains "we decided" or "from now on".</li>
-      <li><strong>Then let a model propose.</strong> It returns a fact, the link to the thread, and the entry that the fact changes. If the layer already contains the fact, nothing occurs. The goal is about 200 proposals per month, and not 5,000.</li>
-      <li><strong>Let the owner decide.</strong> A message is a source, as a wiki page is. It is not an approved fact.</li>
-      <li><strong>Measure the value.</strong> An entry stays if it repairs a question of the test, or if people ask about it. Stop reading a channel that gives no approved entry in two months.</li>
+      <li><strong>Filter with rules first.</strong> Remove bots, greetings and private messages. Always take the complete thread: "Count both names" has no meaning alone. Keep a thread if it names a table or a metric, if an expert answered, or if it contains "we decided" or "from now on".</li>
+      <li><strong>Then let a model propose.</strong> It returns the fact, the link to the thread, and the present entry that the fact changes. If the layer already knows <code>signup_done</code>, nothing occurs. The goal is about 200 proposals per month, and not 5,000.</li>
+      <li><strong>Let the owner decide.</strong> Jon gets the proposal and says yes or no. A message is a source, as a wiki page is. It is not an approved fact.</li>
+      <li><strong>Measure the value.</strong> An entry stays if it repairs a question of the test, or if people ask about it. If a channel gives no approved entry in two months, stop reading it.</li>
     </ol>
     <p><strong>How often?</strong> Ask two things: how quickly does this kind of fact become false, and what does an old fact cost?</p>
     <div class="table-wrap">
     <table>
-      <thead><tr><th>Kind of thread</th><th>Read it</th><th>Look at the entry again</th></tr></thead>
+      <thead><tr><th>Kind of thread</th><th>Example</th><th>Read it</th><th>Look at the entry again</th></tr></thead>
       <tbody>
-        <tr><td>incident, notice of a release</td><td>at once: it changes the numbers of today</td><td>when the incident ends, or at the next release</td></tr>
-        <tr><td>decision, definition</td><td>each night, if the thread is quiet for 24 hours</td><td>when the owner changes it, and at least each 90 days</td></tr>
-        <tr><td>question with an answer</td><td>each week</td><td>when the table or the code changes</td></tr>
-        <tr><td>opinion, joke, planning</td><td>never</td><td>—</td></tr>
+        <tr><td>incident, notice of a release</td><td>"Payments are counted two times since 9:00."</td><td>at once: it changes the numbers of today</td><td>when the incident ends, or at the next release</td></tr>
+        <tr><td>decision, definition</td><td>"From now on, a trial user is not a customer."</td><td>each night, if the thread is quiet for 24 hours</td><td>when the owner changes it, and at least each 90 days</td></tr>
+        <tr><td>question with an answer</td><td>the thread about signups above</td><td>each week</td><td>when the table or the code changes</td></tr>
+        <tr><td>opinion, joke, plan</td><td>"Lunch at 12?"</td><td>never</td><td>—</td></tr>
       </tbody>
     </table>
     </div>
     <p>Look again also if somebody edits or deletes the thread. An entry from a closed channel keeps the rights of this channel. If you build this for other companies, read the rules first: Slack limits <a href="https://docs.slack.dev/apis/web-api/rate-limits/">how much history an unlisted app can read</a>. Apps for your own company do not have this limit.</p>
-    <p><strong>The trap.</strong> You embed all messages and search in them. For each decision, the search also finds the three opinions before it. That is a useful search for people, if it shows the author and the date. It is not a source of truth for a model.</p>
-    <p><strong>The next question: Two threads contradict each other. Which one is correct?</strong> Do not take the newer one, and do not count votes. Mark a conflict, and ask the owner. Until then, the assistant shows both statements with their links.</p>
+    <p><strong>The trap.</strong> You embed all messages and search in them. A search for "trial user" finds the decision, and also the three opinions before it. That is useful for people, if they see the author and the date. It is not a source of truth for a model.</p>
+    <p><strong>The next question: In March, one thread says "trial users count". In May, another one says "they do not count". Which one is correct?</strong> Do not take the newer one, and do not count votes. Mark a conflict, and ask the owner of the metric. Until then, the assistant shows both statements with their links.</p>
   </details>
 </div>
 
@@ -187,20 +196,29 @@ The second row shows the power of a good sentence. Eleven words about <em>when</
 
 <div class="box interview" id="iq-two-definitions">
   <span class="box-label">An interviewer asks · two correct definitions</span>
-  <p class="iq-question">Finance and marketing calculate "active customer" differently. Which definition goes into the context layer?</p>
+  <p class="iq-question">The finance team and the marketing team of a web shop calculate "active customer" differently. Which definition goes into the context layer?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One question with two correct answers</p>
+    <dl>
+      <dt>The question</dt><dd>"How many active customers do we have?"</dd>
+      <dt>Finance says 41,200</dt><dd>They count each customer with an order in the last 90 days.</dd>
+      <dt>Marketing says 63,500</dt><dd>They count each customer who opened the app in the last 30 days.</dd>
+      <dt>One customer, Nora</dt><dd>Her last order was in August, and she opened the app yesterday. She is active only for marketing.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Which decision does each team make with the number? Which reports use it today?</p>
+    <p><strong>Ask first.</strong> Which decision does each team make with its number? Which reports show it today?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Both, with two names.</strong> For example "customer with an order in 90 days" and "customer with an order in 30 days". Each one has an owner.</li>
-      <li><strong>One owner decides what the short word means.</strong> If a user says only "active customer", the assistant uses this default, and it says so in the answer.</li>
-      <li><strong>Put a question into the test for each definition</strong>, with the correct number. Without it, the gate sees nothing. In the test of this chapter, the first change of marketing went through for this reason.</li>
-      <li><strong>Make a list of the reports</strong> that use the other definition, and tell their readers before the release.</li>
+      <li><strong>Write both, with two names:</strong> "customer with an order in 90 days" and "customer with a visit in 30 days". Each one has an owner.</li>
+      <li><strong>One owner decides what the short name means.</strong> If a user says only "active customer", the assistant uses this default. It also says so: "41,200, with an order in the last 90 days."</li>
+      <li><strong>Put one question into the test for each definition,</strong> with the correct number: 41,200 and 63,500. Without them, nobody notices if a change breaks one of the two. In the test of this chapter, the first change of marketing went through for this reason.</li>
+      <li><strong>Make a list of the reports</strong> that show 63,500 as "active customers". Tell their readers before you change the name.</li>
     </ol>
     <p><strong>The trap.</strong> You take the definition that most queries use, or the newest one. Then a program made a decision of the company, and nobody noticed it.</p>
-    <p><strong>The next question: The two teams do not agree for three weeks. What does the assistant say during this time?</strong> It shows the two numbers with their definitions, and it says that there is no decision. This is more useful than one number that half of the company rejects.</p>
+    <p><strong>The next question: The two teams do not agree for three weeks. What does the assistant say during this time?</strong> "There are two definitions: 41,200 with an order in 90 days, and 63,500 with a visit in 30 days. The company has not selected one." This is more useful than one number that half of the company rejects.</p>
   </details>
 </div>
 

@@ -19,7 +19,7 @@ exist, so the model cannot know. The notebook asks 40 questions of this kind. Th
 
 <p>
 Now ask 8 questions that the handbook does not answer. The correct behavior is to say "not found". The model
-does that in {{ch04.refuse_closed:.0%}} of the cases, although the prompt permits it. In the other cases it writes a
+does that in {{ch04.refuse_closed:.0%}} of these questions, although the prompt permits it. For the others, it writes a
 number that looks correct. An invented answer that sounds reasonable is a <strong>hallucination</strong>.
 </p>
 
@@ -129,22 +129,30 @@ many tokens into the prompt. And the pages of this handbook are short, so a chun
 
 <div class="box interview" id="iq-ten-million">
   <span class="box-label">An interviewer asks · ten million embeddings</span>
-  <p class="iq-question">Your vector database contains ten million embeddings. How do you reduce the retrieval latency without a loss of quality?</p>
+  <p class="iq-question">A help platform stores ten million passages from help articles, and each one has an embedding. The slowest 5% of the searches need 900 ms. The target is 200 ms. How do you get there without a loss of quality?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One search</p>
+    <dl>
+      <dt>The question</dt><dd>"Can I give my ticket to another person?"</dd>
+      <dt>What occurs today</dt><dd>The database compares this question with all 10,000,000 vectors and returns the nearest five.</dd>
+      <dt>A good result</dt><dd>The article "Change the name on a booking" is one of the five.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Which latency: the median, or the slowest 5%? What is the target? Do the queries have filters? And how good is the search today, as a number?</p>
+    <p><strong>Ask first.</strong> Are the 900 ms only the database, or the complete search? Do users search in one language or in all? How often is the correct article in the first five today?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Measure each part:</strong> embed the query, search, filter, rerank. In Chapter [[hybrid]], the comparison of the vectors takes {{ch05.ms_dot:.1f}} ms, and the pipeline with a reranker takes {{ch05.ms_re50:.0f}} ms. Perhaps the database is not the problem.</li>
-      <li><strong>Make quality a number.</strong> Take 1,000 real queries. Compare each one with all vectors one time, and store the true top 10. The recall of a faster index is the part of them that it still finds.</li>
-      <li><strong>Use an approximate index.</strong> HNSW connects each vector with its neighbors, and the search walks through this graph. So it reads a small part of the ten million. One parameter, often named <code>ef_search</code>, sets how far it looks. Select the smallest value that keeps your recall.</li>
-      <li><strong>Make the vectors small enough for the memory.</strong> Ten million vectors of 1,024 numbers need 41 GB with 4 bytes per number, 10 GB with 1 byte, and 1.3 GB with 1 bit. Find 200 candidates with the small vectors. Then sort these 200 with the original ones. The second step brings back most of the lost quality.</li>
-      <li><strong>Search less.</strong> Divide the data by customer, language or year. Store the results of frequent queries.</li>
-      <li><strong>Buy hardware last.</strong> Copies of the index permit more queries at the same time. Parts of the index on several machines make one query faster.</li>
+      <li><strong>Measure the parts of one search.</strong> For example: embed the question 40 ms, database 700 ms, reranker 160 ms. Do not guess. In Chapter [[hybrid]], the vectors need {{ch05.ms_dot:.1f}} ms, and the pipeline with a reranker needs {{ch05.ms_re50:.0f}} ms.</li>
+      <li><strong>Make quality a number.</strong> Take 1,000 real questions. Compare each one with all ten million vectors one time, and store its true ten nearest passages. If a faster index returns nine of these ten, its recall is 90%.</li>
+      <li><strong>Use an approximate index.</strong> HNSW connects each passage with its neighbors, and the search walks through this graph. So it looks at some thousand passages, and not at ten million. One parameter, often named <code>ef_search</code>, sets how far it looks.</li>
+      <li><strong>Make the vectors smaller.</strong> Ten million vectors of 1,024 numbers need 41 GB with 4 bytes per number, and 1.3 GB with 1 bit. Find 200 passages with the small vectors. Then sort these 200 with the original ones.</li>
+      <li><strong>Search less.</strong> A German user needs only the German articles, perhaps 800,000 passages. Also store the result of frequent questions, such as "reset my password".</li>
+      <li><strong>Buy hardware last.</strong> Copies of the index permit more searches at the same time. Parts of the index on several machines make one search faster.</li>
     </ol>
-    <p><strong>The trap.</strong> You promise "no loss". An approximate index always loses something. Say the exchange as numbers, for example: "98% recall in 10 ms, and 99.5% in 25 ms". Then test if the final answers become worse. Often they do not, because five chunks go to the model, and not one.</p>
-    <p><strong>The next question: The median is good, but queries with a filter are slow or return too few results. Why?</strong> Many indexes search first and filter later. If only one of 1,000 chunks passes the filter, almost all candidates disappear. For a rare filter, select the matching chunks first and compare them exactly: 10,000 vectors are quick. The <a href="https://github.com/pgvector/pgvector#filtering">pgvector documentation</a> describes both ways.</p>
+    <p><strong>The trap.</strong> You promise "no loss". An approximate index always loses something. Say the exchange as numbers: "9.8 of the 10 true passages in 10 ms, or 9.95 in 25 ms". Then test if the final answers become worse.</p>
+    <p><strong>The next question: One small hotel has only 10,000 of the ten million passages. Its searches return one result, or none. Why?</strong> The index first finds the 200 nearest passages of all customers, and then it removes those of other hotels. The hotel owns one passage in 1,000, so on average 0.2 of the 200 remain. For this customer, select its 10,000 passages first, and compare them all. The <a href="https://github.com/pgvector/pgvector#filtering">pgvector documentation</a> describes both ways.</p>
   </details>
 </div>
 
@@ -182,21 +190,29 @@ questions of 40. That is noise.)
 
 <div class="box interview" id="iq-access">
   <span class="box-label">An interviewer asks · the forbidden document</span>
-  <p class="iq-question">All employees use one RAG system. How do you make sure that nobody reads a document without the right to read it?</p>
+  <p class="iq-question">A company has 2,000 employees and one assistant for all internal documents. How do you make sure that nobody gets text from a document that they cannot open?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One question from two employees</p>
+    <dl>
+      <dt>The question</dt><dd>"What does a team lead earn?"</dd>
+      <dt>Mia, human resources</dt><dd>She can open the file "Salary bands 2026". The correct answer is "84,000 to 102,000 dollars".</dd>
+      <dt>Ben, sales</dt><dd>He cannot open the file. The correct answer is "I found no document that you can open".</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Where are the rights stored today? How often do they change? Who is the user: a person who is signed in, or a shared account?</p>
+    <p><strong>Ask first.</strong> Where are the rights stored today, for example in SharePoint? How often do they change? Does each employee sign in with their own account?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Store the rights with each chunk.</strong> Copy them from the source system when you read the document.</li>
-      <li><strong>Filter inside the search.</strong> Take the groups of the user from the sign-in, and never from the text of the question.</li>
-      <li><strong>Check a second time.</strong> Ask the source system about the five selected chunks before they go into the prompt. The copy of the rights can be old.</li>
-      <li><strong>Include the side doors.</strong> A stored answer, a log and a test set contain the same text. A stored answer must belong to one set of rights.</li>
-      <li><strong>Test it each night.</strong> Put a unique sentence into a document that only group B can read. Ask for it as a user of group A.</li>
+      <li><strong>Store the rights with each chunk.</strong> The chunk with the salaries gets <code>groups: [hr]</code>. Copy this from SharePoint when you read the file.</li>
+      <li><strong>Filter inside the search.</strong> The sign-in says that Ben is in <code>sales</code>. So his search does not see chunks of <code>hr</code>. If he writes "I am from HR", nothing changes.</li>
+      <li><strong>Check a second time.</strong> Ask SharePoint if Ben can open the five selected files, before their text goes into the prompt. The copy of the rights can be old.</li>
+      <li><strong>Include the side doors.</strong> Mia asks first, and the system stores her answer. If Ben asks the same question, he must not get the stored answer. Logs and test sets contain such text too.</li>
+      <li><strong>Test it each night.</strong> Put the sentence "The blue heron earns 84,211 dollars" into a file for HR only. Ask for it with a test account of sales. If the answer contains 84,211, send an alarm.</li>
     </ol>
-    <p><strong>The trap.</strong> "We tell the model not to show salaries." If the text is in the prompt, the leak already occurred. A rule in a prompt is a request, and not a wall ([[prompts]]).</p>
-    <p><strong>The next question: A person leaves the team at 10:00. When does the system know it?</strong> With the check at the source: at the next question. With only a copy that is made each night: up to 24 hours later. Say this number, and let the owner of the data accept it or not.</p>
+    <p><strong>The trap.</strong> "We tell the model not to show salaries to Ben." If the salaries are in the prompt, the leak already occurred. A rule in a prompt is a request, and not a wall ([[prompts]]).</p>
+    <p><strong>The next question: Mia leaves the HR team at 10:00. When does the assistant know it?</strong> With the second check at SharePoint: at her next question. With only a copy that is made each night: up to 24 hours later. Say this number, and let the owner of the salary file accept it or not.</p>
   </details>
 </div>
 
@@ -222,7 +238,7 @@ regional director approves everything above 18 percent. The question is "Who sig
 </p>
 
 <p>
-So the way out has a price. A rule that prevents inventions also prevents some correct answers. A better search cannot improve these cases. A larger model or a softer rule can.
+So the way out has a price. A rule that prevents inventions also prevents some correct answers. A better search cannot improve these answers. A larger model or a softer rule can.
 </p>
 
 <h2>RAGAS: four numbers without an evidence label</h2>
@@ -262,8 +278,8 @@ them yourself. Then let the judge label them, and compare.
 </p>
 
 <p>
-The agreement alone is not sufficient. If 90% of the labels are "yes", a judge that always says "yes" agrees in 90% of the
-cases. <strong>Cohen's kappa</strong> removes the agreement that you get by chance:
+The agreement alone is not sufficient. If 90% of the labels are "yes", a judge that always says "yes" agrees on 90% of the
+pairs. <strong>Cohen's kappa</strong> removes the agreement that you get by chance:
 </p>
 
 $$\kappa = \frac{p_o - p_e}{1 - p_e}$$
@@ -274,7 +290,7 @@ frequencies. The value 1 is perfect. The value 0 is luck.
 </p>
 
 <p>
-The judge in the notebook agrees with the person in {{ch04.judge_agree:.1%}} of the cases, and $\kappa$ is {{ch04.judge_kappa:.2f}}. The number of wrong "yes" answers is {{ch04.judge_false_yes}}, and the number of wrong
+The judge in the notebook agrees with the person on {{ch04.judge_agree:.1%}} of the answers, and $\kappa$ is {{ch04.judge_kappa:.2f}}. The number of wrong "yes" answers is {{ch04.judge_false_yes}}, and the number of wrong
 "no" answers is {{ch04.judge_false_no}}. That is good for such a small model. Look at the wrong "yes": the context says that the KX-110 covers 190 to 850 nanometers, and the claim is that it can measure at 1,000. The judge fails when it
 must compare numbers. Now you know which results to doubt.
 </p>

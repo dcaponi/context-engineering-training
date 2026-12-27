@@ -1,6 +1,6 @@
 <section class="chapter" id="round-technical">
 
-<p class="chapter-meta">24 short questions and two cases</p>
+<p class="chapter-meta">24 short questions and two scenarios</p>
 <h1>The Technical Round</h1>
 
 <p class="lede">
@@ -18,188 +18,207 @@ The questions are typical ones. We collected the themes from public preparation 
 <h2>Prompts and models</h2>
 
 <details class="quick">
-  <summary>Prompt, RAG or fine-tuning: how do you choose?</summary>
-  <p>Look at the failures first. If the model misunderstands the task, change the prompt. If it does not know a fact, give it the document with RAG. If it knows everything but the style or the format is always wrong, fine-tune.</p>
+  <summary>A chatbot of a phone company gives bad answers. Prompt, RAG or fine-tuning: how do you choose?</summary>
+  <p>Read ten bad answers first. "Your contract ends in 24 months", but the customer asked for the price: the task is not clear, so change the prompt. "Roaming costs 5 euros", but it costs 3: a fact is absent, so give the model the price list with RAG. The facts are correct, but each answer has 200 words and not 40, also with examples in the prompt: fine-tune.</p>
   <p>Start with the prompt, because a change takes minutes. You can combine all three ([[adapt]]).</p>
 </details>
 
 <details class="quick">
   <summary>What does the temperature do, and what does top-p do?</summary>
-  <p>The model calculates a probability for each token. The temperature makes this distribution flatter or sharper. Top-p removes the improbable tokens: it keeps the smallest group with a sum of, for example, 90%.</p>
-  <p>For extraction, use a low temperature. But a temperature of zero does not make a hosted model fully repeatable, and some new models do not accept these settings ([[prompts]]).</p>
+  <p>The text is "The capital of France is". The model gives "Paris" 92%, "the" 3%, "a" 1%, and small numbers to thousands of others. A low temperature makes 92% still larger. A high one makes the others more probable. Top-p with 0.95 keeps only the best tokens with a sum of 95%: here "Paris" and "the".</p>
+  <p>To read a total from an invoice, use a low temperature. But zero does not make a hosted model fully repeatable, and some new models do not accept these settings ([[prompts]]).</p>
 </details>
 
 <details class="quick">
-  <summary>How do you get JSON that never breaks your program?</summary>
-  <p>Use the schema function of the API. The decoder then permits only tokens that fit the schema. Validate the values in code after that, because a valid form can contain a wrong number.</p>
-  <p>Add a field for "not found". Without it, the model must invent a value ([[prompts]]).</p>
+  <summary>Your program reads the total of an invoice from the model. How do you get JSON that never breaks the program?</summary>
+  <p>Use the schema function of the API, for example <code>{"total": number or null}</code>. The decoder then permits only tokens that fit, so "The total is 1,240.50 dollars" is not possible. Then check the value in code: is the total equal to the sum of the lines? A valid form can contain a wrong number.</p>
+  <p>The <code>null</code> is important. If the page has no total, the model must otherwise invent one ([[prompts]]).</p>
 </details>
 
 <details class="quick">
   <summary>Does "think step by step" always help?</summary>
-  <p>No. It helps with calculations and tasks of many steps. It costs output tokens and time. In our test with 12 labels, a clear definition of the labels helped more. Measure it on your task ([[prompts]]).</p>
+  <p>No. It helps with "The invoice has 14 lines, a discount of 3% and two tax rates: is the total correct?" It does not help much with "Is this message about a lost card or a late card?" There, a clear definition of the two labels helped more in our test. The steps cost output tokens and time, so measure them on your task ([[prompts]]).</p>
 </details>
 
 <details class="quick">
-  <summary>The model ignores a rule in a long prompt. What do you do?</summary>
-  <p>First, look for a second rule that contradicts it. Then move the rule near the end, say what to do and not only what to avoid, and add one example. Remove text that no test needs.</p>
-  <p>If the rule must never break, do not leave it in the prompt. Check it in code.</p>
+  <summary>The prompt has 40 rules. One says "never give legal advice", and the model does it. What do you do?</summary>
+  <p>First look for a rule that contradicts it, for example "always answer the question completely". Then say what to do: "If a customer asks about a law, send the link to the legal team." Add one example of such a question with the correct answer, and move the rule near the end.</p>
+  <p>If the rule must never break, check the answer in code or with a second model before the customer sees it.</p>
 </details>
 
 <details class="quick">
   <summary>How do you version prompts, and how do you roll back?</summary>
-  <p>A prompt is code. Keep it in git, together with the name of the model and the settings. Each change runs the test set before the release. Write the version of the prompt into each log line. Then a rollback is one change of a setting, and you can see which answers came from which version.</p>
+  <p>A prompt is code. Keep <code>refund_v14.txt</code> in git, together with the name of the model and the settings. Each change runs the test before the release, for example 200 emails with the correct decision. Write "refund_v14" into each log line. If the refunds are wrong on Friday, change one setting back to v13. The log shows which customers got an answer from v14.</p>
 </details>
 
 <details class="quick">
-  <summary>Your prompt is 97% accurate. Why can this be terrible?</summary>
-  <p>It depends on the base rate and on the price of an error. If 2% of the messages are fraud, a program that always says "no fraud" has 98%. Ask for precision and recall of the rare class.</p>
-  <p>Ask also about volume: 3% of one million invoices are 30,000 wrong invoices.</p>
+  <summary>A prompt finds fraud in card payments, and it is 97% accurate. Why can this be terrible?</summary>
+  <p>Take 1,000 payments, and 20 of them are fraud. A program that always says "no fraud" is correct for 980: 98%. So 97% can mean that your prompt finds nothing. Ask two questions. How many of the 20 frauds does it find (recall)? How many of its alarms are real (precision)?</p>
+  <p>Ask also about volume: 3% of one million payments are 30,000 errors.</p>
 </details>
 
 <h2>Search and RAG</h2>
 
 <details class="quick">
-  <summary>Explain a RAG pipeline, and say where the quality breaks.</summary>
-  <p>Before the question: read the documents, cut them into chunks, make an index. At the question: search, rerank, put the best chunks into the prompt, answer with citations.</p>
-  <p>The quality usually breaks before the model: a table that the parser destroyed, a chunk without its title, or a search that misses the document. So measure the search alone ([[rag]]).</p>
+  <summary>Employees ask questions about the travel rules. Explain the RAG pipeline, and say where the quality breaks.</summary>
+  <p>Before the question: read the PDF, cut it into chunks, make an index. At "How much can I spend on a hotel in Paris?": search, rerank, put the best five chunks into the prompt, answer with the source.</p>
+  <p>The quality usually breaks before the model. The parser destroys the table with cities and prices. Or the chunk says "maximum 180 euros" without the title "Hotels in France". So test the search alone: is the correct chunk in the first five ([[rag]])?</p>
 </details>
 
 <details class="quick">
-  <summary>A user says that the answer is wrong, but the document exists. What do you check?</summary>
-  <p>Go through the pipeline from the start. Is the document in the index, and is it the current version? Is the correct chunk in the first 50 results? Is it still there after the reranker? Is it in the prompt?</p>
-  <p>The first "no" is the defect. If all answers are "yes", the model did not use the text. Then change the prompt.</p>
+  <summary>A user says: "The bot told me 14 days for returns, but the document says 30." What do you check?</summary>
+  <p>Follow this one question through the pipeline. Is the document with "30 days" in the index, and is it the current version? Is its chunk in the first 50 results? Is it still there after the reranker? Is it in the prompt?</p>
+  <p>The first "no" is the defect. If the prompt contained "30 days" and the model still wrote 14, look for a second document with "14 days", and then change the prompt.</p>
 </details>
 
 <details class="quick">
-  <summary>How do you select the chunk size, and how do you defend it?</summary>
-  <p>Start with 200 to 500 tokens, and cut at headings. Then measure recall with three sizes on 50 real questions. Show the customer this table, and not an opinion.</p>
-  <p>Keep a table or a function complete, also if it is longer. Add the title of the document to each chunk.</p>
+  <summary>How do you select the chunk size for a machine manual, and how do you defend it?</summary>
+  <p>Start with 200 to 500 tokens, and cut at the headings, for example "4.2 Change the filter". Collect 50 real questions, each with its correct section. Then count for three chunk sizes how often this section is in the first five results. For example: 31, 41 and 38 of 50. Show the customer this table, and not an opinion.</p>
+  <p>Keep a table of error codes complete, also if it is longer. Add the title of the manual to each chunk.</p>
 </details>
 
 <details class="quick">
   <summary>The context window has one million tokens. Do we still need RAG?</summary>
-  <p>Often, yes. Each call pays for the complete text, and it takes longer. A window does not know access rights, and a company has more documents than any window.</p>
-  <p>But for one handbook of 16 pages, send the complete handbook and cache it. That is simpler than a search ([[caching]]).</p>
+  <p>For one handbook of 16 pages: no. Send it all, and cache it ([[caching]]). For 500,000 documents of a company: yes, because no window can hold them.</p>
+  <p>Between these two, calculate. 800,000 tokens at 4 dollars per million are 3.20 dollars for each question. Five chunks are less than one cent. A window also does not know that Ben cannot open the salary file.</p>
 </details>
 
 <details class="quick">
-  <summary>Do we need a vector database?</summary>
-  <p>Not at the start. One million vectors with 768 numbers need about 3 GB. A normal computer compares them all in a short time. An extension of your present database, such as pgvector for Postgres, keeps the rights and the backups in one place.</p>
-  <p>Take a special database when you can name the limit that you reached.</p>
+  <summary>We have 200,000 support articles. Do we need a vector database?</summary>
+  <p>Not at the start. 200,000 vectors with 768 numbers need 0.6 GB. A normal computer compares them all in a fraction of a second. If the articles are already in Postgres, the extension pgvector keeps the text, the rights and the backups in one place.</p>
+  <p>Take a special database when you can name the limit that you reached, for example "50 million vectors, and 300 searches per second".</p>
 </details>
 
 <details class="quick">
   <summary>Dense, sparse or hybrid search?</summary>
-  <p>Sparse search (BM25) finds equal words: codes, names, part numbers. Dense search finds equal meaning in other words. Users do both, so a hybrid is a good default. Join the two lists with RRF, because the scores have different scales ([[hybrid]]).</p>
+  <p>A user types "E-4412": sparse search (BM25) finds the page with exactly this code. Another one types "it makes a loud noise", and the page says "vibration": only dense search finds it. Your users do both, so a hybrid is a good default. Join the two lists with RRF, because the scores have different scales ([[hybrid]]).</p>
 </details>
 
 <details class="quick">
   <summary>When is a reranker worth its price?</summary>
-  <p>When the correct chunk is in the first 50 results, but not in the first 5. A reranker reads the question and each chunk together, so it is slower and more exact. Measure the recall at 50 first. If the chunk is not there, a reranker cannot find it ([[hybrid]]).</p>
+  <p>Take 100 real questions with known documents. The correct document is in the first 50 results for 92 questions, but in the first 5 for only 61. A reranker can repair these 31, because it reads the question and each result together. The other 8 it cannot repair: a document that is not in the list of 50 cannot move up ([[hybrid]]).</p>
 </details>
 
 <details class="quick">
-  <summary>How do you keep the index fresh, and how do you delete?</summary>
-  <p>Give each chunk the id and the version of its document. A change in the source sends an event, and the job replaces all chunks of this document. A complete comparison each night finds lost events.</p>
-  <p>Delete by the document id, also in caches and logs. A deleted document in an answer is a legal problem, and not a small error.</p>
+  <summary>The price list changed this morning, and the bot still gives the old price. How do you keep the index fresh?</summary>
+  <p>Each chunk has the id and the version of its document, for example <code>price-list, v7</code>. When somebody stores v8, the source sends an event. The job then removes all chunks of v7 and adds those of v8. A complete comparison each night finds events that were lost.</p>
+  <p>Delete in the same way, by the document id, also in stored answers and logs. If a customer asks you to delete a contract, no answer may contain it later.</p>
 </details>
 
 <details class="quick">
-  <summary>The second question is "And in Germany?". Why does the search fail?</summary>
-  <p>The search sees only these three words. Let a small model write a complete question from the conversation, and search with that. Log the written question. If it is wrong, you find the error in seconds.</p>
+  <summary>A user asks "What is the delivery time to France?" and then "And to Germany?". Why does the second search fail?</summary>
+  <p>The search sees only "And to Germany?", and it finds pages about Germany, for example the address of the office there. Let a small model write the complete question from the conversation: "What is the delivery time to Germany?" Search with that. Write this question into the log. If it is wrong, you find the error in seconds.</p>
 </details>
 
 <details class="quick">
   <summary>What is contextual retrieval?</summary>
-  <p>A chunk such as "It increased by 3%" does not say who or when. So a cheap model writes one or two sentences of context for each chunk, before the index is made. This helps dense and sparse search. The price is one model call per chunk, and the prompt cache makes it lower.</p>
+  <p>A chunk says: "It increased by 3% in the third quarter." Nobody knows what "it" is, and a search for "revenue of the chemistry division" does not find it. So a cheap model adds one sentence before the index is made: "From the annual report 2025, revenue of the chemistry division." This helps dense and sparse search. The price is one model call per chunk, and the prompt cache makes it lower.</p>
 </details>
 
 <details class="quick">
   <summary>How do you make citations that people can trust?</summary>
-  <p>Give each chunk an id. The model must name the id after each statement. Then code checks two things: the id was in the prompt, and the quoted words are in this chunk. Show the user the original paragraph with one click.</p>
+  <p>Give each chunk an id, for example <code>lease-14</code>. The model must write: "The tenant can leave after 12 months [lease-14: 'after a period of twelve months']." Then code checks two things. Was <code>lease-14</code> in the prompt? Are the quoted words really in this chunk? With one click, the user sees the original paragraph.</p>
 </details>
 
 <details class="quick">
-  <summary>The search needs 1.5 seconds, and the limit is 100 ms. What do you do?</summary>
-  <p>Measure each part first. Typical parts are the embedding of the question, the search, the reranker and the network. Then make the largest one smaller. You can cache frequent questions, use an approximate index, rerank 20 and not 100 results, or move the embedding model to the same machine.</p>
-  <p>Check the recall after each step. A fast search that misses the document has no value.</p>
+  <summary>One search needs 1.5 seconds, and the limit is 100 ms. What do you do?</summary>
+  <p>Measure the parts of one search first. For example: embed the question with a remote API 180 ms, database 60 ms, reranker with 100 results 1,260 ms. Here the reranker is the problem. Rerank 20 results, or remove it and look at what you lose. Then put the embedding model on your own machine, and store the results of frequent searches.</p>
+  <p>Check the recall after each step. A search in 80 ms that misses the correct page has no value.</p>
 </details>
 
 <h2>Quality and trust</h2>
 
 <details class="quick">
-  <summary>How do you test a RAG system?</summary>
-  <p>With two separate tests. For the search: recall and nDCG on questions with known documents. For the answer: is each claim supported by the context, and does it answer the question? With one score only, you do not know which half to repair ([[rag]]).</p>
+  <summary>How do you test a RAG system for travel rules?</summary>
+  <p>Collect 100 questions such as "How much can I spend on a hotel in Paris?" For each one, write down the correct section and the correct answer: "Section 3.1, 180 euros". Then make two separate tests. The search: is section 3.1 in the first five results? The answer: does it say 180, and does the given text support it?</p>
+  <p>With one score only, you do not know which half to repair ([[rag]]).</p>
 </details>
 
 <details class="quick">
-  <summary>When do you trust a language model as a judge?</summary>
-  <p>After you compared it with people. Let two people label 50 to 100 answers, and calculate the agreement without luck (kappa). If the judge agrees with them as well as they agree with each other, use it.</p>
+  <summary>A second model gives each answer of your bot "good" or "bad". When do you trust this judge?</summary>
+  <p>After you compared it with people. Two people of the support team mark the same 100 answers. If they agree on 90, and the judge agrees with each of them on 88, use it. If the judge agrees on 70, repair its instructions first. Calculate the agreement without luck (kappa), because "good" is often the most frequent mark.</p>
   <p>Know its errors: it likes long answers, and it can like answers of its own model family.</p>
 </details>
 
 <details class="quick">
-  <summary>A director says: "Make the model stop lying." What do you answer?</summary>
-  <p>Do not promise zero. Say what you can do: answer only from the documents, show the source, and say "I do not know" if no source is good enough. Then ask which error is the most expensive, and give a number each week.</p>
-  <p>Show the choice: a stricter system makes fewer errors, and it refuses more often.</p>
+  <summary>A director says: "The bot told a customer that we ship to Brazil. We do not. Make it stop lying." What do you answer?</summary>
+  <p>Do not promise zero. Say what you can do: the bot answers only from the shipping page, it shows the source, and without a source it says "I do not know". Then give a number each week: last week, 4 of 200 checked answers were wrong.</p>
+  <p>Show the choice. A stricter bot makes 1 error in 200, but it says "I do not know" 30 times and not 10. The director can select.</p>
 </details>
 
 <details class="quick">
-  <summary>How do you handle personal data?</summary>
-  <p>Send only the fields that the task needs. Replace names and numbers with placeholders before the call, and put them back after it. Read the contract of the provider: storage time, training, region. Do not forget your own logs. They are usually the largest copy.</p>
+  <summary>The emails that you send to a model contain names, addresses and bank accounts. What do you do?</summary>
+  <p>Send only what the task needs. To decide on a refund, the model needs "order 7741, cracked jar", and not the address. Replace the rest before the call: "Dana Miller" becomes <code>[NAME_1]</code>. Put it back after the call.</p>
+  <p>Read the contract of the provider: storage time, training, region. Do not forget your own logs. They are usually the largest copy.</p>
 </details>
 
 <details class="quick">
-  <summary>Two prompts have 84% and 87% on 60 cases. Which one do you release?</summary>
-  <p>There is no winner yet. The standard error at 60 cases is about 5 points. Compare the two prompts on the same cases, and look only at the cases with different results. If you cannot collect more cases, take the shorter prompt ([[prompts]]).</p>
+  <summary>Two prompts decide on the same 60 refund emails. One is correct for 50, the other for 52. Which one do you release?</summary>
+  <p>There is no winner yet. The difference is two emails, and the standard error at 60 emails is about 5 points. Look only at the emails with different decisions. If the new prompt is better on 5 and worse on 3, that can be luck. Label more emails. If you cannot, take the shorter prompt ([[prompts]]).</p>
 </details>
 
-<h2>Two cases</h2>
+<h2>Two scenarios</h2>
 
 <p>
-A case has too little information on purpose. Use the five parts: ask, measure, calculate, decide in an order, name the failure.
+A scenario has too little information on purpose. Each one shows one real item, so that you know what the numbers count. Use the five parts: ask, measure, calculate, decide in an order, name the failure.
 </p>
 
 <div class="box interview" id="iq-insurance">
-  <span class="box-label">A case · contracts of an insurer</span>
-  <p class="iq-question">An insurer has 80,000 contracts as PDF files. Lawyers want answers with an exact quote. The pilot gives good answers for 70% of the questions. The lawyers want 95%. What do you do in the next four weeks?</p>
+  <span class="box-label">A scenario · contracts of an insurer</span>
+  <p class="iq-question">An insurer has 80,000 contracts as PDF files. Lawyers ask questions, and they want an answer with an exact quote. In the pilot, 70% of the answers are good. The lawyers want 95%. What do you do in the next four weeks?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One question of a lawyer</p>
+    <dl>
+      <dt>The question</dt><dd>"Does contract 5512 cover damage by a flood?"</dd>
+      <dt>A good answer</dt><dd>"No. § 7.2: 'Damage caused by surface water is excluded.'"</dd>
+      <dt>A bad answer</dt><dd>"Yes, water damage is covered (§ 7.1)." Section 7.1 is about broken pipes, and the page with § 7.2 is a bad scan.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What does "good" mean, and who decided it? Is a wrong answer worse than no answer? Are the 30% spread, or do they come from one kind of contract?</p>
+    <p><strong>Ask first.</strong> Who decided that an answer is good? Is a wrong answer worse than no answer? Are the bad answers spread, or do they come from one kind of contract?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Read all wrong answers</strong>, perhaps 60. Give each one a cause: the parser, the chunk, the search, the model, or a question without an answer. This takes one day.</li>
-      <li><strong>Calculate what each repair can give.</strong> If 18 of 60 errors come from scanned pages, better text recognition can repair at most 30% of the errors.</li>
-      <li><strong>Repair the start of the pipeline first.</strong> Scans and tables, then the title and the clause number for each chunk, then hybrid search and a reranker.</li>
-      <li><strong>Check each quote in code.</strong> If the quoted words are not in the contract, the user does not see the answer.</li>
-      <li><strong>Permit "I do not know".</strong> Now there are two numbers: how many questions get an answer, and how many of these answers are correct. The lawyers can probably work with 80% and 97%.</li>
-      <li><strong>Test on new questions.</strong> Keep 50 that nobody uses during the repair.</li>
+      <li><strong>Read all wrong answers</strong> of the pilot: 60 of 200. Give each one a cause: the scan, the chunk, the search, the model, or no answer in the contract. This takes one day.</li>
+      <li><strong>Calculate what each repair can give.</strong> If 18 of the 60 come from bad scans, as § 7.2 above, better text recognition can repair at most these 18. The score then goes from 70% to 79%.</li>
+      <li><strong>Repair the start of the pipeline first.</strong> Scans and tables. Then the contract number and the title "§ 7.2 Exclusions" in each chunk. Then hybrid search and a reranker.</li>
+      <li><strong>Check each quote in code.</strong> If the words "Damage caused by surface water is excluded" are not in contract 5512, the lawyer does not see the answer.</li>
+      <li><strong>Permit "I did not find it".</strong> Now there are two numbers. For example: the system answers 160 of 200 questions, and 155 of these answers are correct. That is 97%, and the lawyers search only 40 answers themselves.</li>
+      <li><strong>Test on new questions.</strong> Keep 50 questions that nobody uses during the repair.</li>
     </ol>
-    <p><strong>The trap.</strong> You change the model first. A stronger model reads the same broken table. It writes a more convincing wrong answer.</p>
-    <p><strong>The next question: After four weeks you have 88%. What do you tell them?</strong> The truth, with the remaining errors by cause. Show for which kinds of contract the number is already above 95%. Offer to release those first.</p>
+    <p><strong>The trap.</strong> You change the model first. A stronger model also cannot read the scan of § 7.2. It writes a more convincing wrong answer.</p>
+    <p><strong>The next question: After four weeks you have 88%. What do you tell them?</strong> The truth, with the remaining errors by cause. Show the number for each kind of contract, for example 96% for contracts since 2015 and 71% for older scans. Offer to release the new contracts first.</p>
   </details>
 </div>
 
 <div class="box interview" id="iq-catalogue">
-  <span class="box-label">A case · a shop search</span>
-  <p class="iq-question">A shop has four million products. The team replaced the keyword search with embeddings, and the sales from the search fell by 6%. What happened, and how do you repair it?</p>
+  <span class="box-label">A scenario · a shop search</span>
+  <p class="iq-question">An online shop for tools sells four million products. The team replaced the keyword search with embeddings. The sales from the search fell by 6%. What happened, and how do you repair it?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One search</p>
+    <dl>
+      <dt>The customer types</dt><dd>"wood screw 10 mm"</dd>
+      <dt>The old search</dt><dd>shows wood screws with 10 mm first</dd>
+      <dt>The new search</dt><dd>shows wood screws with 12 mm, and then metal screws with 10 mm</dd>
+      <dt>What occurs</dt><dd>The customer leaves the shop.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Was it an A/B test, or a comparison with last month? Which queries lost sales? What else changed in the same week?</p>
+    <p><strong>Ask first.</strong> Was it an A/B test, or a comparison with last month? Which searches lost sales? What else changed in the same week?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Check the measurement.</strong> Sales change with the season. Only an A/B test at the same time shows the effect of the search.</li>
-      <li><strong>Divide the queries by kind:</strong> part numbers, brands, sizes, and free descriptions. The loss is probably in the first three.</li>
+      <li><strong>Check the measurement.</strong> Sales of tools change with the season. Only an A/B test at the same time shows the effect of the search.</li>
+      <li><strong>Sort the searches by kind:</strong> sizes ("10 mm"), part numbers ("DHP-484"), brands, and descriptions ("something to hang a heavy mirror"). Compare the sales for each kind. The loss is probably in the first three.</li>
       <li><strong>Explain it.</strong> An embedding gives "10 mm" and "12 mm" almost the same vector. For the customer, it is the wrong screw.</li>
-      <li><strong>Put BM25 back, next to the embeddings.</strong> Join the two lists. Use sizes and brands as filters, and not as text.</li>
-      <li><strong>Test with old data first:</strong> 500 queries with the products that people bought. Then start a new A/B test with a small part of the users.</li>
+      <li><strong>Put BM25 back, next to the embeddings.</strong> Join the two lists. Use the size and the brand as filters: only products with 10 mm.</li>
+      <li><strong>Test with old data first.</strong> Take 500 old searches with the product that the customer bought. Count how often this product is in the first ten results. Then start a new A/B test with 5% of the customers.</li>
       <li><strong>Look at the time.</strong> If the new search needs 400 ms more, the delay alone can explain a loss.</li>
     </ol>
-    <p><strong>The trap.</strong> You train a better embedding model for two months. The keyword search that you removed solves most of the problem in two days.</p>
-    <p><strong>The next question: How long must the A/B test run?</strong> Until the number of orders is large enough for the effect. For small effects, that is often weeks. Calculate it before the start, and do not stop on the first good day.</p>
+    <p><strong>The trap.</strong> You train a better embedding model for two months. The keyword search that you removed finds "10 mm" today.</p>
+    <p><strong>The next question: How long must the A/B test run?</strong> Until enough customers bought something. If 3 of 100 searches lead to a sale, a loss of 6% means 2.8 and not 3. You need about 140,000 searches in each group to see this. Calculate it before the start, and do not stop on the first good day.</p>
   </details>
 </div>
 
@@ -217,7 +236,7 @@ You can calculate most answers on the board with these numbers. They are rough, 
     <tr><td>price of output against input</td><td>4 to 8 times</td><td>short answers save money</td></tr>
     <tr><td>price of a cached token</td><td>0.05 to 0.1 times the normal price</td><td>sort the prompt: stable parts first</td></tr>
     <tr><td>good hit rate of an agent loop</td><td>above 90%</td><td>below 80%, look for a changing byte</td></tr>
-    <tr><td>standard error, 80% correct, 100 cases</td><td>4 points</td><td>two prompts with 81% and 84% are equal</td></tr>
+    <tr><td>standard error, 80 of 100 test questions correct</td><td>4 points</td><td>two prompts with 81% and 84% are equal</td></tr>
     <tr><td>chunk size</td><td>200 to 500 tokens</td><td>one subject for each chunk</td></tr>
     <tr><td>one million vectors, 768 numbers</td><td>3 GB</td><td>it fits into the memory of a laptop</td></tr>
     <tr><td>candidates, then results</td><td>50 to 200, then 3 to 10</td><td>recall first, then the order</td></tr>

@@ -546,6 +546,13 @@ pre code {
 .interview .box-label { color: var(--interview); }
 .interview .iq-question { font-size: 1.12rem; font-weight: 600; line-height: 1.45; margin: 0.2rem 0 0.4rem; }
 .interview .iq-hint { font-size: 0.88rem; color: var(--ink-soft); margin: 0 0 0.4rem; }
+/* one real item (an email, an invoice, an alarm), so that the reader knows what the numbers count */
+.iq-item { margin: 0.7rem 0; padding: 0.6rem 0.9rem 0.7rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg-raised); }
+.iq-item .iq-unit { margin: 0 0 0.45rem; font-family: var(--sans); font-size: 0.85rem; font-weight: 600; }
+.iq-item dl { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 0.35rem 1rem; margin: 0; font-size: 0.92rem; line-height: 1.45; }
+.iq-item dt { color: var(--ink-soft); }
+.iq-item dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .iq-item dl { grid-template-columns: 1fr; gap: 0.1rem; } .iq-item dd { margin-bottom: 0.45rem; } }
 .interview ol { padding-left: 1.2rem; }
 .interview li { margin-bottom: 0.4rem; }
 .interview summary { color: var(--interview); }

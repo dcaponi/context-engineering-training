@@ -77,22 +77,30 @@ a larger model, so compare the direction and not the exact difference.)
 
 <div class="box interview" id="iq-support-replies">
   <span class="box-label">An interviewer asks · 50,000 old replies</span>
-  <p class="iq-question">We have 50,000 old replies of our support team. Do we fine-tune a model on them?</p>
+  <p class="iq-question">An online shop for shoes has 50,000 old replies of its support team. Do we fine-tune a model on them?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One pair from the archive</p>
+    <dl>
+      <dt>The customer</dt><dd>"My order 88120 has not arrived. It has been two weeks!"</dd>
+      <dt>The old reply, from 2023</dt><dd>"Hi Dana, so sorry! Shipping takes 10 days. Here is a coupon: SPRING23."</dd>
+      <dt>What is wrong with it today</dt><dd>Shipping now takes 4 days, the coupon is not valid, and the reply contains a name.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What is wrong with the answers of the model today: the facts, or the style? Were the old replies good?</p>
+    <p><strong>Ask first.</strong> What is wrong with the replies of the model today: the facts, or the style? Which of the old replies were good?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Build the baseline first:</strong> a good prompt, five examples and a search in the handbook. Perhaps you are finished.</li>
-      <li><strong>Sort its failures.</strong> Missing facts need a search. A wrong tone or structure is a reason for fine-tuning.</li>
-      <li><strong>Clean the data.</strong> Old replies contain old prices, names of customers and errors, and the model copies all of them. 2,000 good replies are better than 50,000 mixed ones.</li>
-      <li><strong>Divide by time.</strong> Train on the old conversations, and test on the newest ones. If one customer is in both parts, the test is too easy.</li>
-      <li><strong>Compare blind.</strong> A person sees two answers, without the names of the systems, and selects one.</li>
+      <li><strong>Build the baseline first.</strong> Put the rules for shipping and five good replies into the prompt. Add a tool that reads the state of order 88120. Try it on 100 new messages.</li>
+      <li><strong>Sort its bad replies.</strong> "It says 10 days, and not 4": a fact is absent, and a document repairs it. "It is correct, but stiff and too long": this is style, and a reason for fine-tuning.</li>
+      <li><strong>Clean the pairs.</strong> Remove old prices, coupons and names. The model copies all of them. 2,000 good pairs are better than 50,000 mixed ones.</li>
+      <li><strong>Divide by time.</strong> Train on the replies until June, and test on the messages of July. If messages of Dana are in both parts, the test is too easy.</li>
+      <li><strong>Compare blind.</strong> A person of the support team sees two replies to the same message, without the names of the systems, and selects one. Do this 100 times.</li>
       <li><strong>Calculate</strong> when the training pays for itself ([[choosing]]).</li>
     </ol>
     <p><strong>The trap.</strong> "Then the model knows our products." In this chapter, the trained model answers {{ch06.fact_same:.0%}} of the questions in the words of the training, and {{ch06.fact_other:.0%}} in other words.</p>
-    <p><strong>The next question: The base model is replaced in six months. What is lost?</strong> The trained weights are lost. The clean data, the test and the training script stay. So these three are the investment, and the weights are a product that you can make again.</p>
+    <p><strong>The next question: The base model is replaced in six months. What is lost?</strong> Only the trained weights. The 2,000 clean pairs, the 100 test messages and the training script stay. You run the script again on the new model.</p>
   </details>
 </div>
 
@@ -284,20 +292,29 @@ original weights frozen</a>. Its method <code>print_trainable_parameters()</code
 <div class="box interview" id="iq-frozen">
   <span class="box-label">An interviewer asks · draw LoRA</span>
   <p class="iq-question">Draw where the weights of a LoRA fine-tuning go. What stops the training from changing the pretrained weights?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One matrix of a model, as numbers</p>
+    <dl>
+      <dt>W, the query matrix of one block</dt><dd>4,096 × 4,096 = 16.8 million numbers, pretrained</dd>
+      <dt>A</dt><dd>16 × 4,096 = 65,536 numbers, new</dd>
+      <dt>B</dt><dd>4,096 × 16 = 65,536 numbers, new</dd>
+      <dt>The training changes</dt><dd>A and B: 0.8% of the size of W</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take a sheet of paper and draw it in two minutes. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Do we have one task or many? One adapter per customer changes how we serve the model.</p>
+    <p><strong>Ask first.</strong> Do we have one task or many? One adapter for each customer changes how we serve the model.</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Draw one block</strong>, and select one matrix in its attention, for example the query matrix W.</li>
-      <li><strong>Draw a second path</strong> around W: x goes through A and then through B, and the result is added to Wx.</li>
-      <li><strong>Name the two switches:</strong> no gradient for W, and an optimizer that knows only A and B.</li>
-      <li><strong>Say what stays:</strong> the gradient goes through W. Frozen is not the same as cut.</li>
-      <li><strong>Say how you prove it:</strong> hash the pretrained tensors before and after, or switch the adapter off and compare the outputs.</li>
+      <li><strong>Draw one block,</strong> and select one matrix in its attention: the query matrix W above.</li>
+      <li><strong>Draw a second path</strong> around W. The vector x has 4,096 numbers. A makes 16 numbers from them, B makes 4,096 again, and the result is added to Wx.</li>
+      <li><strong>Name the two switches.</strong> In PyTorch, <code>W.requires_grad = False</code>, so W gets no gradient. And the optimizer gets a list with only A and B.</li>
+      <li><strong>Say what stays.</strong> The gradient still goes through W to the blocks before it. Frozen is not the same as cut.</li>
+      <li><strong>Say how you prove it.</strong> Calculate a hash of W before and after the training. The two must be equal.</li>
     </ol>
     <p><strong>The trap.</strong> "LoRA adds a new layer at the end of the model." That is a classifier head. LoRA changes the calculation inside each block.</p>
-    <p><strong>The next question: Does LoRA prevent forgetting?</strong> No. While the adapter is on, the general abilities can suffer as much as with full fine-tuning. But the original weights are still there, so you can switch the adapter off.</p>
+    <p><strong>The next question: We train an adapter for legal letters. Can the model become worse at arithmetic?</strong> Yes. While the adapter is on, the general abilities can suffer. But W is unchanged, so you can switch the adapter off for all other requests.</p>
   </details>
 </div>
 
@@ -311,22 +328,30 @@ time, and store an ordinary model.
 
 <div class="box interview" id="iq-many-customers">
   <span class="box-label">An interviewer asks · 200 customers</span>
-  <p class="iq-question">Each of our 200 customers wants an assistant with its own tone and templates. How do you serve 200 fine-tuned models?</p>
+  <p class="iq-question">We sell a writing assistant to 200 hotels. Each hotel wants its own tone and its own templates. How do you serve 200 fine-tuned models?</p>
+  <div class="iq-item">
+    <p class="iq-unit">The same email of a guest, answered for two hotels</p>
+    <dl>
+      <dt>The guest</dt><dd>"Can we check out at 2 p.m.?"</dd>
+      <dt>A mountain lodge</dt><dd>"Of course, Anna! Sleep well, 2 p.m. is fine for us."</dd>
+      <dt>A business hotel</dt><dd>"Dear Ms. Keller, we confirm the late check-out at 14:00. The fee is 30 euros."</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> How many examples has each customer? How many of them are active at the same time?</p>
+    <p><strong>Ask first.</strong> How many good replies has each hotel? How many hotels write at the same time?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Ask if you need training.</strong> A prompt with five examples per customer, in the cache, is often sufficient.</li>
-      <li><strong>Do the arithmetic.</strong> A model with 8 billion parameters needs 16 GB. 200 merged copies need 3,200 GB. One base model with 200 adapters of about 80 MB needs 32 GB.</li>
-      <li><strong>Select the adapter for each request.</strong> The server keeps one base model, and it can put requests with different adapters into one batch.</li>
-      <li><strong>Take the name of the adapter from the account</strong> that is signed in, and never from the text of the request.</li>
-      <li><strong>Do not mix data.</strong> Train each adapter only on the data of its customer. Otherwise one customer can read the sentences of another.</li>
-      <li><strong>Automate the test.</strong> Nobody reads the results of 200 trainings. Each adapter must be better than the prompt alone, or it is not released.</li>
+      <li><strong>Ask if you need training.</strong> Put five good replies of the hotel into the prompt, and cache them. This is often sufficient for the tone.</li>
+      <li><strong>Do the arithmetic.</strong> A model with 8 billion parameters needs 16 GB. 200 complete copies need 3,200 GB. One model with 200 adapters of about 80 MB needs 32 GB.</li>
+      <li><strong>Select the adapter for each request.</strong> The server keeps one base model. It can answer the lodge and the business hotel in the same batch, each with its own adapter.</li>
+      <li><strong>Take the name of the hotel from the account</strong> that is signed in, and never from the text of the email.</li>
+      <li><strong>Do not mix data.</strong> Train the adapter of the lodge only on replies of the lodge. Otherwise, a guest of one hotel can read a name from another one.</li>
+      <li><strong>Automate the test.</strong> Keep 20 emails of each hotel for the test. An adapter goes live only if its replies are better than those of the prompt alone.</li>
     </ol>
-    <p><strong>The trap.</strong> You merge each adapter "because it is faster". Then you have 200 complete models again.</p>
-    <p><strong>The next question: One customer has only 30 examples. What do you offer?</strong> A prompt with the best five of them, and the other 25 as the test. An adapter can come later, when there are some hundred examples.</p>
+    <p><strong>The trap.</strong> You merge each adapter into the model "because it is faster". Then you have 200 complete models again, and 3,200 GB.</p>
+    <p><strong>The next question: One hotel has only 30 good replies. What do you offer?</strong> A prompt with the best five of them, and the other 25 as the test. An adapter can come later, when there are some hundred replies.</p>
   </details>
 </div>
 

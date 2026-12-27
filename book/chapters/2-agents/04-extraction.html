@@ -215,21 +215,29 @@ With the third signal, no error passes, and {{ch11.auto_printed:.0%}} of the doc
 
 <div class="box interview" id="iq-million-invoices">
   <span class="box-label">An interviewer asks · one million invoices</span>
-  <p class="iq-question">We read one million invoices per month. 72% go through without a person. Is that good?</p>
+  <p class="iq-question">We read one million supplier invoices per month. The system pays 72% of them without a person. Is that good?</p>
+  <div class="iq-item">
+    <p class="iq-unit">Two invoices from the same day</p>
+    <dl>
+      <dt>Invoice 2026-1187</dt><dd>The model reads nine fields: supplier, number, two dates, order, subtotal, tax, total, lines. All checks pass, so the system pays it. Nobody looks.</dd>
+      <dt>Invoice 2026-1188</dt><dd>The sum of the lines is 1,204.50, but the subtotal says 1,240.50. The system stops, and a person looks at it for 3 minutes.</dd>
+      <dt>"72%" means</dt><dd>720,000 invoices went the first way, and 280,000 went the second way.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> How many of the automatic ones are wrong? What does a wrong payment cost? How long does a person need for one invoice?</p>
+    <p><strong>Ask first.</strong> How many of the 720,000 paid invoices were wrong? What does one wrong payment cost?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Translate it into work.</strong> 280,000 invoices of 3 minutes are 14,000 hours per month, or about 88 persons. With 95% it would be 2,500 hours, or about 16 persons.</li>
+      <li><strong>Translate it into work.</strong> 280,000 invoices of 3 minutes are 14,000 hours per month, or about 88 persons. With 95%, it is 2,500 hours, or about 16 persons.</li>
       <li><strong>Look at the other side.</strong> If 0.5% of 950,000 automatic invoices are wrong, that is 4,750 wrong payments. So 95% can be worse than 72%.</li>
-      <li><strong>Find out why invoices stop.</strong> Group them by supplier and by check. Often, a few suppliers and one check cause a large part.</li>
-      <li><strong>Make the review shorter.</strong> Show the one field that failed and its place on the page. Then 3 minutes can become 30 seconds.</li>
-      <li><strong>Increase the coverage in steps</strong>, one supplier at a time, while the precision stays above the limit of the finance team.</li>
+      <li><strong>Find out why invoices stop.</strong> Group the 280,000 by supplier and by check. For example, 40,000 can come from one supplier who writes the order number at the bottom of the page.</li>
+      <li><strong>Make the 3 minutes shorter.</strong> For invoice 2026-1188, show only the subtotal, the sum of the lines and the place on the page. Then a person needs 30 seconds.</li>
+      <li><strong>Increase the share in steps,</strong> one supplier at a time, while the wrong payments stay below the limit of the finance team.</li>
     </ol>
-    <p><strong>The trap.</strong> "Our model reads 98% of the fields correctly." With nine fields, only 83% of the documents are complete.</p>
-    <p><strong>The next question: Nobody reads the automatic invoices. How do you know their precision?</strong> Read a random sample. If 3,000 random invoices contain no error, the error rate is probably below 0.1%, because $3/3{,}000 = 0.001$. This is the rule of three: after n tests without an error, the true rate can still be 3/n. Continue the sample each month, because suppliers change their layouts.</p>
+    <p><strong>The trap.</strong> "Our model reads 98% of the fields correctly." An invoice has nine fields, and $0.98^9 \approx 0.83$. So 17 of 100 invoices have at least one wrong field.</p>
+    <p><strong>The next question: Nobody reads the 720,000 paid invoices. How do you know that they are correct?</strong> Read a random sample. If 3,000 random invoices contain no error, the error rate is probably below 0.1%, because $3/3{,}000 = 0.001$. This is the rule of three: after n tests without an error, the true rate can still be 3/n. Repeat it each month, because suppliers change their layouts.</p>
   </details>
 </div>
 
@@ -268,7 +276,7 @@ prevent this payment. The printed-number rule sends fewer, and it does.
 <ol>
   <li>Start in parallel: the system proposes, and the persons decide as before. Compare for two weeks.</li>
   <li>Then permit the automatic path for one supplier with small amounts.</li>
-  <li>Each correction of a person is a new test case. Store it.</li>
+  <li>Each correction of a person is a new test: this invoice, with the correct value. Store it.</li>
   <li>Watch the rate of reviews. If it increases suddenly, a supplier has a new layout.</li>
   <li>Take 2% of the automatic documents at random for a review. Without this, you never see the errors that pass.</li>
 </ol>

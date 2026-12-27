@@ -1,6 +1,6 @@
 <section class="chapter" id="round-customer">
 
-<p class="chapter-meta">18 short questions and five cases</p>
+<p class="chapter-meta">18 short questions and five scenarios</p>
 <h1>The Customer Round</h1>
 
 <p class="lede">
@@ -19,100 +19,107 @@ The questions are typical ones. We collected the themes from public preparation 
 
 <details class="quick">
   <summary>What does a forward deployed engineer do?</summary>
-  <p>They work inside the organization of the customer, and they write code there. They find the real problem, build a solution in weeks, bring it into production, and tell the product team what they learned.</p>
+  <p>For example: they sit at an insurer for three months. In week one, they see that clerks copy data from emails into an old program. In week three, a first version reads 50 real emails. In week ten, 40 clerks use it each day. Then they tell their product team: "Three customers need this import."</p>
   <p>A consultant leaves a document. A forward deployed engineer leaves a system that people use.</p>
 </details>
 
 <details class="quick">
   <summary>The customer says: "The agent sometimes gives wrong answers." What do you do?</summary>
-  <p>Make it measurable. Ask for the last ten wrong answers, and for the correct ones. Put them into a test, and sort them by cause. Then agree on a number and a date: today 71% of these questions are correct, and in three weeks it will be 90% ([[brief]]).</p>
+  <p>Ask for the last ten wrong answers, as text. For example: "Question: how long is the warranty? Bot: 12 months. Correct: 24 months." Put them into a test with 40 other real questions, and sort the errors by cause. Then agree on a number and a date: today 71% of the questions get a correct answer, and in three weeks it will be 90% ([[brief]]).</p>
 </details>
 
 <details class="quick">
-  <summary>The customer wants a chatbot. How do you find the real problem?</summary>
-  <p>Sit next to the people for one day, and watch the work. Ask what they did yesterday, and not what they want. Count: how many cases, how many minutes, how many errors. Perhaps the problem is a form with 30 fields, and not the absence of a chat.</p>
+  <summary>A logistics company wants a chatbot for its drivers. How do you find the real problem?</summary>
+  <p>Go with a driver for one day. Perhaps they call the office five times to ask "Which gate?", because the gate is not in the app. Count it: 200 drivers, five calls, three minutes for each call are 50 hours per day. Then the solution is one more field in the app, and not a chatbot.</p>
+  <p>Ask what people did yesterday, and not what they want.</p>
 </details>
 
 <details class="quick">
-  <summary>How do you select the first use case?</summary>
-  <p>It occurs often, a person can check the result, the data is available, and one leader wants it. An error is cheap at the start. Avoid the most important process of the company as the first project. You want a success in weeks that opens the door.</p>
+  <summary>An insurer has 20 ideas for AI. How do you select the first one?</summary>
+  <p>Compare two of them. "Sort incoming emails to the correct team": 3,000 per day, a person sees an error at once, and the emails exist. "Decide on large claims": 10 per day, an error costs 100,000 dollars, and the lawyers must agree. Start with the emails. You want a success in weeks that opens the door for the claims.</p>
 </details>
 
 <details class="quick">
-  <summary>You have two weeks, and the customer wants six functions. What do you remove?</summary>
-  <p>Ask which decision or which hour of work each function changes. Build one function completely: with real data, rights, a test and a user. Show the other five as a list with an order. A complete small thing gives trust, and six half things do not.</p>
+  <summary>You have two weeks. The customer wants search, summaries, translation, a chat, a dashboard and email alarms. What do you remove?</summary>
+  <p>Ask which hour of work each one removes. Perhaps 30 lawyers search for old contracts for one hour each day, and nobody can say who needs the translation. Then build only the search, but completely: real contracts, the rights of each lawyer, a test with 40 questions, and two lawyers who use it. Show the other five as a list with an order.</p>
 </details>
 
 <h2>People and obstacles</h2>
 
 <details class="quick">
-  <summary>The customer's engineers do not answer your messages. What do you do?</summary>
-  <p>Ask yourself why. Perhaps they fear more work, or they built the system that you replace. Speak with one of them alone, and ask what they would change. Take one of their problems and solve it. If this does not help, tell your sponsor what is blocked, and not who.</p>
+  <summary>You need the format of an export file. The customer's engineer has not answered three messages. What do you do?</summary>
+  <p>Ask yourself why. Perhaps this engineer built the export that you replace, or has 40 other tickets. Speak with them alone, and ask: "What would you change in this export?" Take one of their problems and solve it, for example the file that fails each Monday.</p>
+  <p>If this does not help, tell your sponsor what is blocked, and not who: "Without the format of the export, the test on Friday is not possible."</p>
 </details>
 
 <details class="quick">
-  <summary>You get no access to production data. How do you continue?</summary>
-  <p>Do not wait, and do not go around the rule. Ask for the schema and 50 rows with changed names. Build generated data with the same form, and test on it. At the same time, ask the security team what they need, and write the request for them.</p>
-  <p>Bring the date of the access into each weekly report.</p>
+  <summary>You build an assistant for bank statements, and you get no access to real ones. How do you continue?</summary>
+  <p>Do not wait, and do not go around the rule. Ask for the list of columns and 50 statements with changed names and amounts. Generate 1,000 statements with the same form, and build on them. At the same time, ask the security team what they need, and write the request for them.</p>
+  <p>Write into each weekly report: "Real statements: requested on December 3, still open."</p>
 </details>
 
 <details class="quick">
-  <summary>You think that the customer's architecture is wrong. What do you say?</summary>
-  <p>First, ask for the reason. There is often one that you do not know. Then make a small test with both designs and their data. Show the number and the risk, and recommend one. If they decide differently, write it down, and help to make their choice work.</p>
-  <p>If it is a danger for people or data, say this clearly, and also to your own company.</p>
+  <summary>The customer wants to train a model of their own on 300 documents. You think that this is wrong. What do you say?</summary>
+  <p>First, ask for the reason. Perhaps the documents must not leave the building, and nobody told you. Then make a small test with 40 of their questions: their design against a search with a finished model. Show the number, for example 22 against 35 correct answers, and the price. Recommend one.</p>
+  <p>If they decide differently, write it down, and help to make their choice work. If it is a danger for people or data, say this clearly, and also to your own company.</p>
 </details>
 
 <details class="quick">
-  <summary>The demonstration fails in front of 15 people. What do you do?</summary>
-  <p>Say what occurred in one sentence, and continue. Show the recording or the screenshots that you prepared. Use the remaining time for the questions of the people. On the same day, send the cause and the date of the correction. Trust depends more on this message than on the demonstration.</p>
+  <summary>You show the assistant to 15 people, and it answers "An error occurred". What do you do?</summary>
+  <p>Say what occurred in one sentence: "The connection to your database is down." Then show the recording of yesterday, with the same question. Use the remaining time for the questions of the people. On the same day, send the cause and the date of the correction. Trust depends more on this message than on the demonstration.</p>
 </details>
 
 <details class="quick">
   <summary>How do you explain RAG to a director without technical knowledge?</summary>
-  <p>"The model is a new colleague who reads very quickly, but does not know our company. Before each answer, we put the correct pages on the desk. If the pages are wrong, the answer is wrong. So most of the work is to find the correct pages."</p>
-  <p>Then say what it means for them: we need an owner for the pages.</p>
+  <p>"The model is a new colleague who reads very quickly, but does not know our company. A customer asks about the warranty. Before the colleague answers, we put the correct page of the handbook on the desk. If we put the page of 2023 there, the answer is wrong. So most of the work is to find the correct page."</p>
+  <p>Then say what it means for them: "We need one person who removes the old pages."</p>
 </details>
 
 <details class="quick">
-  <summary>The compliance team permits no errors. Is the project dead?</summary>
-  <p>No system has zero errors, and their present process also has some. Ask which errors are not acceptable, and design for these. You can show only approved text, let a person confirm, or refuse this kind of question. Compare with the error rate of today. Invite the team into the design, and not only to the final check.</p>
+  <summary>The compliance team of a bank says: "The bot must never make an error." Is the project dead?</summary>
+  <p>No. Ask which errors they mean. "The bot recommends a stock" is not acceptable. "The bot gives the opening hours of the wrong branch" is bad, but not a disaster. For the first kind, the bot gives only a text that the team approved, or it calls a person. For the second kind, compare with today: how often do the people at the phone make this error?</p>
+  <p>Invite the team into the design, and not only to the final check.</p>
 </details>
 
 <details class="quick">
-  <summary>A customer asks for a function that only they need. What do you do?</summary>
-  <p>Separate the need from the function. Often, three customers have the same need with different words. If it is really special, build it at the edge: as a configuration or a small service, and not as a copy of the product. Tell the product team, with the number of customers and the hours.</p>
+  <summary>One customer asks for an export in the format of their old accounting program. Nobody else uses it. What do you do?</summary>
+  <p>Separate the need from the function. The need is "our bookings must arrive in accounting each night", and perhaps three other customers have it too. So build one general export as CSV. A small script outside the product changes it into the old format. Do not make a copy of the product for one customer.</p>
+  <p>Tell the product team: "Four customers need a nightly export. This one took me 12 hours."</p>
 </details>
 
 <h2>Delivery and you</h2>
 
 <details class="quick">
-  <summary>What are your first 30, 60 and 90 days?</summary>
-  <p>In 30 days: know the people, get the access, agree on a number for the success, and show a small thing on real data. In 60 days: a pilot with ten users, a test set, and a report each week. In 90 days: production for one team, a trained owner at the customer, and a decision about the next step.</p>
+  <summary>You start at a customer who wants to answer support emails faster. What are your first 30, 60 and 90 days?</summary>
+  <p>In 30 days: you know the support team and have access to the emails. You agreed on a number, for example "from 9 hours to 2 hours until the first answer". You showed drafts for 20 real emails. In 60 days: ten agents work with the drafts, and each week you report how many they send without a change. In 90 days: the complete team uses it, and a trained person at the customer owns it.</p>
 </details>
 
 <details class="quick">
   <summary>Who owns the system after the pilot?</summary>
-  <p>Answer this question before the pilot. It needs a name at the customer, for the operation and for the facts ([[fresh]]). Build with this person from the first week. Leave a page for operation: what can fail, how to see it, how to go back. Then let them run one release without you.</p>
+  <p>Answer this question before the pilot, with a name: "Ines changes the return rules, and Karim restarts the service" ([[fresh]]). Build with these two from the first week. Leave one page: what can fail, how to see it, how to go back to the last version. Then let Karim release one version without you, while you only watch.</p>
 </details>
 
 <details class="quick">
-  <summary>The system fails at two in the morning. What do you do?</summary>
-  <p>First stop the damage: go back to the last version, or switch the function off. Tell the customer what is affected and when you write again. Then find the cause in the logs. After it, write a short report without blame: what occurred, why nobody saw it, and which test prevents it now.</p>
+  <summary>At two in the morning, the bot of a customer sends empty answers. What do you do?</summary>
+  <p>First stop the damage: go back to the version of yesterday, or show "Please write to us by email". Tell the customer: "Since 01:40, the bot gives empty answers. It is off now. I write again at 08:00." Then find the cause in the logs, for example a new field in the API.</p>
+  <p>After it, write a short report without blame: what occurred, why no alarm came, and which test finds an empty answer now.</p>
 </details>
 
 <details class="quick">
   <summary>Tell me about a project that failed.</summary>
-  <p>Select a real one with your own error in it. Say the situation in two sentences, then your decision, the result with a number, and what you do differently now. Do not say that you "worked too hard". The interviewer looks for a person who finds their own errors early.</p>
+  <p>Select a real one with your own error in it. This is the form: "We built a search for technicians. I tested it with office staff, and never in the workshop. There, people wear gloves and cannot type. After two months, 4 of 60 technicians used it. Now I spend the first day at the place where people work." That is an invented example, so use your own.</p>
+  <p>Do not say that you "worked too hard". The interviewer looks for a person who finds their own errors early.</p>
 </details>
 
 <details class="quick">
   <summary>Why do you want to work with customers, and not only on a product?</summary>
-  <p>Give one true story, and not an adjective. For example: you watched a user, removed one step, and saved them an hour each day. Say also what is difficult for you: travel, old systems, and meetings. A person who knows the price is more convincing.</p>
+  <p>Give one true story, and not an adjective. The form is: "I watched a nurse type the same number into three programs. We removed two of them, and she got 40 minutes back each day. I want to see this again." Use a story of your own.</p>
+  <p>Say also what is difficult for you: travel, old systems, and meetings. A person who knows the price is more convincing.</p>
 </details>
 
 <details class="quick">
-  <summary>How do you know that a deployment was a success?</summary>
-  <p>With numbers from before the start. How many people use it in week eight, without a reminder? How many minutes or errors did it remove? What does one case cost? If the customer extends it to the next team and pays for it, that is the best evidence.</p>
+  <summary>You released a tool that writes drafts for support emails. How do you know that it was a success?</summary>
+  <p>Compare with numbers from before the start. Before: 9 hours until the first answer, and 11 minutes of work per email. In week eight: 2 hours and 6 minutes. 34 of 40 agents use it each day, and nobody reminds them. One draft costs 1 cent. If the customer then pays for the next team, that is the best evidence.</p>
 </details>
 
 <h3>Prepare five stories</h3>
@@ -133,114 +140,159 @@ Questions about you need true stories, so no book can answer them. Prepare five:
 </table>
 </div>
 
-<h2>Five cases</h2>
+<h2>Five scenarios</h2>
 
 <p>
-These cases have no technical trick. The interviewer looks at the order of your steps, and at the first thing that you show to the customer.
+These scenarios have no technical trick. Each one shows one real item: one customer, one delivery note, one call. The interviewer looks at the order of your steps, and at the first thing that you show to the customer.
 </p>
 
 <div class="box interview" id="iq-three-systems">
-  <span class="box-label">A case · one customer, three systems</span>
-  <p class="iq-question">"Which of our customers are at risk?" The data is in SAP, Salesforce and a Postgres database of the product. The three systems do not agree on who a customer is. You have six weeks. What do you do?</p>
+  <span class="box-label">A scenario · one customer, three systems</span>
+  <p class="iq-question">A software company asks you: "Which of our customers will probably leave us?" The data is in SAP, Salesforce and the Postgres database of the product. The three systems do not agree on who a customer is. You have six weeks. What do you do?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One customer in three systems</p>
+    <dl>
+      <dt>SAP</dt><dd>"Hansa Logistik GmbH", number 100482, pays 48,000 euros per year</dd>
+      <dt>Salesforce</dt><dd>"Hansa Logistics", the contract ends on March 31</dd>
+      <dt>The product database</dt><dd>the workspace <code>hansa-hh</code>: 3 of 40 users were active last month</dd>
+      <dt>One line of the result</dt><dd>"Call Hansa Logistik this week: 3 of 40 users are active, and the contract ends on March 31."</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Who acts on the answer, and what do they do? How do they find these customers today? Which list do they trust?</p>
+    <p><strong>Ask first.</strong> Who calls these customers, and how many per week? How do they find them today? Which of the three lists do they trust?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Start with the decision.</strong> The team calls 20 customers per week. So you need a good list of 20, and not a perfect data platform.</li>
-      <li><strong>Join only what is necessary.</strong> Export the 500 largest customers from the three systems. Match them by tax number and email domain, and let a person decide the rest. This takes days, and not months.</li>
-      <li><strong>Write down the definitions</strong> with their owners: what is a customer, what is "at risk"? This is the start of a context layer ([[layer]]).</li>
-      <li><strong>Build the simple rule first:</strong> less use, open tickets, a contract that ends in 90 days. Compare it with the customers who left last year.</li>
-      <li><strong>Show a list in week two.</strong> Ask the team to mark each wrong name. These marks are your test data.</li>
-      <li><strong>Then automate:</strong> a job each night, a reason for each name, and an owner for the matches.</li>
+      <li><strong>Start with the decision.</strong> The team calls 20 customers per week. So you need 20 good lines such as the one above, and not a perfect data platform.</li>
+      <li><strong>Join only what is necessary.</strong> Export the 500 largest customers from the three systems. The tax number and the email domain <code>hansa-logistik.de</code> connect most of them. A person decides the rest. This takes days, and not months.</li>
+      <li><strong>Write down the definitions</strong> with their owners. Is a customer the company that pays, or each workspace? What does "will probably leave" mean? This is the start of a context layer ([[layer]]).</li>
+      <li><strong>Build a simple rule first:</strong> fewer than 20% of the users are active, and the contract ends in 100 days. Test it on last year: how many of the customers who left does it find?</li>
+      <li><strong>Show a list in week two.</strong> Ask the team to mark each wrong line, for example "Hansa moved to a new workspace". These marks are your test data.</li>
+      <li><strong>Then automate:</strong> a job each night, a reason in each line, and an owner for the connection of the three names.</li>
     </ol>
-    <p><strong>The trap.</strong> You plan a central data lake for all systems. After six weeks, you have a diagram and no list.</p>
-    <p><strong>The next question: Two systems show different revenue for the same customer. Which one do you show?</strong> Ask finance for the official one, and show it with its source. Keep the difference in a list for the owners. Often, one number is the order and the other one is the invoice, and both are correct.</p>
+    <p><strong>The trap.</strong> You plan a central data lake for all three systems. After six weeks, you have a diagram, and nobody called Hansa.</p>
+    <p><strong>The next question: SAP says that Hansa pays 48,000 euros, and Salesforce says 52,000. Which number do you show?</strong> Ask finance for the official one, and show it with its source. Often, one number is the order and the other one is the invoice, and both are correct. Keep the difference in a list for the owners.</p>
   </details>
 </div>
 
 <div class="box interview" id="iq-six-weeks">
-  <span class="box-label">A case · a director without patience</span>
-  <p class="iq-question">You are in week six at the customer. The director says: "I have paid for six weeks, and I have seen nothing." Your team waited four weeks for access. What do you say, and what do you do?</p>
+  <span class="box-label">A scenario · a director without patience</span>
+  <p class="iq-question">You build a system for a wholesaler. It reads photos of delivery notes and enters them into the warehouse system. In week six, the director says: "I have paid for six weeks, and I have seen nothing." Your team waited four weeks for access to the warehouse system. What do you say, and what do you do?</p>
+  <div class="iq-item">
+    <p class="iq-unit">What the director can see on Friday</p>
+    <dl>
+      <dt>One delivery note</dt><dd>a photo: "12 boxes of screws, article 4410, order 5530"</dd>
+      <dt>The result of the system</dt><dd>article 4410 · 12 boxes · order 5530: correct</dd>
+      <dt>A wrong result</dt><dd>On another note, it reads a handwritten 7 as a 1.</dd>
+      <dt>What is blocked</dt><dd>The system cannot write into the warehouse system. One signature of the security team is absent.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Which result did they expect by now? Who promised it? Is there a date behind this, for example a meeting of the board?</p>
+    <p><strong>Ask first.</strong> Which result did the director expect by now? Who promised it? Is there a date behind this, for example a meeting of the board?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
       <li><strong>Accept the fact.</strong> "You are right. You have not seen a result, and we should have told you this in week two." Do not start with the access.</li>
-      <li><strong>Say what is true, in three sentences:</strong> what is ready, what is blocked, and what you need.</li>
-      <li><strong>Promise one small thing with a date.</strong> For example: on Friday, 20 real cases go through the system, and you see each result, also the wrong ones.</li>
-      <li><strong>Ask for one action.</strong> "The access needs one signature from the security team. Can you help us today?" The director can solve this in an hour.</li>
+      <li><strong>Say what is true, in three sentences.</strong> "The system reads delivery notes. It cannot write into the warehouse system yet. We need one signature."</li>
+      <li><strong>Promise one small thing with a date.</strong> "On Friday, 20 real delivery notes from this week go through the system. You see each result, also the wrong ones."</li>
+      <li><strong>Ask for one action.</strong> "Can you ask the security team for the signature today?" The director can solve in an hour what blocked you for four weeks.</li>
       <li><strong>Change the rhythm.</strong> Each Friday: a demonstration of ten minutes, one number, one risk.</li>
       <li><strong>Learn from it.</strong> For the next customer, the access is a condition in the contract before the first day.</li>
     </ol>
-    <p><strong>The trap.</strong> You explain for ten minutes why the customer's own team is guilty. It is correct, and you lose the director.</p>
-    <p><strong>The next question: On Friday, only 11 of 20 cases are correct. Do you show it?</strong> Yes. Show the 11, and sort the 9 by cause. Say which causes disappear next week. A director can work with 55% and a plan. A director cannot work with a surprise in week ten.</p>
+    <p><strong>The trap.</strong> You explain for ten minutes why the security team of the customer is guilty. It is correct, and you lose the director.</p>
+    <p><strong>The next question: On Friday, only 11 of the 20 delivery notes are correct. Do you show it?</strong> Yes. Show the 11, and sort the other 9 by cause: 5 with handwriting, 3 dark photos, 1 unknown article. Say which cause disappears next week. A director can work with 55% and a plan, but not with a surprise in week ten.</p>
   </details>
 </div>
 
 <div class="box interview" id="iq-tickets">
-  <span class="box-label">A case · 38,000 tickets with patient data</span>
-  <p class="iq-question">A hospital group has 38,000 support tickets per month. 60% are about passwords, appointments and bills. Tickets can contain patient data. They want AI to answer them. How do you start?</p>
+  <span class="box-label">A scenario · 38,000 messages with patient data</span>
+  <p class="iq-question">A hospital group gets 38,000 messages from patients per month. 60% are about passwords, appointments and bills. Some contain health data. The group wants AI to answer them. How do you start?</p>
+  <div class="iq-item">
+    <p class="iq-unit">Three messages from one morning</p>
+    <dl>
+      <dt>Simple</dt><dd>"I cannot sign in to the patient portal." The patient needs a link for a new password.</dd>
+      <dt>Medical</dt><dd>"I feel dizzy since I take the new tablets. Is this normal?" A nurse must read it at once.</dd>
+      <dt>Unclear</dt><dd>"My appointment and my results are wrong." A person must ask a question.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What occurs with a wrong answer? Which systems contain the answers? Where may the data go, and who decides that?</p>
+    <p><strong>Ask first.</strong> What occurs if the medical message gets an automatic answer? Which system can reset a password? Where may the messages go, and who decides that?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Calculate the prize.</strong> 60% of 38,000 are 22,800 tickets. With 6 minutes each, that is 2,280 hours per month. If the system solves half of them, it saves 1,140 hours.</li>
+      <li><strong>Calculate the prize.</strong> 60% of 38,000 are 22,800 messages. With 6 minutes each, that is 2,280 hours per month. If the system solves half of them, it saves 1,140 hours.</li>
       <li><strong>Clear the data question in week one:</strong> the contract for health data, the region, the storage time, and the people who may read the logs.</li>
-      <li><strong>Sort the tickets before you answer them.</strong> A classifier marks each one as simple, medical or unclear. Medical and unclear tickets always go to a person.</li>
-      <li><strong>Remove work, and not only text.</strong> A password needs a tool that resets it, and not a friendly explanation.</li>
-      <li><strong>Start with drafts.</strong> For four weeks, a person sends each answer. Count how often they change it.</li>
-      <li><strong>Then automate one kind of ticket</strong>, the one with the fewest changes. Watch the tickets that people open again.</li>
+      <li><strong>Sort before you answer.</strong> A classifier marks each message as simple, medical or unclear, as in the example. Medical and unclear ones always go to a person.</li>
+      <li><strong>Remove work, and not only text.</strong> For the first message, use a tool that sends the link. A friendly explanation of passwords does not help.</li>
+      <li><strong>Start with drafts.</strong> For four weeks, a person sends each answer. Count how often they change the text.</li>
+      <li><strong>Then automate one kind of message,</strong> the one with the fewest changes, probably passwords. Watch how many of these patients write again.</li>
     </ol>
-    <p><strong>The trap.</strong> You start with the most interesting tickets, the medical ones. They have the highest risk and the smallest number.</p>
-    <p><strong>The next question: The model marks a medical ticket as a password problem. How do you prevent it?</strong> Set the limit so that doubt goes to a person. Search for medical words with a simple rule before the model. Read a random sample of the simple group each week, and count this error separately.</p>
+    <p><strong>The trap.</strong> You start with the most interesting messages, the medical ones. An error is dangerous there, and they are only a small group.</p>
+    <p><strong>The next question: A patient writes: "My password does not work, and I need my insulin dose for tonight." The model marks it as simple. How do you prevent this?</strong> Search for medical words, such as "dose" and "insulin", with a simple rule before the model. If one is present, a person gets the message. Also read 100 random messages of the simple group each week, and count this error separately.</p>
   </details>
 </div>
 
 <div class="box interview" id="iq-dispatch">
-  <span class="box-label">A case · help arrives too late</span>
-  <p class="iq-question">A city says: "Our emergency services need too long. Use AI to make them faster." What do you do?</p>
+  <span class="box-label">A scenario · help arrives too late</span>
+  <p class="iq-question">A city says: "Our ambulances arrive too late. Use AI to make them faster." What do you do?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One emergency call, with its time stamps</p>
+    <dl>
+      <dt>18:02:10</dt><dd>the phone rings</dd>
+      <dt>18:03:05</dt><dd>a call taker answers: 55 seconds</dd>
+      <dt>18:05:20</dt><dd>an ambulance gets the job: 2 minutes 15 seconds</dd>
+      <dt>18:06:50</dt><dd>the crew leaves: 1 minute 30 seconds</dd>
+      <dt>18:13:30</dt><dd>the ambulance arrives: 6 minutes 40 seconds. The complete time is 11 minutes 20 seconds.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Too long compared with what: a law, another city, or last year? Is it the average, or the slowest 10%? In which districts and hours?</p>
+    <p><strong>Ask first.</strong> Too late compared with what: a law, another city, or last year? Is it the average call, or the slowest 10%? In which districts and at which hours?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Divide the time.</strong> The phone rings, the call taker asks, a vehicle gets the job, the crew leaves, the vehicle drives. Get the time stamps for each part.</li>
-      <li><strong>Find the part with the largest delay</strong>, and look at the slowest cases. Perhaps the drive needs 7 of 11 minutes, and nobody can change that with a language model.</li>
-      <li><strong>Find the cause.</strong> For example: at 6 p.m. there are too few call takers, or vehicles wait 40 minutes at one hospital.</li>
-      <li><strong>Select the simplest tool.</strong> A new shift plan, a different place for two vehicles, a forecast of the demand. AI is one option in the list.</li>
-      <li><strong>Test it without danger.</strong> Calculate on last year's calls first. Then try it in one district, with a rule to stop.</li>
-      <li><strong>Say who can suffer.</strong> If the average becomes better, a district can still become worse. Show the numbers for each district.</li>
+      <li><strong>Get these time stamps for all calls of last year.</strong> Then you can talk about parts, and not about "too late".</li>
+      <li><strong>Find the part that is not normal.</strong> The drive is the longest part, but it needs almost seven minutes at each hour. The 55 seconds are different: at 10:00, a call taker answers after 8 seconds.</li>
+      <li><strong>Find the cause.</strong> At 18:00, there are 90 calls per hour and only five call takers. In another city, it can be ambulances that wait 40 minutes at one hospital.</li>
+      <li><strong>Select the simplest tool.</strong> Here, a new shift plan puts two more people at the phones from 17:00 to 20:00. A forecast of the calls per hour can help with the plan. AI is one option in the list.</li>
+      <li><strong>Test it without danger.</strong> Calculate the new plan with the calls of last year first. Then try it for four weeks, with a rule to stop.</li>
+      <li><strong>Say who can suffer.</strong> If two people move to the evening, the calls at 6:00 can wait longer. Show the numbers for each hour and each district.</li>
     </ol>
-    <p><strong>The trap.</strong> You propose a voice assistant for the calls in the first minute. Nobody has said that the calls are the problem.</p>
-    <p><strong>The next question: The data shows that the hospital doors are the problem. That is not your contract. What do you do?</strong> Show it to the city, because it is the answer to their question. Offer what you can do for it, for example a display of the free places. If the solution is not software, say so.</p>
+    <p><strong>The trap.</strong> You propose a voice assistant that answers the calls. Nobody has looked at the time stamps, and perhaps the calls are not the problem.</p>
+    <p><strong>The next question: The time stamps show that ambulances wait at the doors of the hospitals. That is not in your contract. What do you do?</strong> Show it to the city, because it is the answer to their question. Offer what you can do for it, for example a display of the free places in each hospital. If the solution is not software, say so.</p>
   </details>
 </div>
 
 <div class="box interview" id="iq-three-banks">
-  <span class="box-label">A case · three fraud systems</span>
-  <p class="iq-question">A bank bought three smaller banks. Each one has its own fraud system. The bank wants one system with AI. What do you do in the first 90 days?</p>
+  <span class="box-label">A scenario · three fraud systems</span>
+  <p class="iq-question">A bank bought three smaller banks. Each one has its own system that finds card fraud. The bank wants one system with AI. What do you do in the first 90 days?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One alarm</p>
+    <dl>
+      <dt>The payment</dt><dd>890 dollars for electronics, at 03:12, in another country</dd>
+      <dt>The three systems</dt><dd>Bank A: "score 87 of 100". Bank B: "rule 14". Bank C: "red".</dd>
+      <dt>The analyst</dt><dd>calls the customer, who is on vacation: a false alarm, after 12 minutes of work</dd>
+      <dt>A label</dt><dd>"no fraud". Today, each bank stores it in its own way, or not at all.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take ten minutes and a sheet of paper. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What does the bank lose through fraud, and what through good customers who are blocked? Which contracts and laws keep the old systems alive?</p>
+    <p><strong>Ask first.</strong> What does the bank lose through fraud, and what through good customers with a blocked card? Which laws and contracts keep the old systems alive?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Weeks 1 to 3: watch and count.</strong> Sit with the analysts of each bank. For each system: alarms per day, share of real fraud, minutes per alarm.</li>
-      <li><strong>Do not replace anything yet.</strong> The old systems catch fraud today. A gap of one day is expensive.</li>
-      <li><strong>Weeks 4 to 8: one place for the alarms.</strong> Put the alarms of the three systems into one list, with one format. The analysts get a value, and you get the data.</li>
-      <li><strong>Then add AI at a safe point:</strong> a summary of each case with its sources. The analyst decides, and the decision becomes a label.</li>
-      <li><strong>Weeks 9 to 12: run a common model next to the old systems</strong>, without an effect. Compare what each one finds.</li>
-      <li><strong>End with a decision:</strong> which old system can stop first, with which evidence, and who signs it.</li>
+      <li><strong>Weeks 1 to 3: watch and count.</strong> Sit with the analysts of each bank. For each system, count the alarms per day, the share of real fraud, and the minutes per alarm.</li>
+      <li><strong>Do not replace anything yet.</strong> The old systems stop fraud today. A gap of one day is expensive.</li>
+      <li><strong>Weeks 4 to 8: one list for all alarms.</strong> "87", "rule 14" and "red" get one common format, with the payment and the customer. The analysts need one screen, and not three.</li>
+      <li><strong>Store each decision as a label.</strong> After the call, the analyst clicks on "fraud" or "no fraud". After some weeks, you have thousands of labeled alarms in one format.</li>
+      <li><strong>Add AI at a safe point.</strong> It writes a summary for each alarm: "The customer bought a flight to this country on Monday." The analyst decides.</li>
+      <li><strong>Weeks 9 to 12: run one new model next to the old systems,</strong> without an effect. Compare which real frauds each one finds. Then propose which old system can stop first, and who signs it.</li>
     </ol>
-    <p><strong>The trap.</strong> You promise one new model for everything in 90 days. You have three definitions of fraud, and no common label.</p>
-    <p><strong>The next question: The new model finds more fraud, but it cannot explain why. Does it go live?</strong> Not to block customers alone. The bank must give a reason. Use it to put cases into an order for the analysts, and use rules with a reason for the decision.</p>
+    <p><strong>The trap.</strong> You promise one new model for all three banks in 90 days. But bank B has only rules, bank C has only colors, and nobody has common labels for the training.</p>
+    <p><strong>The next question: The new model finds more fraud, but it cannot say why it stopped a payment. Does it go live?</strong> Not to block cards alone. The bank must give the customer a reason. Use the model to put the alarms into an order for the analysts, and use rules with a reason for the block.</p>
   </details>
 </div>
 
@@ -254,8 +306,8 @@ These cases have no technical trick. The interviewer looks at the order of your 
     <tr><td>facts that repair most errors</td><td>10 to 60 short entries</td><td>a context layer is small at the start</td></tr>
     <tr><td>one entry</td><td>20 to 60 tokens</td><td>a longer one is a document: search it</td></tr>
     <tr><td>facts to add before a second run</td><td>5 to 15</td><td>begin with facts that a signature shows</td></tr>
-    <tr><td>hidden cases for a release</td><td>30 to 100</td><td>the builder never sees them</td></tr>
-    <tr><td>cases with "no answer"</td><td>20 to 30%</td><td>they test the limits of the system</td></tr>
+    <tr><td>hidden test questions for a release</td><td>30 to 100</td><td>the builder never sees them</td></tr>
+    <tr><td>test questions without an answer in the data</td><td>20 to 30%</td><td>they test the limits of the system</td></tr>
     <tr><td>set-up of a cloud product with a warehouse</td><td>30 to 90 minutes</td><td>most of it is access rights</td></tr>
     <tr><td>work hours of one person per month</td><td>about 150</td><td>1,140 hours are 7 to 8 people</td></tr>
   </tbody>

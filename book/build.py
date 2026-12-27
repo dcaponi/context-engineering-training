@@ -591,7 +591,9 @@ def fill_question_list(chapters: list[Chapter]) -> None:
 def check_questions(chapters: list[Chapter]) -> list[str]:
     """Each numbered chapter asks an interview question, and each discussion is folded.
 
-    The reader must be able to answer before the discussion is visible.
+    The reader must be able to answer before the discussion is visible. So each question also shows
+    one real item: one email with its label, one invoice, one alarm. Without it, a "case" or an
+    "entry" in the discussion has no meaning for the reader.
     """
     problems: list[str] = []
     for ch in chapters:
@@ -602,6 +604,8 @@ def check_questions(chapters: list[Chapter]) -> list[str]:
             problems.append(f"{ch.chap_id}: an interview box has an unexpected form")
         problems += [f"{ch.chap_id}: {m['id']} has no folded discussion"
                      for m in found if "<details>" not in m["rest"]]
+        problems += [f'{ch.chap_id}: {m["id"]} shows no real item (<div class="iq-item">) before the discussion'
+                     for m in found if 'class="iq-item"' not in m["rest"].split("<details>")[0]]
         if len(QUICK_RE.findall(ch.body)) != ch.body.count('class="quick"'):
             problems.append(f"{ch.chap_id}: a quick question has an unexpected form")
     return problems

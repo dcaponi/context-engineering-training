@@ -229,21 +229,30 @@ needs one second or more, so the reranker is often acceptable. In a search field
 
 <div class="box interview" id="iq-new-embeddings">
   <span class="box-label">An interviewer asks · a new embedding model</span>
-  <p class="iq-question">A new embedding model is first on the public leaderboard. Do we change, and how do we move ten million chunks?</p>
+  <p class="iq-question">A law firm searches in ten million passages of contracts. A new embedding model is first on the public leaderboard. Do we change, and how do we move the ten million passages?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One test query from the log of the firm</p>
+    <dl>
+      <dt>A lawyer types</dt><dd>"Can the tenant end the lease early?"</dd>
+      <dt>The correct passage</dt><dd>"§ 14 The lessee may terminate this agreement before the end of its term …"</dd>
+      <dt>With the old model</dt><dd>the passage is at place 38 in the results</dd>
+      <dt>With the new model</dt><dd>the passage is at place 6</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What is wrong with the results today? Do we have test queries of our own?</p>
+    <p><strong>Ask first.</strong> What is wrong with the results today? Do we have queries such as this one, with the correct passage?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Test before you move.</strong> Embed the documents of 200 of your own queries, and a sample of the others. Compare recall@100 in pairs, with an interval.</li>
-      <li><strong>Know the hard rule.</strong> Vectors of two models are not comparable. The query and all documents must use the same model, so you need a complete second index.</li>
-      <li><strong>Calculate.</strong> Ten million chunks of 300 tokens are 3 billion tokens. At 0.10 dollars per million, that is 300 dollars. The tokens are cheap. The test and the change are the work.</li>
-      <li><strong>Move without a stop.</strong> Write new documents into both indexes. Fill the second one in the background. Send real queries to both, and compare.</li>
-      <li><strong>Change one setting, and keep the old index for two weeks.</strong> Store the name of the model with each vector.</li>
+      <li><strong>Test before you move.</strong> Collect 200 such queries, each with its correct passage. Embed these 200 passages and 100,000 others with both models. Count for each model how often the correct passage is in the first 100.</li>
+      <li><strong>Know the hard rule.</strong> Vectors of two models are not comparable. The query and all passages must use the same model, so you need a complete second index.</li>
+      <li><strong>Calculate.</strong> Ten million passages of 300 tokens are 3 billion tokens. At 0.10 dollars per million, that is 300 dollars. The tokens are cheap. The test and the change are the work.</li>
+      <li><strong>Move without a stop.</strong> Write each new contract into both indexes. Fill the second index in the background. Send the real queries to both, and compare the results.</li>
+      <li><strong>Change one setting,</strong> and keep the old index for two weeks. Store the name of the model with each vector.</li>
     </ol>
-    <p><strong>The trap.</strong> You replace the vectors step by step in one index. During this time, old and new vectors are mixed. No error occurs, and the results are bad.</p>
-    <p><strong>The next question: Your test shows a gain of one point, and the interval contains zero. What do you do?</strong> Stay. Fusion with BM25 gave a real gain in this chapter, and it did not need new vectors. Test such steps first.</p>
+    <p><strong>The trap.</strong> You replace the vectors in the present index, one contract after the other. During this time, the index contains vectors of two models. No error occurs, but the lawyers get random passages.</p>
+    <p><strong>The next question: The old model finds 174 of the 200 passages, and the new one finds 176. What do you do?</strong> Stay. Two passages can be luck. In this chapter, the fusion with BM25 gave a real gain, and it did not need new vectors. Test such steps first.</p>
   </details>
 </div>
 

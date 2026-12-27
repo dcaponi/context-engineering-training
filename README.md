@@ -70,7 +70,7 @@ uv run jupyter lab                        # then open 01_prompt_engineering/prom
 [`lab/`](lab/README.md) contains an invented game studio: a warehouse with 450,000 events (DuckDB, SQLite,
 Parquet, CSV), the code of its app in two versions, a wiki with old pages, definitions and support tickets.
 
-- **Build:** three briefs for your coding agent, and a referee with hidden cases.
+- **Build:** three briefs for your coding agent, and a referee with hidden questions.
 - **Run:** the chapter "Real Products" loads the same data into real products: an MCP server and an open-source context layer on your
   computer, then MotherDuck, Hex, Omni, Databricks Free Edition, and DataBryte with a BigQuery sandbox.
 
@@ -102,7 +102,7 @@ The measurements are not typed by hand. A solution notebook calls
 `{{ch03.ndcg:.3f}}`, and `book/build.py` fills it in. The build stops if a number is missing.
 Chapter numbers are not typed either: a chapter says `Chapter [[rag]]`, and the script writes the number and the link.
 
-Read the numbers with care. They come from **small** models, and many tests have 24 to 60 cases.
+Read the numbers with care. They come from **small** models, and many tests have only 24 to 60 questions, messages or invoices.
 The mechanisms transfer to large models. The levels do not.
 
 Some boxes show production code for paid models or for libraries that are not installed here.

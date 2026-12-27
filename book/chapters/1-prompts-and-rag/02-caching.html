@@ -326,21 +326,30 @@ A second sign is the time to the first token. In the notebook, a hit decreases i
 
 <div class="box interview" id="iq-kv-cache">
   <span class="box-label">An interviewer asks · draw the KV cache</span>
-  <p class="iq-question">Draw a transformer, and show where the KV cache lives. How do you know that a request had a cache hit?</p>
+  <p class="iq-question">Draw a transformer, and show where the KV cache lives. Then look at the two requests below. How do you know that the second one had a cache hit?</p>
+  <div class="iq-item">
+    <p class="iq-unit">Two requests to the same support assistant, one minute apart</p>
+    <dl>
+      <dt>Request 1</dt><dd>the manual (11,000 tokens) + "How do I reset the pump?"</dd>
+      <dt>Its usage report</dt><dd>written to the cache: 11,000 · read from the cache: 0 · other input: 12</dd>
+      <dt>Request 2</dt><dd>the same manual + "What does error E-17 mean?"</dd>
+      <dt>Its usage report</dt><dd>written to the cache: 0 · read from the cache: 11,000 · other input: 11</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Take a sheet of paper and draw it in two minutes. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Do we use a provider, or do we serve the model? With a provider, you see only the usage fields.</p>
+    <p><strong>Ask first.</strong> Do we use a provider, or do we serve the model? With a provider, you see only this usage report.</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Draw the blocks</strong>, and one box with K and V next to each block. Write "read only" on the blocks and "one per text" on the boxes.</li>
-      <li><strong>Show one new token.</strong> It calculates its own q, k and v. It compares q with all stored keys, and it adds its k and v to the store.</li>
-      <li><strong>Say what the cache saves.</strong> It saves the prefill of the equal prefix. It does not make each new token of the answer cheaper.</li>
-      <li><strong>Say how the server decides.</strong> It compares chained hashes of blocks from the start. The first different block ends the hit.</li>
-      <li><strong>Say how you see it:</strong> the usage fields of each response, a graph of the hit rate, and an alarm if it falls.</li>
+      <li><strong>Draw the blocks,</strong> and one box with K and V next to each block. Write "read only" on the blocks and "one per text" on the boxes.</li>
+      <li><strong>Show one new token.</strong> The first token of "What does error E-17 mean?" calculates its own q, k and v. It compares q with the 11,000 stored keys. Then its k and v go to place 11,001.</li>
+      <li><strong>Say what request 2 saves.</strong> The model does not read the manual again. It reads 11 new tokens, and then it starts to write. The words of the answer do not become cheaper.</li>
+      <li><strong>Say how the server decides.</strong> It cuts the prompt into blocks of tokens and compares their hashes from the start. The first different block ends the hit.</li>
+      <li><strong>Read the report.</strong> Request 2 took 11,000 of 11,011 tokens from the cache: 99.9%. If somebody writes the current time above the manual, this number falls to zero.</li>
     </ol>
-    <p><strong>The trap.</strong> "The cache stores the answers." It stores vectors of the input. The model still calculates each answer, so two calls with a hit can give two different answers.</p>
-    <p><strong>The next question: Can one customer see the cached prompt of another?</strong> The content, no: a hit needs the same tokens, so you must already know them. But the time of the answer shows that somebody sent this prefix. Therefore providers separate the caches of different organizations.</p>
+    <p><strong>The trap.</strong> "The cache stores the answers." It stores vectors of the input. Send request 2 again: it has a hit, but the model writes a new answer, perhaps in other words.</p>
+    <p><strong>The next question: Another customer sends the same manual. Can they see our question about E-17?</strong> No. A hit needs the same tokens, so they get only what they already sent. But a quick answer shows that somebody sent this manual before. Therefore providers separate the caches of different organizations.</p>
   </details>
 </div>
 
@@ -374,21 +383,29 @@ the same prompt in six ways and measures the part of the input that comes from t
 
 <div class="box interview" id="iq-slow-start">
   <span class="box-label">An interviewer asks · four seconds of silence</span>
-  <p class="iq-question">Our assistant needs four seconds until the first word, and the bill for input tokens doubled. Where do you look first?</p>
+  <p class="iq-question">Our travel assistant answers in a chat. Since Tuesday, users wait four seconds for the first word, and we pay five times more for input tokens. The number of chats is the same. Where do you look first?</p>
+  <div class="iq-item">
+    <p class="iq-unit">The usage report of one ordinary message in a chat</p>
+    <dl>
+      <dt>Last week</dt><dd>12,000 input tokens, 10,800 of them from the cache</dd>
+      <dt>Today</dt><dd>12,000 input tokens, 0 of them from the cache</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> How long is the prompt? How many turns has a conversation? What does the provider report about the cache?</p>
+    <p><strong>Ask first.</strong> What did we release on Tuesday? Is only the first message of a chat slow, or each message?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Read the hit rate</strong> in the usage fields of the responses. This takes five minutes, and it is the most probable cause.</li>
-      <li><strong>Compare two requests that follow each other</strong>, byte by byte. The first difference is the cause: a date, a request number, a tool list in another order.</li>
-      <li><strong>Say what it is worth.</strong> Take a prompt of 12,000 tokens. If 90% comes from the cache at a tenth of the price, you pay for 2,280 tokens. That is five times less.</li>
-      <li><strong>Divide the time into parts:</strong> the queue, the search, the prefill, the hidden reasoning. The cache decreases only the prefill.</li>
-      <li><strong>Only then</strong> shorten the prompt or select a smaller model.</li>
+      <li><strong>Read the report above.</strong> The hit rate fell from 90% to 0%. This takes five minutes, and it explains both the time and the bill.</li>
+      <li><strong>Compare the prompts of two messages in the same chat,</strong> byte by byte. For example, one starts with <code>Time: 14:02:11</code>, and the next one with <code>Time: 14:02:58</code>. Everything after this line is new for the cache.</li>
+      <li><strong>Find the reason.</strong> On Tuesday, somebody added the time, because users ask "Is your office open now?"</li>
+      <li><strong>Move the time to the end,</strong> next to the newest message of the user. The rules, the tools and the old messages are then the same prefix again.</li>
+      <li><strong>Say what it is worth.</strong> A cached token costs a tenth. So one message costs as much as 1,200 + 1,080 = 2,280 tokens, and not 12,000.</li>
+      <li><strong>Add an alarm</strong> for a hit rate below 80%. The next change of this kind then costs one hour, and not one week.</li>
     </ol>
-    <p><strong>The trap.</strong> "We use a smaller model." It makes the symptom smaller, it can decrease the quality, and the defect stays in the code.</p>
-    <p><strong>The next question: The hit rate is 95%, and the four seconds are still there. What is it?</strong> It is not the prefill. Look at the work before the model starts to write: a search, a tool call, hidden reasoning, or a queue at the provider.</p>
+    <p><strong>The trap.</strong> "We use a smaller model." The first word comes earlier, but the time is still in the first line, and you still pay for 12,000 tokens.</p>
+    <p><strong>The next question: The hit rate is 90% again, but users still wait four seconds. What is it?</strong> Measure the parts of one message. For example: queue 0.1 s, search for flights 2.9 s, read the prompt 0.4 s, hidden reasoning 0.6 s. Here the search for flights is the problem, and no cache for prompts can help.</p>
   </details>
 </div>
 

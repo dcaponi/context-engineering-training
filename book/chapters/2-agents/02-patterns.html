@@ -150,7 +150,7 @@ does not have</strong>: a test, a search result, the original text, or a larger 
 <h3>Router</h3>
 <p>
 A router classifies the input and starts one of several procedures. Each procedure has a short prompt for one kind of input. The notebook has {{ch09.n_mixed}} emails of
-three kinds. The router is correct in {{ch09.route_acc:.0%}} of the cases. The complete system solves {{ch09.routed:.0%}} with {{ch09.routed_tok:,.0f}} tokens per email. One
+three kinds. The router is correct for {{ch09.route_acc:.0%}} of the emails. The complete system solves {{ch09.routed:.0%}} with {{ch09.routed_tok:,.0f}} tokens per email. One
 general prompt with all the rules solves {{ch09.general:.0%}} with {{ch09.general_tok:,.0f}} tokens.
 </p>
 
@@ -197,21 +197,30 @@ fraction $c$ of the errors and permits one more attempt changes $p$ to $p + (1 -
 
 <div class="box interview" id="iq-four-of-five">
   <span class="box-label">An interviewer asks · four of five runs</span>
-  <p class="iq-question">Your agent completes the job in four of five runs. How do you find the cause, and how do you improve it?</p>
+  <p class="iq-question">An agent moves appointments for a dental clinic. It needs 12 steps: it reads the message, finds the patient, finds a free time, moves the appointment and confirms it. It succeeds in four of five runs. How do you find the cause, and how do you improve it?</p>
+  <div class="iq-item">
+    <p class="iq-unit">One failed run</p>
+    <dl>
+      <dt>The patient writes</dt><dd>"Can I move Thursday's cleaning to next week, after 4 p.m.?"</dd>
+      <dt>Steps 1 to 4</dt><dd>The agent finds the patient and the appointment: correct.</dd>
+      <dt>Step 5</dt><dd>It searches a free time on Friday of <em>this</em> week: the first wrong step.</dd>
+      <dt>Steps 6 to 12</dt><dd>It moves the appointment to Friday and confirms it: consequences of step 5.</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> Does the same input fail each time, or only sometimes? How many steps has a run? How do we know that a run was successful?</p>
+    <p><strong>Ask first.</strong> Does this message fail each time, or only sometimes? How do we know today that a run was successful?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Read 20 failed runs</strong>, and mark the <em>first</em> wrong step in each. The later errors are only consequences.</li>
-      <li><strong>Calculate.</strong> With 12 steps, 80% means that each step is correct in 98.2% of the cases, because $0.982^{12} \approx 0.80$. For 95%, each step needs 99.6%. No better wording gives you this on each step.</li>
-      <li><strong>Remove steps.</strong> If a step is the same in each run, code does it.</li>
-      <li><strong>Add a check after the weakest step.</strong> If checks find 80% of the errors and permit one more attempt, $0.982$ becomes $0.996$. The complete run then succeeds in 95% of the cases.</li>
-      <li><strong>Repeat each test case five times</strong>, and report how many runs pass. One run per case hides exactly this problem.</li>
+      <li><strong>Read 20 failed runs,</strong> and mark only the <em>first</em> wrong step in each. If 13 of 20 begin at step 5, the dates are the problem, and not the model in general.</li>
+      <li><strong>Calculate.</strong> With 12 steps, 80% means that each step is correct in 98.2% of the runs, because $0.982^{12} \approx 0.80$. For 95%, each step needs 99.6%. No better wording gives you this on each step.</li>
+      <li><strong>Remove steps.</strong> The confirmation has the same form each time. So code sends it, and not the model.</li>
+      <li><strong>Add a check after the weakest step.</strong> Code compares the free time with the wish: is it next week, and after 16:00? If not, the agent tries step 5 again.</li>
+      <li><strong>Repeat each test message five times,</strong> and report how many runs succeed. One run for each message hides exactly this problem.</li>
     </ol>
-    <p><strong>The trap.</strong> "We run it again until it works." Without a check, nobody knows which run worked.</p>
-    <p><strong>The next question: No two runs use the same steps. How do you write a test?</strong> Test the state at the end, and not the way: the file exists, the order is changed, the tests pass. Then add the acts that must never occur, and look for them in the log.</p>
+    <p><strong>The trap.</strong> "We run it again until it works." Without a check, nobody knows which run worked. The patient has a wrong appointment and a friendly confirmation.</p>
+    <p><strong>The next question: No two runs use the same steps. How do you write a test?</strong> Test the calendar at the end, and not the way. The old time is free, the new appointment is next week after 16:00, and the patient got exactly one confirmation. Then look in the log for acts that must never occur, for example a change for another patient.</p>
   </details>
 </div>
 
@@ -230,22 +239,31 @@ before it.
 
 <div class="box interview" id="iq-full-window">
   <span class="box-label">An interviewer asks · the full context window</span>
-  <p class="iq-question">An agent works for two hours, and its context window is full. What do you do?</p>
+  <p class="iq-question">A coding agent moves a web shop to a new version of its framework. After two hours, its context window of 200,000 tokens is full, and 14 of 40 files are ready. What do you do?</p>
+  <div class="iq-item">
+    <p class="iq-unit">What is in the window</p>
+    <dl>
+      <dt>Results of tools</dt><dd>148,000 tokens: 61 test logs and 90 files that it read</dd>
+      <dt>Messages and thoughts</dt><dd>37,000 tokens</dd>
+      <dt>System prompt and tools</dt><dd>15,000 tokens</dd>
+      <dt>What the agent must not forget</dt><dd>"14 files are ready. <code>cart.ts</code> is next. The user said: do not touch <code>payment.ts</code>."</dd>
+    </dl>
+  </div>
   <p class="iq-hint">Answer aloud for two minutes, or write five lines. Then open the discussion.</p>
   <details>
     <summary>The discussion</summary>
-    <p><strong>Ask first.</strong> What fills the window? Can the agent read the same data again? Must the work continue after a restart?</p>
+    <p><strong>Ask first.</strong> Can the agent read the files again? Must the work continue after a restart?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Look at the contents.</strong> Usually the results of tools fill the window, and not the decisions.</li>
-      <li><strong>Prevent it.</strong> A tool writes a large result into a file. It returns the path, the size and the first lines.</li>
-      <li><strong>Remove old tool results first.</strong> The agent can get them again.</li>
-      <li><strong>Then make a summary.</strong> It contains the goal, the decisions with their reasons, the open problems and the next step. Keep the last turns as they are.</li>
-      <li><strong>Keep the plan outside.</strong> The agent writes its plan and its state into a file, and it reads the file after each summary.</li>
-      <li><strong>Give wide searches to other agents.</strong> They return half a page, and their search results stay in their own windows.</li>
+      <li><strong>Look at the contents.</strong> 74% are results of tools. Most of them are old: a test log from the first hour has no value now.</li>
+      <li><strong>Prevent it.</strong> The test tool writes its log into a file. It returns only "3 of 412 tests failed", the three names and the path of the file.</li>
+      <li><strong>Remove old tool results first.</strong> The agent can read <code>checkout.ts</code> again if it needs it.</li>
+      <li><strong>Then make a summary.</strong> It contains the goal, the 14 files, the next file, the open errors and the rule about <code>payment.ts</code>. Keep the last messages as they are.</li>
+      <li><strong>Keep the plan outside.</strong> The agent writes the list of 40 files into <code>PLAN.md</code> and marks each finished one. It reads this file after each summary.</li>
+      <li><strong>Give wide searches to another agent.</strong> "Find each call of the old payment function" returns 12 lines. The 30 files that it read stay in its own window.</li>
     </ol>
-    <p><strong>The trap.</strong> "We use a model with a larger window." Each call then costs more, and a long text can also hide the facts. In Chapter [[rag]], the complete handbook gave {{ch04.all_ok:.0%}} correct answers, and five chunks gave {{ch04.rag5_ok:.0%}}.</p>
-    <p><strong>The next question: How do you know that the summary did not lose something important?</strong> Write ten questions about the first hour, and ask them after the summary. Also make summaries rarely and in large steps, because each one starts a new prefix in the cache ([[caching]]).</p>
+    <p><strong>The trap.</strong> "We use a model with a larger window." Each call then costs more, and a long text can also hide the rule about <code>payment.ts</code>. In Chapter [[rag]], the complete handbook gave {{ch04.all_ok:.0%}} correct answers, and five chunks gave {{ch04.rag5_ok:.0%}}.</p>
+    <p><strong>The next question: How do you know that the summary did not lose something important?</strong> Write ten questions about the first hour, for example "Which file must you not change?" Ask them after the summary. Also make summaries rarely, because each one starts a new prefix in the cache ([[caching]]).</p>
   </details>
 </div>
 

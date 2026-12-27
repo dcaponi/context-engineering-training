@@ -91,6 +91,13 @@ def link_to_page(target: str) -> str:
 
 def unfold_questions(soup: BeautifulSoup, root: Tag, chap: str) -> None:
     """Paper cannot fold. Print the short questions first, and their answers after the last one."""
+    for box in root.select(".box.interview"):
+        # the question and its example stay on one page
+        head = soup.new_tag("div", attrs={"class": "iq-head"})
+        parts = [c for c in box.find_all(recursive=False) if c.name != "details"]
+        parts[0].insert_before(head)
+        for part in parts:
+            head.append(part.extract())
     for d in root.select(".box.interview details"):
         d.summary.decompose()
         d.unwrap()
