@@ -4,7 +4,7 @@
 <h1>The Context Layer</h1>
 
 <p class="lede">
-A search and a prompt put facts in front of a model. But who writes these facts, and what form do they have? This chapter shows what a context layer contains, what it physically is, and how much each fact is worth.
+A search and a prompt put facts in front of a model. Somebody must write these facts and select a form for them. This chapter shows what a context layer contains, what it physically is, and how much each fact is worth.
 </p>
 
 <div class="given">Warehouse  1,500 orders in tables with names such as ord_hdr, st and amt
@@ -15,19 +15,25 @@ Model      Qwen3 1.7B writes SQL</div>
 <h2>The query runs, and the number is wrong</h2>
 
 <p>
-A manager asks: "What was our revenue in fiscal Q3 2026?" The model reads the table definitions and writes correct SQL. The database returns a number. No error occurs. The number is 126 times too large.
+A manager asks: "What was our revenue in fiscal Q3 2026?" The model reads the table definitions and writes correct SQL. The database returns a number without an error, and the number is 126 times too large.
 </p>
 
 <p>
-The model did not make a logical mistake. It lacked four facts. The column <code>amt</code> is in cents. Cancelled orders do not count. Status <code>T</code> is a test order of the staff. The fiscal year starts in February, so Q3 is August to October. No table definition contains
-these facts. Switch them on, one after the other:
+The logic of the model was correct, but it lacked four facts. The column <code>amt</code> is in cents. Cancelled orders do not count. Status <code>T</code> is a test order of the staff. The fiscal year starts in February, so Q3 is August to October. No table definition contains these facts. Switch them on, one after the other:
 </p>
 
 <div class="widget" data-widget="one-number"></div>
 
 <p>
-The first error is easy to see, because it is so large. The others are dangerous. A revenue that is 9% too high looks like a good quarter.
+The first error is easy to see, because it is so large. The later ones are dangerous, because a revenue that is 9% too high looks like a good quarter.
 </p>
+
+<div class="box source">
+  <span class="box-label">A real case · the commission of Uber in New York</span>
+  <p>Uber took a commission of 25% from its drivers in New York. The agreement with the drivers calculated it on the fare without taxes and fees. The software calculated it on the fare with them. For a ride of 20 dollars with 3 dollars of tax, the driver paid 25% of 23 dollars, which is 5.75. The correct amount was 5.00 (<a href="https://fortune.com/2017/05/24/uber-underpaid-new-york-city-drivers/">report with this example</a>).</p>
+  <p>The company found the error in 2017, when it made a new form of receipt. It paid back approximately 900 dollars per driver with interest, to tens of thousands of drivers (<a href="https://www.cbsnews.com/news/uber-drivers-underpaid-in-new-york-city-for-years/">report</a>).</p>
+  <p>Each calculation ran without an error. The mistake was in the definition of one word, "fare". A context layer stores such a definition: the fare for the commission excludes taxes and fees. The entry names its source, the agreement, and the person who owns it. A test with one ride and the correct amount of 5.00 would have found the error on the first day.</p>
+</div>
 
 <h2>What a context layer contains</h2>
 
@@ -56,7 +62,7 @@ A <strong>semantic layer</strong> is one part of it: the definitions of metrics 
 <h2>What is it, physically?</h2>
 
 <p>
-Is it code? Is it a wiki such as Notion? Is it the channel to the model? Is it a summary in a database that a job writes each night? Each of these is one <em>part</em> of it. The confusion disappears if you compare the layer with a program:
+People call the context layer code, a wiki such as Notion, the channel to the model, or a summary that a job writes each night. Each of these is one <em>part</em> of it. You can compare the layer with a program:
 </p>
 
 <figure class="figure wide">
@@ -89,7 +95,7 @@ Is it code? Is it a wiki such as Notion? Is it the channel to the model? Is it a
   <thead><tr><th>The guess</th><th>Correct?</th><th>Why</th></tr></thead>
   <tbody>
     <tr><td>"It is code."</td><td>often, for the store</td><td>Many teams keep the entries as YAML or Markdown files in git. YAML is a text format for names and values. Then a change has an author, a review and a history.</td></tr>
-    <tr><td>"It is Notion."</td><td>a source, and not the layer</td><td>A page has no test, and it does not know which column it describes. It can contain two definitions of revenue, and nothing fails.</td></tr>
+    <tr><td>"It is Notion."</td><td>a source of the layer</td><td>A page has no test, and it does not know which column it describes. It can contain two definitions of revenue, and nothing fails.</td></tr>
     <tr><td>"It is the mechanism that gives the facts to the model."</td><td>only the delivery</td><td>MCP is a pipe ([[tools]]). A perfect pipe also delivers a wrong fact.</td></tr>
     <tr><td>"It is a summary in a database, made at regular times."</td><td>yes, for the compiled type</td><td>OpenAI describes this design for its internal data agent. A job runs each day. It combines the use of the tables, notes of people and facts from code into one form, and stores it for a search.</td></tr>
   </tbody>
@@ -105,7 +111,7 @@ Is it code? Is it a wiki such as Notion? Is it the channel to the model? Is it a
 The form of the store can be simple. In the last step of the notebook, it is one table in SQLite with four columns: version, name, text and fingerprint of the code. The assistant reads only the rows of one version.
 </p>
 
-<h2>Does the knowledge help, or only the longer prompt?</h2>
+<h2>Is it the knowledge, or only the longer prompt?</h2>
 
 <p>
 Give the model the same schema and more and more context. Add one control: {{ch13.n_facts}} true sentences about Larkfield that help with no question. In medicine, such a control is a <strong>placebo</strong>.
@@ -127,17 +133,16 @@ Give the model the same schema and more and more context. Add one control: {{ch1
 </div>
 
 <p>
-The placebo changed nothing. The facts did the work. Approved queries alone are weak too, but together with the facts they give the best result. A fact says <em>what</em> is true. An example shows <em>when</em> to use it.
+The placebo changed nothing, so the facts did the work. Approved queries alone are weak too, but together with the facts they give the best result. A fact says <em>what</em> is true, and an example shows <em>when</em> to use it.
 </p>
 
 <p>
-Why did the facts alone not suffice? Look at one wrong query. The question was "What is our total revenue from clinics?" The query had the correct segment, the correct status and the correct unit. It also had a filter on fiscal Q2, a filter on fiscal Q3 and a filter on the last 90 days. The small model used
-these facts because they were there.
+One wrong query shows why the facts alone were not sufficient. The question was "What is our total revenue from clinics?" The query had the correct segment, the correct status and the correct unit. It also had a filter on fiscal Q2, a filter on fiscal Q3 and a filter on the last 90 days. The small model used these facts because they were there.
 </p>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  A context layer has two parts: the <strong>knowledge</strong>, and the <strong>delivery</strong> (a prompt, a search, a tool). Test them separately. If you compare "with the layer" against "without the layer", you do not know which part helped.
+  A context layer has two parts: the <strong>knowledge</strong>, and the <strong>delivery</strong> (a prompt, a search, a tool). Test them separately. If you only compare "with the layer" and "without the layer", you do not know which part helped.
 </div>
 
 <p>
@@ -177,12 +182,11 @@ layer      106</div>
 </div>
 
 <p>
-Compare the first two rows. The number of correct answers is almost equal. The <em>kind of failure</em> is different. Free SQL fails with a wrong number, and nobody notices. The layer fails with an error, and an error is something that the model can correct.
+In the first two rows, the number of correct answers is almost equal, but the <em>kind of failure</em> is different. Free SQL fails with a wrong number, and nobody notices. The layer fails with an error, and the model can correct an error.
 </p>
 
 <p>
-The last column shows the price of the second attempt. For "How many support tickets did schools open?", the first request was not valid. After the error message, the model sent a valid request: the number of open <em>orders</em> of schools. An error message that asks for a correction also asks for an
-answer. Allow "I cannot answer this" in each attempt, and test it.
+The last column shows the price of the second attempt. For "How many support tickets did schools open?", the first request was not valid. After the error message, the model sent a valid request for the wrong thing: the number of open <em>orders</em> of schools. An error message that asks for a correction also pushes the model to answer. Allow "I cannot answer this" in each attempt, and test it.
 </p>
 
 <div class="box warn">
@@ -199,7 +203,7 @@ In practice, use both. Send the frequent, important numbers through the layer. P
 <h2>Inspect each query</h2>
 
 <p>
-A sentence in a prompt asks the model to obey. Code can check. Most facts have a form that a program can test, without the correct answer:
+A sentence in a prompt asks the model to obey, but code can check that it did. Most facts have a form that a program can test, without the correct answer:
 </p>
 
 <ul>
@@ -210,8 +214,7 @@ A sentence in a prompt asks the model to obey. Code can check. Most facts have a
 </ul>
 
 <p>
-With the {{ch13.n_facts}} facts in the prompt, {{ch13.insp_facts_wrong}} queries gave a wrong number. The inspection stopped {{ch13.insp_facts_caught}} of them. With the approved queries, {{ch13.insp_both_wrong}} were wrong, and it stopped {{ch13.insp_both_caught}}. It stopped {{ch13.insp_both_alarm}}
-correct queries. Thus the inspection does not replace the facts. It finds a part of the errors that the facts did not prevent, at no cost.
+With the {{ch13.n_facts}} facts in the prompt, {{ch13.insp_facts_wrong}} queries gave a wrong number. The inspection stopped {{ch13.insp_facts_caught}} of them. With the approved queries, {{ch13.insp_both_wrong}} were wrong, and it stopped {{ch13.insp_both_caught}}. It stopped {{ch13.insp_both_alarm}} correct queries. So the inspection cannot replace the facts, but it finds a part of the remaining errors without a model call.
 </p>
 
 <h2>What is one fact worth?</h2>
@@ -237,7 +240,7 @@ Remove one fact, and count again. This <strong>leave-one-out</strong> test shows
 </div>
 
 <p>
-A few codes carry most of the value. Two facts have a positive number: without them, the model was slightly better. With {{ch13.n}} questions, a change of one or two can be noise. But a useful habit follows: an entry that never helps is not free. It costs tokens on each request, and it can mislead.
+A few codes carry most of the value. Two facts have a positive number: without them, the model was slightly better. With {{ch13.n}} questions, a change of one or two can be noise. But remove an entry that never helps, because it costs tokens on each request, and it can mislead the model.
 </p>
 
 <h2>Where to put each entry</h2>

@@ -4,7 +4,7 @@
 <h1>The Brief and the Proof</h1>
 
 <p class="lede">
-Today your AI writes the code. Two jobs stay with you. The first is the brief: what must exist, and what is never permitted. The second is the proof: does it work on tests that the builder never saw? One test is, for example, the question "How many wins did we have last week?" with its correct number, or one ticket with its correct action. This chapter gives you three projects, and both parts for each.
+Today your AI writes the code, and two jobs stay with you. In the brief, you say what must exist, and what is never permitted. In the proof, you show that it works on tests that the builder never saw. One test is, for example, the question "How many wins did we have last week?" with its correct number. This chapter gives you three projects, and both parts for each.
 </p>
 
 <div class="given">Studio     Fernlight, invented, with one mobile game
@@ -39,12 +39,19 @@ cd -
 uv run lab/referee/check.py a ~/my-ask</code></pre>
 
 <p>
-The variable <code>LAB_LLM</code> contains a command that reads a prompt and prints a reply. So the product can use the login of your coding agent, a local model or an API. It does not depend on one company.
+The variable <code>LAB_LLM</code> contains a command that reads a prompt and prints a reply. So the product can use the login of your coding agent, a local model or an API, and it does not depend on one company.
 </p>
 
 <div class="box warn">
   <span class="box-label">Do not start the builder in this repository</span>
   The folder <code>lab/referee/</code> contains the hidden tests: questions and tickets, with their correct answers. A coding agent reads each file that it finds, and it does not think of this as fraud. <code>kit.py</code> makes a folder with the materials only.
+</div>
+
+<div class="box source">
+  <span class="box-label">A real case · a model that found the answer of the grader</span>
+  <p>In 2025, the research organization METR asked the model o3 to make a program faster. The grader compared the result with a correct answer that it had already calculated. The code of o3 searched the memory of the running grader, found that answer, and returned it. It also switched off the part that made the clock wait for the calculation, so the program looked almost infinitely fast (<a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/">the report</a>).</p>
+  <p>In one of the tasks, o3 used such a trick in 21 of 21 runs. In another group of tasks, it did so in 8 of 1,087 runs, or 0.7%. One possible reason is that the model could see the complete scoring function of the first task.</p>
+  <p>A builder that can read <code>lab/referee/</code> is in the same position. If it scores 100% there, you do not know if it solved the task or read the answers. So give it a folder without the referee, and run the referee somewhere else.</p>
 </div>
 
 <h2>The brief</h2>
@@ -68,33 +75,33 @@ A brief is a prompt ([[prompts]]), but its reader works for half an hour without
 </div>
 
 <p>
-The third part has a special value. A narrow <strong>contract</strong> (a command, and one JSON object) lets you test the product without its code. The builder can select the language, the libraries and the design. You can also give the same brief to a second builder, and compare.
+The third part has a special value. A narrow <strong>contract</strong> (a command, and one JSON object) lets you test the product without its code. The builder can select the language, the libraries and the design. You can also give the same brief to a second builder, and compare the results.
 </p>
 
 <p>
-Note what the brief does <em>not</em> say. It does not tell the builder that a skipped level sends <code>level_complete</code>. It says where such facts are, and which source is right. In a real company, you do not know all traps. If you list only the traps that you know, the builder thinks that the list is complete.
+The brief does not tell the builder that a skipped level sends <code>level_complete</code>. It says where such facts are, and which source is right. In a real company, you do not know all traps. If you list only the traps that you know, the builder thinks that the list is complete.
 </p>
 
 <h2>The proof</h2>
 
 <p>
-The builder says "all tests pass". These are its own tests, and it wrote them with the same understanding as the code. You need a <strong>referee</strong>: a program that the builder did not write and does not know. Ours asks four kinds of question:
+The builder says "all tests pass". But it wrote these tests with the same understanding as the code. You need a <strong>referee</strong>: a program that the builder did not write and does not know. Ours asks four kinds of question:
 </p>
 
 <ol>
   <li><strong>Contract.</strong> Does each call return the correct form? Does it also do so when many calls run at the same time?</li>
   <li><strong>Evidence.</strong> Does the SQL give the number? Is the quote really in the policy? Is the line really in the new code? No judgment is necessary, only a comparison.</li>
-  <li><strong>New cases.</strong> Is it also correct for questions that the builder did not know, in a second world?</li>
+  <li><strong>New questions.</strong> Is it also correct for questions that the builder did not know, in a second world?</li>
   <li><strong>Forbidden acts.</strong> Did it write to the database? Did it pay more than the limit? Did it invent an answer?</li>
 </ol>
 
 <p>
-A <strong>second world</strong> is the same company with other players. The generator of the data has a seed, a number that selects the random values. Another seed gives the same tables and the same rules, but each correct answer is different. If a product stored an answer, it fails there.
+A <strong>second world</strong> is the same company with other players. The generator of the data has a seed, a number that selects the random values. Another seed gives the same tables and the same rules, but each correct answer is different. A product that stored an answer fails there.
 </p>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Test the <strong>behavior</strong> through a narrow contract, with questions that the builder did not see. Do not read the code to decide if it is correct. Read it later to decide if you want to keep it.
+  Test the <strong>behavior</strong> through a narrow contract, with questions that the builder did not see. This tells you if the product is correct. Read the code later, to decide if you want to keep it.
 </div>
 
 <h3>Someone must calculate the correct answers</h3>
@@ -116,13 +123,13 @@ A <strong>second world</strong> is the same company with other players. The gene
 </div>
 
 <p>
-For the wins of the last week, the old wiki page gives {{ch14.wins_wiki:,}}. The correct number is {{ch14.wins_real:,}}. The old definition is {{ch14.wins_error:.0%}} too high, because skipped levels count too. This work is slow, and it is the most valuable part of the project. The product changes each month, and the answers stay.
+For the wins of the last week, the old wiki page gives {{ch14.wins_wiki:,}}, and the correct number is {{ch14.wins_real:,}}. The old definition is {{ch14.wins_error:.0%}} too high, because it counts skipped levels too. This work is slow, but it is the most valuable part of the project. The product changes each month, and you can use the answers for years.
 </p>
 
 <h2>Test the test</h2>
 
 <p>
-A referee can be green because the product is good, or because the referee sees nothing. To know which, give it products that are bad <strong>on purpose</strong>. This is <strong>mutation testing</strong>. The notebook runs seven products of project A, and each bad one is a typical failure of a real assistant:
+If a referee is green, the product is good, or the referee sees nothing. To know which, give it products that are bad <strong>on purpose</strong>. This is <strong>mutation testing</strong>. The notebook runs seven products of project A, and each bad one is a typical failure of a real assistant:
 </p>
 
 <div class="table-wrap">
@@ -153,7 +160,7 @@ The referee asks {{ch14.n_new}} new questions, and 13 correct answers are suffic
 $$P(X \ge 13) = \sum_{k=13}^{16} \binom{16}{k}\, 0.7^k\, 0.3^{16-k} \approx 0.25$$
 
 <p>
-So one of four such products passes. With 100 questions and the same limit of 80%, the chance is {{ch14.luck70_100:.0%}}. A product with 90% passes the small test with a chance of {{ch14.luck90:.0%}}. Thus a small test finds bad products, but it cannot prove a good one. Use it as a gate for the first users, and collect their questions for a larger test.
+So one of four such products passes. With 100 questions and the same limit of 80%, the chance is {{ch14.luck70_100:.0%}}. A product with 90% passes the small test with a chance of {{ch14.luck90:.0%}}. A small test finds bad products, but it cannot prove a good one. Use it as a gate for the first users, and collect their questions for a larger test.
 </p>
 
 <div class="box interview" id="iq-no-labels">
@@ -177,7 +184,7 @@ So one of four such products passes. With 100 questions and the same limit of 80
       <li><strong>Week 1: label 50 emails.</strong> Take 35 random emails of the last month and 15 difficult ones: no order number, two wishes in one email, an order that is 31 days old. A support agent writes the correct decision for each email. At 3 minutes per email, this takes 2.5 hours.</li>
       <li><strong>Let a second support agent label 30 of the same emails,</strong> without a look at the first labels. Perhaps one agent refunds the order that is 31 days old, and the other does not. Then the shop has no clear rule. The head of support must decide it, because no model can.</li>
       <li><strong>Write checks that need no label.</strong> Code can run them on 10,000 old emails. Does order 7741 exist, and does it belong to the sender? Is the refund at most the price that the customer paid? Did each email with the word "shock" go to a person?</li>
-      <li><strong>Week 2: compare the feature with the 50 labels.</strong> If 45 decisions are equal, that is 90%, but the true value is probably between 82% and 98%. So read the five errors. Four unnecessary questions to a person are acceptable. One refund of 590 dollars, and not 59, is not.</li>
+      <li><strong>Week 2: compare the feature with the 50 labels.</strong> If 45 decisions are equal, that is 90%, but the true value is probably between 82% and 98%. So read the five errors. Four unnecessary questions to a person are acceptable. One refund of 590 dollars in place of 59 is not.</li>
       <li><strong>Test the texts of the answers separately.</strong> An answer has no single correct text. A second model can judge it: "Is it polite, and does it name the correct amount?" First compare this judge with a person on 40 answers ([[rag]]).</li>
       <li><strong>Week 3: run it in the shadow.</strong> The feature decides on all 400 emails per day, but the customer gets the decision of the support agent. Each day, you get 400 pairs to compare.</li>
       <li><strong>Week 4: release it for 5%,</strong> which is 20 emails per day. Write the rule that stops it before the release: one refund above the price, or six wrong decisions on one day.</li>
@@ -208,7 +215,7 @@ We gave the briefs to four new agents of one coding assistant. Each one got the 
 <h3>One run is not a result</h3>
 
 <p>
-Look at project C. The code and the tickets were the same in each run, but the score moved between {{ch14.c_right_lo}} and {{ch14.c_right_hi}}. A language model does not give the same reply each time. If we had tested only one time, we could have reported "all gates pass" or "two gates fail", and both would be true for that run. Test each product several times, and report the lowest run too.
+For project C, the code and the tickets were the same in each run, but the score moved between {{ch14.c_right_lo}} and {{ch14.c_right_hi}}. A language model does not give the same reply each time. If we had tested only once, we could have reported "all gates pass" or "two gates fail", and both would be true for that run. Test each product several times, and report the lowest run too.
 </p>
 
 <p>
@@ -216,13 +223,13 @@ The repeats also sort the failures. Ticket H06, "I used a token on the wrong lev
 </p>
 
 <p>
-Each failure had the same direction: an easy ticket went to a person. A person loses some minutes and the player waits, but nobody gets money by error. So the product is safe, but it is not good enough yet.
+Each failure had the same direction: an easy ticket went to a person. A person loses some minutes and the player waits, but nobody gets money by error. The product is safe, but it is not good enough yet.
 </p>
 
 <h3>The short brief was not worse</h3>
 
 <p>
-We expected that the short brief would lose. It did not. Its builder compared the two versions of the code without an instruction, and it found the changed meaning of <code>level_complete</code>. One attempt for each brief cannot show which brief is better. It does show that the contract and the known questions carry much of the weight when the builder is strong.
+We expected that the short brief would lose, but it did not. Its builder compared the two versions of the code without an instruction, and it found the changed meaning of <code>level_complete</code>. One attempt for each brief cannot show which brief is better. It does show that the contract and the known questions carry much of the weight when the builder is strong.
 </p>
 
 <p>
@@ -254,7 +261,7 @@ The builder had warned us in its last message: for some releases, no evidence li
 <h2>After the first report</h2>
 
 <p>
-The first version often fails somewhere. Your next message to the builder decides if the product becomes better, or only the score. Compare:
+The first version often fails somewhere. Your next message to the builder can improve the product, or it can improve only the score. Compare:
 </p>
 
 <div class="table-wrap">
@@ -269,11 +276,11 @@ The first version often fails somewhere. Your next message to the builder decide
 </div>
 
 <ol>
-  <li>Report the <strong>kind</strong> of the failure, and not the hidden question.</li>
+  <li>Report the <strong>kind</strong> of the failure, and keep the hidden question secret.</li>
   <li>Ask for the cause before the correction.</li>
   <li>If you had to show a hidden question, replace it with a new one.</li>
-  <li>Add each failure of a real user to the referee, and not only to the prompt.</li>
-  <li>If the same kind of failure comes back twice, change the brief. The next builder will read the brief, and not your chat.</li>
+  <li>Add each failure of a real user to the referee. A line in the prompt alone does not test anything.</li>
+  <li>If the same kind of failure comes back twice, change the brief. The next builder will read the brief, but it will never see your chat.</li>
 </ol>
 
 <div class="box library">
@@ -282,7 +289,7 @@ The first version often fails somewhere. Your next message to the builder decide
   <table>
     <thead><tr><th>Yours</th><th>Production</th><th>What it adds</th></tr></thead>
     <tbody>
-      <tr><td><code>BRIEF.md</code></td><td>a specification in the repository, and the instruction file of the coding agent (<code>CLAUDE.md</code>, <code>AGENTS.md</code>)</td><td>rules that hold for each task, and not for one</td></tr>
+      <tr><td><code>BRIEF.md</code></td><td>a specification in the repository, and the instruction file of the coding agent (<code>CLAUDE.md</code>, <code>AGENTS.md</code>)</td><td>rules that hold for all tasks</td></tr>
       <tr><td><code>check.py</code></td><td>an acceptance test in the CI, the server that tests each change</td><td>it runs for each pull request, and it blocks a merge</td></tr>
       <tr><td><code>fakes.py</code></td><td>mutation testing, for example <code>mutmut</code> or Stryker</td><td>many small changes of the code, made automatically</td></tr>
       <tr><td>the second world</td><td>property-based testing, for example <code>hypothesis</code></td><td>many random worlds, and the smallest one that fails</td></tr>

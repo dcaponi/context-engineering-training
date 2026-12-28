@@ -4,16 +4,13 @@
 <h1>Agentic Architecture Patterns</h1>
 
 <p class="lede">
-One model call is often not sufficient. There are about eight usual ways to arrange many calls. This chapter solves the same job with seven of
-them, and counts what each one costs. The most complicated pattern does not win.
+One model call is often not sufficient, and there are about eight usual ways to arrange many calls. This chapter solves the same job with seven of them, and counts what each one costs. The most complicated pattern does not win.
 </p>
 
 <h2>Workflow or agent?</h2>
 
 <p>
-The central question is: who decides the next step? In a <strong>workflow</strong>, your code decides. The steps are fixed before the first request
-arrives. In an <strong>agent</strong>, the model decides. It selects a tool, reads the result, and selects again, until it thinks that it is
-finished.
+The difference is who decides the next step. In a <strong>workflow</strong>, your code decides, and the steps are fixed before the first request arrives. In an <strong>agent</strong>, the model decides. It selects a tool, reads the result, and selects again, until it thinks that it is finished.
 </p>
 
 <div class="table-wrap">
@@ -29,8 +26,7 @@ finished.
 </div>
 
 <p>
-These words come from the article <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>. Its main
-advice is also the main result of this chapter: start with the simplest solution, and add a step only if a measurement shows an improvement.
+These words come from the article <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>. The article tells you to start with the simplest solution, and to add a step only if a measurement shows an improvement. The results below agree with it.
 </p>
 
 <h2>The patterns</h2>
@@ -75,8 +71,7 @@ loop in Chapter [[tools]]).</figcaption>
 <h2>One job, seven solutions</h2>
 
 <p>
-The job: read an email of a customer and calculate the total price of the order. The email says the products, the customer tier and the state. The rules have
-discounts, shipping zones and weights. There is exactly one correct total for each of the {{ch09.n}} emails. The model is Qwen3 with 1.7 billion parameters.
+Read an email of a customer and calculate the total price of the order. The email says the products, the customer tier and the state. The rules have discounts, shipping zones and weights. There is exactly one correct total for each of the {{ch09.n}} emails. The model is Qwen3 with 1.7 billion parameters.
 </p>
 
 <div class="table-wrap">
@@ -96,13 +91,11 @@ discounts, shipping zones and weights. There is exactly one correct total for ea
 </div>
 
 <p>
-One call never finds the total, also not with written steps. The model makes errors in the arithmetic, and one error is sufficient. The agent has a calculator, but it must also plan, keep the results and know when it is ready. It uses the most tokens, and it is almost always wrong. The winner is simple: one
-call that reads, and code that calculates and checks.
+One call never finds the total, even with written steps, because one error in the arithmetic is sufficient to miss it. The agent has a calculator, but it must also plan, keep the results and know when it is ready. It uses the most tokens, and it is almost always wrong. The winner is simple: one call that reads, and code that calculates and checks.
 </p>
 
 <p>
-The chain has a second advantage: you can see <em>where</em> it fails. In the first version, only {{ch09.dev_before}} of {{ch09.dev_n}} emails were correct. A table of the fields showed the reason at once. In {{ch09.dev_school}} emails, the field <code>school</code> was wrong. Each customer writes "our laboratory is in …", and the
-model thought that a laboratory belongs to a school. 
+With the chain, you can also see <em>where</em> it fails. In the first version, only {{ch09.dev_before}} of {{ch09.dev_n}} emails were correct. A table of the fields showed the reason at once. In {{ch09.dev_school}} emails, the field <code>school</code> was wrong. Each customer writes "our laboratory is in …", and the model thought that a laboratory belongs to a school.
 </p>
 
 <p>
@@ -111,16 +104,14 @@ One precise sentence in the prompt gave {{ch09.dev_after}} of {{ch09.dev_n}}. Th
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  <strong>Give each part of the job to the component that is good at it.</strong> The model reads free text. Code calculates, compares and
-  remembers rules. The largest improvement in this chapter comes from this division, and not from more model calls.
+  <strong>Give each part of the job to the component that is good at it.</strong> The model reads free text. Code calculates, compares and remembers rules. This division gave the largest improvement in the chapter, more than any number of additional model calls.
 </div>
 
 <h2>When does each pattern help?</h2>
 
 <h3>Chain with a gate</h3>
 <p>
-Divide the job into steps, and check the output of each step with code before the next one starts. This check is a <strong>gate</strong>. It can be small: is
-the output JSON? Does the part number exist? Use a chain when the steps are always the same.
+Divide the job into steps, and check the output of each step with code before the next one starts. This check is a <strong>gate</strong>. It can be small, for example "is the output JSON?" or "does the part number exist?" Use a chain when the steps are always the same.
 </p>
 
 <h3>Sections</h3>
@@ -143,8 +134,7 @@ damaged {{ch09.critic_broke}} correct ones.
 </p>
 
 <p>
-It repeats its own opinion. The other evaluator is code, and it knows something: it looks for each extracted number and for the word "school" in the email. If the evidence is absent, the model gets a second attempt with that message. This is the best row of the table. An evaluator helps only if it has <strong>information that the writer
-does not have</strong>: a test, a search result, the original text, or a larger model.
+The model repeats its own opinion. The other evaluator is code, and it has new information. It looks for each extracted number and for the word "school" in the email. If the evidence is absent, the model gets a second attempt with that message. This is the best row of the table. An evaluator helps only if it has <strong>information that the writer does not have</strong>: a test, a search result, the original text, or a larger model.
 </p>
 
 <h3>Router</h3>
@@ -155,7 +145,7 @@ general prompt with all the rules solves {{ch09.general:.0%}} with {{ch09.genera
 </p>
 
 <p>
-So this router saves most of the tokens, but it does not increase the accuracy. The reason is its first step. An email that goes to the wrong procedure is lost, so the accuracy of the router is a limit for everything after it. Measure the router alone before you improve a procedure.
+This router saves most of the tokens, but it does not increase the accuracy. An email that goes to the wrong procedure is lost, so the accuracy of the router is a limit for everything after it. Measure the router alone before you improve a procedure.
 </p>
 
 <h3>Orchestrator and workers</h3>
@@ -166,7 +156,7 @@ emails with two to four requests, this solves {{ch09.orch}} of {{ch09.orch_n}} r
 </p>
 
 <p>
-Here the result is the same, and the orchestrator uses fewer tokens, because each worker reads only its own instructions. Two to four small requests are easy for one call. The pattern starts to win when the subtasks are large, or when each one needs its own search.
+The orchestrator solves the same number of requests with fewer tokens, because each worker reads only its own instructions. Two to four small requests are easy for one call. The pattern starts to win when the subtasks are large, or when each one needs its own search.
 </p>
 
 <h3>Agent</h3>
@@ -189,8 +179,7 @@ $$P = p^n$$
 0.90               0.59         0.35         0.12</div>
 
 <p>
-A step with 95% sounds good. Twenty of them succeed in one of three runs. You have two ways to improve it: fewer steps, or a check after each step. A check that finds a
-fraction $c$ of the errors and permits one more attempt changes $p$ to $p + (1 - p)\,c\,p$.
+A step with 95% sounds good, but twenty of them in a row succeed in only one of three runs. You can use fewer steps, or put a check after each step. A check that finds a fraction $c$ of the errors and permits one more attempt changes $p$ to $p + (1 - p)\,c\,p$. With $c = 0.8$, 95% becomes 98.8%, and twenty steps succeed in 79% of the runs.
 </p>
 
 <div class="widget" data-widget="chain-success"></div>
@@ -213,29 +202,33 @@ fraction $c$ of the errors and permits one more attempt changes $p$ to $p + (1 -
     <p><strong>Ask first.</strong> Does this message fail each time, or only sometimes? How do we know today that a run was successful?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Read 20 failed runs,</strong> and mark only the <em>first</em> wrong step in each. If 13 of 20 begin at step 5, the dates are the problem, and not the model in general.</li>
+      <li><strong>Read 20 failed runs,</strong> and mark only the <em>first</em> wrong step in each. If 13 of 20 begin at step 5, the dates are the problem, so a larger model is not the first correction.</li>
       <li><strong>Calculate.</strong> With 12 steps, 80% means that each step is correct in 98.2% of the runs, because $0.982^{12} \approx 0.80$. For 95%, each step needs 99.6%. No better wording gives you this on each step.</li>
-      <li><strong>Remove steps.</strong> The confirmation has the same form each time. So code sends it, and not the model.</li>
+      <li><strong>Remove steps.</strong> The confirmation has the same form each time. So code sends it.</li>
       <li><strong>Add a check after the weakest step.</strong> Code compares the free time with the wish: is it next week, and after 16:00? If not, the agent tries step 5 again.</li>
       <li><strong>Repeat each test message five times,</strong> and report how many runs succeed. One run for each message hides exactly this problem.</li>
     </ol>
     <p><strong>The trap.</strong> "We run it again until it works." Without a check, nobody knows which run worked. The patient has a wrong appointment and a friendly confirmation.</p>
-    <p><strong>The next question: No two runs use the same steps. How do you write a test?</strong> Test the calendar at the end, and not the way. The old time is free, the new appointment is next week after 16:00, and the patient got exactly one confirmation. Then look in the log for acts that must never occur, for example a change for another patient.</p>
+    <p><strong>The next question: No two runs use the same steps. How do you write a test?</strong> Test the calendar at the end. Many orders of steps can be correct. The old time is free, the new appointment is next week after 16:00, and the patient got exactly one confirmation. Then look in the log for acts that must never occur, for example a change for another patient.</p>
   </details>
 </div>
 
 <h2>Many agents</h2>
 
 <p>
-A <strong>multi-agent system</strong> is an orchestrator whose workers are agents. It has two real advantages. Each agent has its own context, so 100 pages of search
-results do not fill the context of the others. And independent work runs at the same time.
+A <strong>multi-agent system</strong> is an orchestrator whose workers are agents. Each agent has its own context, so 100 pages of search results do not fill the context of the others. Independent work also runs at the same time.
 </p>
 
 <p>
-It has two real costs. The tokens increase quickly, because each agent reads its own instructions, tools and results. And knowledge is lost at each transfer: a worker knows only
-what its short task description says. Thus use it for wide work that divides cleanly, such as research on ten companies. Do not use it for work where each decision depends on the one
-before it.
+The tokens increase quickly, because each agent reads its own instructions, tools and results. Knowledge is also lost at each transfer, because a worker knows only what its short task description says. Use such a system for wide work that divides cleanly, such as research on ten companies. Do not use it for work where each decision depends on the one before it.
 </p>
+
+<div class="box source">
+  <span class="box-label">A real case · the research system of Anthropic</span>
+  <p>Anthropic built a research product with one lead agent and several subagents, and published the results in 2025. In an internal test for research questions, it was 90.2% better than one agent with the same lead model. An agent used about 4 times the tokens of a chat, and the multi-agent system about 15 times (<a href="https://www.anthropic.com/engineering/multi-agent-research-system">the article</a>).</p>
+  <p>The first version started 50 subagents for simple questions. In another run, the lead sent out the short task "research the semiconductor shortage". One subagent studied the chip crisis of 2021 in the car industry, and two others did the same work on the supply chains of 2025. The lead now gives each subagent an objective, an output format, the sources and tools to use, and clear limits.</p>
+  <p>Calculate before you copy the design. If a chat uses 5,000 tokens, the same question costs 75,000 tokens here. At 4 dollars per million tokens, that is 30 cents instead of 2. This is a small price for a report that saves an analyst one hour. It is a large price for "where is my order?".</p>
+</div>
 
 <div class="box interview" id="iq-full-window">
   <span class="box-label">An interviewer asks · the full context window</span>
@@ -291,8 +284,7 @@ print(runner.until_done())</code></pre>
     </tbody>
   </table>
   </div>
-  <p style="margin-bottom:0">This code needs a paid model, so the notebook does not run it. A framework does not select the pattern for you. Build the first version
-  without one. Then you know what the framework hides.</p>
+  <p style="margin-bottom:0">  This code needs a paid model, so the notebook does not run it. A framework does not select the pattern for you. Build the first version without one, so that you know what the framework hides.</p>
 </div>
 
 <div class="box nbref">

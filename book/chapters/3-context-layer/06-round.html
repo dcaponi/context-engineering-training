@@ -4,7 +4,7 @@
 <h1>The Customer Round</h1>
 
 <p class="lede">
-Companies that send engineers to customers have a special round. It tests if you find the real problem, bring a system into production, and tell bad news early. A <strong>forward deployed engineer</strong> (FDE) does all three.
+Companies that send engineers to customers have a special round. It tests if you find the real problem, bring a system into production, and tell bad news early. A <strong>forward deployed engineer</strong> (FDE) does this work.
 </p>
 
 <p>
@@ -12,7 +12,7 @@ First read a question, and say your answer aloud. Then open it. Two or three sen
 </p>
 
 <p>
-The questions are typical ones. We collected the themes from public preparation guides (see the <a href="#reference">sources</a>), and not from the companies themselves. The answers are our own.
+We collected the themes from public preparation guides (see the <a href="#reference">sources</a>), because the companies do not publish their questions. The answers are our own.
 </p>
 
 <h2>Find the problem</h2>
@@ -30,8 +30,8 @@ The questions are typical ones. We collected the themes from public preparation 
 
 <details class="quick">
   <summary>A logistics company wants a chatbot for its drivers. How do you find the real problem?</summary>
-  <p>Go with a driver for one day. Perhaps they call the office five times to ask "Which gate?", because the gate is not in the app. Count it: 200 drivers, five calls, three minutes for each call are 50 hours per day. Then the solution is one more field in the app, and not a chatbot.</p>
-  <p>Ask what people did yesterday, and not what they want.</p>
+  <p>Go with a driver for one day. Perhaps they call the office five times to ask "Which gate?", because the gate is not in the app. Count it: 200 drivers, five calls, three minutes for each call are 50 hours per day. Then the solution is one more field in the app, and nobody needs a chatbot.</p>
+  <p>Ask what people did yesterday. Their wishes are less reliable.</p>
 </details>
 
 <details class="quick">
@@ -49,7 +49,7 @@ The questions are typical ones. We collected the themes from public preparation 
 <details class="quick">
   <summary>You need the format of an export file. The customer's engineer has not answered three messages. What do you do?</summary>
   <p>Ask yourself why. Perhaps this engineer built the export that you replace, or has 40 other tickets. Speak with them alone, and ask: "What would you change in this export?" Take one of their problems and solve it, for example the file that fails each Monday.</p>
-  <p>If this does not help, tell your sponsor what is blocked, and not who: "Without the format of the export, the test on Friday is not possible."</p>
+  <p>If this does not help, tell your sponsor what is blocked, without a name: "Without the format of the export, the test on Friday is not possible."</p>
 </details>
 
 <details class="quick">
@@ -78,7 +78,7 @@ The questions are typical ones. We collected the themes from public preparation 
 <details class="quick">
   <summary>The compliance team of a bank says: "The bot must never make an error." Is the project dead?</summary>
   <p>No. Ask which errors they mean. "The bot recommends a stock" is not acceptable. "The bot gives the opening hours of the wrong branch" is bad, but not a disaster. For the first kind, the bot gives only a text that the team approved, or it calls a person. For the second kind, compare with today: how often do the people at the phone make this error?</p>
-  <p>Invite the team into the design, and not only to the final check.</p>
+  <p>Invite the team into the design, before the final check.</p>
 </details>
 
 <details class="quick">
@@ -112,8 +112,8 @@ The questions are typical ones. We collected the themes from public preparation 
 </details>
 
 <details class="quick">
-  <summary>Why do you want to work with customers, and not only on a product?</summary>
-  <p>Give one true story, and not an adjective. The form is: "I watched a nurse type the same number into three programs. We removed two of them, and she got 40 minutes back each day. I want to see this again." Use a story of your own.</p>
+  <summary>Why do you want to work with customers?</summary>
+  <p>Give one true story. The form is: "I watched a nurse type the same number into three programs. We removed two of them, and she got 40 minutes back each day. I want to see this again." Use a story of your own.</p>
   <p>Say also what is difficult for you: travel, old systems, and meetings. A person who knows the price is more convincing.</p>
 </details>
 
@@ -143,7 +143,7 @@ Questions about you need true stories, so no book can answer them. Prepare five:
 <h2>Five scenarios</h2>
 
 <p>
-These scenarios have no technical trick. Each one shows one real item: one customer, one delivery note, one call. The interviewer looks at the order of your steps, and at the first thing that you show to the customer.
+These scenarios have no technical trick. Each one shows one real item: one customer, one delivery note, one call. The interviewer watches the order of your steps, and the first thing that you show to the customer.
 </p>
 
 <div class="box interview" id="iq-three-systems">
@@ -164,8 +164,8 @@ These scenarios have no technical trick. Each one shows one real item: one custo
     <p><strong>Ask first.</strong> Who calls these customers, and how many per week? How do they find them today? Which of the three lists do they trust?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Start with the decision.</strong> The team calls 20 customers per week. So you need 20 good lines such as the one above, and not a perfect data platform.</li>
-      <li><strong>Join only what is necessary.</strong> Export the 500 largest customers from the three systems. The tax number and the email domain <code>hansa-logistik.de</code> connect most of them. A person decides the rest. This takes days, and not months.</li>
+      <li><strong>Start with the decision.</strong> The team calls 20 customers per week. So you need 20 good lines such as the one above. You do not need a perfect data platform.</li>
+      <li><strong>Join only what is necessary.</strong> Export the 500 largest customers from the three systems. The tax number and the email domain <code>hansa-logistik.de</code> connect most of them. A person decides the rest. This takes some days.</li>
       <li><strong>Write down the definitions</strong> with their owners. Is a customer the company that pays, or each workspace? What does "will probably leave" mean? This is the start of a context layer ([[layer]]).</li>
       <li><strong>Build a simple rule first:</strong> fewer than 20% of the users are active, and the contract ends in 100 days. Test it on last year: how many of the customers who left does it find?</li>
       <li><strong>Show a list in week two.</strong> Ask the team to mark each wrong line, for example "Hansa moved to a new workspace". These marks are your test data.</li>
@@ -226,7 +226,7 @@ These scenarios have no technical trick. Each one shows one real item: one custo
       <li><strong>Calculate the prize.</strong> 60% of 38,000 are 22,800 messages. With 6 minutes each, that is 2,280 hours per month. If the system solves half of them, it saves 1,140 hours.</li>
       <li><strong>Clear the data question in week one:</strong> the contract for health data, the region, the storage time, and the people who may read the logs.</li>
       <li><strong>Sort before you answer.</strong> A classifier marks each message as simple, medical or unclear, as in the example. Medical and unclear ones always go to a person.</li>
-      <li><strong>Remove work, and not only text.</strong> For the first message, use a tool that sends the link. A friendly explanation of passwords does not help.</li>
+      <li><strong>Remove work, not only text.</strong> For the first message, use a tool that sends the link. A friendly explanation of passwords does not help.</li>
       <li><strong>Start with drafts.</strong> For four weeks, a person sends each answer. Count how often they change the text.</li>
       <li><strong>Then automate one kind of message,</strong> the one with the fewest changes, probably passwords. Watch how many of these patients write again.</li>
     </ol>
@@ -254,7 +254,7 @@ These scenarios have no technical trick. Each one shows one real item: one custo
     <p><strong>Ask first.</strong> Too late compared with what: a law, another city, or last year? Is it the average call, or the slowest 10%? In which districts and at which hours?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Get these time stamps for all calls of last year.</strong> Then you can talk about parts, and not about "too late".</li>
+      <li><strong>Get these time stamps for all calls of last year.</strong> Then you can talk about the parts, one at a time.</li>
       <li><strong>Find the part that is not normal.</strong> The drive is the longest part, but it needs almost seven minutes at each hour. The 55 seconds are different: at 10:00, a call taker answers after 8 seconds.</li>
       <li><strong>Find the cause.</strong> At 18:00, there are 90 calls per hour and only five call takers. In another city, it can be ambulances that wait 40 minutes at one hospital.</li>
       <li><strong>Select the simplest tool.</strong> Here, a new shift plan puts two more people at the phones from 17:00 to 20:00. A forecast of the calls per hour can help with the plan. AI is one option in the list.</li>
@@ -286,7 +286,7 @@ These scenarios have no technical trick. Each one shows one real item: one custo
     <ol>
       <li><strong>Weeks 1 to 3: watch and count.</strong> Sit with the analysts of each bank. For each system, count the alarms per day, the share of real fraud, and the minutes per alarm.</li>
       <li><strong>Do not replace anything yet.</strong> The old systems stop fraud today. A gap of one day is expensive.</li>
-      <li><strong>Weeks 4 to 8: one list for all alarms.</strong> "87", "rule 14" and "red" get one common format, with the payment and the customer. The analysts need one screen, and not three.</li>
+      <li><strong>Weeks 4 to 8: one list for all alarms.</strong> "87", "rule 14" and "red" get one common format, with the payment and the customer. The analysts need one screen instead of three.</li>
       <li><strong>Store each decision as a label.</strong> After the call, the analyst clicks on "fraud" or "no fraud". After some weeks, you have thousands of labeled alarms in one format.</li>
       <li><strong>Add AI at a safe point.</strong> It writes a summary for each alarm: "The customer bought a flight to this country on Monday." The analyst decides.</li>
       <li><strong>Weeks 9 to 12: run one new model next to the old systems,</strong> without an effect. Compare which real frauds each one finds. Then propose which old system can stop first, and who signs it.</li>

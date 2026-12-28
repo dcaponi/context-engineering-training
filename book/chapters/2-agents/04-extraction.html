@@ -4,7 +4,7 @@
 <h1>Example: Document Extraction</h1>
 
 <p class="lede">
-Suppliers send invoices as PDF files, each with a different layout. You want correct rows in a table, and you want to pay only the correct ones. This chapter builds the complete project, from the file to the decision.
+Suppliers send invoices as PDF files, each with a different layout. You want correct rows in a table, and you want to pay only the correct ones. This chapter builds the complete project, from the file to the payment decision.
 </p>
 
 <h2>The project on one page</h2>
@@ -21,7 +21,7 @@ Baseline   regular expressions
 Person     the finance team</div>
 
 <p>
-The invoices are synthetic, so each correct value is known. Some of them contain a deliberate error of the supplier: the total is not the sum. And some have no order number. Real folders contain both.
+The invoices are synthetic, so each correct value is known. Some of them contain a deliberate error of the supplier, where the total is not the sum. Others have no order number. Real folders contain both.
 </p>
 
 <figure class="figure wide">
@@ -40,19 +40,17 @@ The invoices are synthetic, so each correct value is known. Some of them contain
     <text x="328" y="158" font-size="12" fill="var(--ink-soft)">problem found: one more attempt, with the message</text><text x="505" y="195" font-size="12" text-anchor="end" fill="var(--ink-soft)">still in doubt</text>
   </g>
 </svg>
-<figcaption><b>One box is a model. The others are code.</b> The model reads. Code compares, calculates and decides.</figcaption>
+<figcaption><b>One box is a model, and the others are code.</b> The model reads. Code compares, calculates and decides.</figcaption>
 </figure>
 
 <h2>A PDF contains no table</h2>
 
 <p>
-A PDF contains drawing instructions: put this text at this position. A table exists only in your eyes. A program that extracts the text must guess the reading order. For one of the layouts, the label "Issued" and its date are
-on different lines, far apart.
+A PDF contains drawing instructions, such as "put this text at this position". Only a person who looks at the page sees a table. A program that extracts the text must guess the reading order. For one of the layouts, the label "Issued" and its date are on different lines, far apart.
 </p>
 
 <p>
-The notebook uses two readings of the same page. The <strong>plain</strong> reading follows the order in the file. The <strong>layout</strong> reading keeps the positions with spaces. Neither is always better. Later, their disagreement
-becomes useful.
+The notebook uses two readings of the same page. The <strong>plain</strong> reading follows the order in the file. The <strong>layout</strong> reading keeps the positions with spaces. Neither is always better, and later you will use their disagreement.
 </p>
 
 <div class="box note">
@@ -78,14 +76,13 @@ Write patterns for layout A, for example <code>Invoice No: (\S+)</code>. Then ru
 </div>
 
 <p>
-The patterns are perfect on their own layout, and they cost nothing. If you have one supplier with one layout, stop here. The model reads layouts that nobody described. That is what you pay for: {{ch11.tok_in:,.0f}} input tokens and
-{{ch11.tok_out:,.0f}} output tokens per invoice.
+The patterns are perfect on their own layout, and they cost nothing. If you have one supplier with one layout, stop here. The model also reads layouts that nobody described. For this you pay {{ch11.tok_in:,.0f}} input tokens and {{ch11.tok_out:,.0f}} output tokens per invoice.
 </p>
 
 <h2>The schema is the prompt</h2>
 
 <p>
-Describe the output, and not the input. For each field, answer the question that a new colleague would ask:
+The schema describes the output. For each field, answer the question that a new colleague would ask:
 </p>
 
 <div class="given">"invoice_date": copy it exactly as printed
@@ -94,8 +91,7 @@ Describe the output, and not the input. For each field, answer the question that
 Copy each value. Do not calculate and do not correct anything.</div>
 
 <p>
-Three decisions are in these lines. First, the model copies the date, and code converts it. Second, a missing value has a name: <code>null</code>. Without it, the model invents an order number. Third, the model must not correct the
-document. If the supplier made an error, you want to see the error.
+Three decisions are in these lines. First, the model copies the date, and code converts it. Second, a missing value has a name, <code>null</code>, because without it the model invents an order number. Third, the model must not correct the document. If the supplier made an error, you want to see it.
 </p>
 
 <h2>Normalize before you compare</h2>
@@ -112,20 +108,20 @@ document. If the supplier made an error, you want to see the error.
 <h2>Fields and documents</h2>
 
 <p>
-A result of 98% correct fields sounds excellent. But a document has nine parts, and it is useful only if all of them are correct:
+A result of 98% correct fields sounds excellent. But an invoice has nine parts, and you can use it only if all of them are correct:
 </p>
 
 $$0.98^9 = 0.83$$
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Report the fraction of <strong>completely correct documents</strong>. The fraction of correct fields always looks better, and nobody can use a payment with eight correct fields of nine.
+  Report the fraction of <strong>completely correct documents</strong>. The fraction of correct fields always looks better, but you cannot use a payment with eight correct fields of nine.
 </div>
 
 <h2>Let the document check itself</h2>
 
 <p>
-An invoice contains the same information more than one time. Use it. These checks need no correct answer:
+An invoice contains the same information more than once. These checks use that, and they need no correct answer:
 </p>
 
 <ul>
@@ -142,14 +138,20 @@ suppliers ({{ch11.n_supplier}} in the test).
 </p>
 
 <p>
-But look at the difference: {{ch11.n_wrong}} errors, and only {{ch11.n_flag_wrong}} of them are found. Some errors leave the numbers in perfect agreement. We come back to them below, because they are the most interesting ones.
+So {{ch11.n_wrong}} documents have errors, and the checks find only {{ch11.n_flag_wrong}} of them. In the others, the numbers agree perfectly and are still wrong. The section on documents without a person returns to these.
 </p>
+
+<div class="box source">
+  <span class="box-label">A real case · scanners that changed the numbers</span>
+  <p>In 2013, the computer scientist David Kriesel scanned a construction plan on a Xerox WorkCentre. The copy gave one room about 22 square meters, and gave a clearly larger room next to it 14. The scanner did not read text. It compressed the image, and replaced small parts of it with similar parts, so a 6 could become an 8 (<a href="https://www.dkriesel.com/en/blog/2013/0802_xerox-workcentres_are_switching_written_numbers_when_scanning">the report</a>).</p>
+  <p>The bug was eight years old, and hundreds of thousands of devices had it. The false digits were sharp and clean, so no person and no model could see a problem in the image. In a table of costs, 65 became 85. People noticed it only because the numbers in that column normally increase.</p>
+  <p>Take an invoice line with 12 × 65.00 = 780.00. If the scan shows 12 × 85.00 = 780.00, the check of the line fails, because 12 × 85.00 is 1,020.00. The search for the number on the page passes, because the wrong number is on the page. You need both checks, and a comparison with the order in your own system.</p>
+</div>
 
 <h2>The second attempt</h2>
 
 <p>
-Give the problem back to the model: "the sum of the items is 1,204.50, but the subtotal is 1,240.50". Also give it the other reading of the page. This is the evaluator pattern of Chapter [[patterns]], with an evaluator that
-really knows something.
+Give the problem back to the model: "the sum of the items is 1,204.50, but the subtotal is 1,240.50". Also give it the other reading of the page. This is the evaluator pattern of Chapter [[patterns]], because the arithmetic check has information that the model did not use.
 </p>
 
 <div class="table-wrap">
@@ -164,14 +166,13 @@ really knows something.
 
 <div class="box warn">
   <span class="box-label">Do not teach the model to lie</span>
-  Some invoices are really wrong. If you say "correct the numbers so that the sum is right", the model does that, and the error of the supplier disappears. Say instead: "Read it again and copy what is printed." Then count the errors that your
-  pipeline hid. Here: {{ch11.hidden}}.
+  Some invoices are really wrong. If you say "correct the numbers so that the sum is right", the model does that, and the error of the supplier disappears. Say instead: "Read it again and copy what is printed." Then count the errors that your pipeline hid. Here: {{ch11.hidden}}.
 </div>
 
 <h2>Which documents can go without a person?</h2>
 
 <p>
-Now the question of the finance team: how many invoices must we still read? You need a signal of doubt. You have three:
+The finance team asks how many invoices they must still read. To answer, you need a signal of doubt, and you have three:
 </p>
 
 <ol>
@@ -198,17 +199,16 @@ Now the question of the finance team: how many invoices must we still read? You 
 </div>
 
 <p>
-The second reading did not help. The same {{ch11.slip_both}} errors pass both filters. In all three, the <em>supplier</em> printed a wrong total. The prompt says "copy each value, and do not correct anything". The model wrote the correct sum in its place. So the arithmetic is perfect, and the data does not agree with the paper. The second
-reading makes the same "correction", because the same model made it.
+The second reading did not help, because the same {{ch11.slip_both}} errors pass both filters. In all three, the <em>supplier</em> printed a wrong total. The prompt says "copy each value, and do not correct anything", but the model wrote the correct sum in its place. So the arithmetic is perfect, and the data does not agree with the paper. The second reading makes the same "correction", because the same model made it.
 </p>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Two answers of the same model are not two witnesses. They share their habits. Compare the answer with the <strong>source</strong>: does this number occur on the page? That is one line of code, and the model cannot influence it.
+  Two answers of the same model share the same habits, so the second one proves little. Compare the answer with the <strong>source</strong>: does this number occur on the page? That is one line of code, and the model cannot influence it.
 </div>
 
 <p>
-With the third signal, no error passes, and {{ch11.auto_printed:.0%}} of the documents need no person. Be careful with this 100%: the rule was written after a look at the errors of this test set. Before you trust it, test it on new invoices.
+With the third signal, no error passes, and {{ch11.auto_printed:.0%}} of the documents need no person. Do not trust this result yet, because the rule was written after a look at the errors of this test set. Test it on new invoices first.
 </p>
 
 <div class="widget" data-widget="review-queue"></div>
@@ -267,8 +267,7 @@ The handbook of Larkfield has exact rules. An invoice without an order number go
 </div>
 
 <p>
-In the first two rows, one invoice is paid by mistake. The page asks for 33,095 dollars, and the sum of the items is 32,995. The model "repaired" the total, so the system saw a correct invoice and paid it. A person would have called the supplier. The agreement rule sends more documents to a person, and it does not
-prevent this payment. The printed-number rule sends fewer, and it does.
+In the first two rows, one invoice is paid by mistake. The page asks for 33,095 dollars, and the sum of the items is 32,995. The model "repaired" the total, so the system saw a correct invoice and paid it. A person would have called the supplier. The agreement rule sends more documents to a person and still pays this one. The printed-number rule sends fewer, and it stops the payment.
 </p>
 
 <h2>From here to production</h2>

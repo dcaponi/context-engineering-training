@@ -4,15 +4,13 @@
 <h1>Choosing the Right Pattern</h1>
 
 <p class="lede">
-You have a prompt, a cache, a search, an adapter, tools and agents. Which one does your project need? This chapter gives you a ladder, five small calculations and a
-one-page form. You can finish all of it before you write the first line of code.
+You now know prompts, caches, search, adapters, tools and agents. Your project needs only some of them. This chapter gives you a ladder, five small calculations and a one-page form. You can finish all of it before you write the first line of code.
 </p>
 
 <h2>Find the failure first</h2>
 
 <p>
-Do not start with the question "should we use RAG or fine-tuning?" Start with one good prompt and 30 real inputs, for example 30 customer emails, each with the correct result. Read each wrong answer, and write down why it is wrong. The kind of
-failure selects the technique:
+"Should we use RAG or fine-tuning?" is the wrong first question. Start with one good prompt and 30 real inputs, for example 30 customer emails, each with the correct result. Read each wrong answer, and write down why it is wrong. The kind of failure selects the technique:
 </p>
 
 <div class="table-wrap">
@@ -35,14 +33,13 @@ failure selects the technique:
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  RAG and fine-tuning are not two solutions of the same problem. <strong>RAG changes what the model knows now. Fine-tuning changes how it behaves.</strong> Many projects need one of
-  them, some need both, and many need neither.
+  <strong>RAG changes what the model knows now. Fine-tuning changes how it behaves.</strong> They solve different problems, so some projects need both, and many need neither.
 </div>
 
 <h2>The ladder</h2>
 
 <p>
-Each step costs more to build and more to operate than the one below it. Start at the bottom. Go up only if you have a measured failure that the next step corrects.
+Each step costs more to build and more to operate than the one below it. Start at the bottom, and go up only if you have a measured failure that the next step corrects.
 </p>
 
 <figure class="figure wide">
@@ -55,12 +52,11 @@ Each step costs more to build and more to operate than the one below it. Start a
     <g fill="var(--ink-soft)" font-size="12"><text x="362" y="301">tests: normal unit tests</text><text x="402" y="259">tests: 30 to 200 labeled inputs</text><text x="442" y="217">+ recall of the search</text><text x="482" y="175">+ each call and its arguments</text><text x="522" y="133">+ each step alone</text><text x="562" y="91">+ state of the system</text><text x="602" y="49">+ cost per run</text></g>
   </g>
 </svg>
-<figcaption><b>The ladder.</b> A step is not better than the one below it. It only solves problems that the lower one cannot solve. On the right: what you must test in
-addition.</figcaption>
+<figcaption><b>The ladder.</b> A higher step only solves problems that the lower one cannot solve. On the right: what you must test in addition.</figcaption>
 </figure>
 
 <p>
-Fine-tuning is not on the ladder. It is a change that you can make at any step, after the prompt works and when you have the examples.
+Fine-tuning is not on the ladder. You can add it at any step, after the prompt works and when you have the examples.
 </p>
 
 <div class="widget" data-widget="pattern-chooser"></div>
@@ -68,8 +64,7 @@ Fine-tuning is not on the ladder. It is a change that you can make at any step, 
 <h2>Calculation 1: the price per correct answer</h2>
 
 <p>
-The price of a request is simple: count tokens and multiply. Large hosted models cost about 4 dollars per million input tokens and 20 dollars per million output tokens (December 2026). The
-useful number is the price divided by the fraction of correct answers. Take the token counts from Chapter [[patterns]]:
+To get the price of a request, count the tokens and multiply. Large hosted models cost about 4 dollars per million input tokens and 20 dollars per million output tokens (December 2026). To compare designs, divide this price by the fraction of correct answers. Take the token counts from Chapter [[patterns]]:
 </p>
 
 <div class="table-wrap">
@@ -88,12 +83,11 @@ useful number is the price divided by the fraction of correct answers. Take the 
 </div>
 
 <p>
-The accuracy is that of the small local model, and the price is that of a large hosted one. So compare the shapes, and not the absolute numbers. A large model would solve more emails with
-each pattern. The ratio of the tokens stays.
+The accuracy is that of the small local model, and the price is that of a large hosted one. So compare the rows with each other, and ignore the absolute numbers. A large model would solve more emails with each pattern, but the ratio of the tokens stays.
 </p>
 
 <p>
-The chain has the lowest price per correct answer. The evaluator in code costs a little more, and it solves {{ch09.codecheck_ok}} emails in place of {{ch09.chain_ok}}. Which one is better? That depends on the price of a wrong quote. If a wrong quote costs 5 dollars of work, the few cents for the check are nothing. The agent costs 60 times as much per correct answer as the chain.
+The chain has the lowest price per correct answer. The evaluator in code costs a little more, and it solves {{ch09.codecheck_ok}} emails in place of {{ch09.chain_ok}}. The price of a wrong quote decides between them. If a wrong quote costs 5 dollars of work, the evaluator is worth its few cents. The agent costs 60 times as much per correct answer as the chain.
 </p>
 
 <h2>Calculation 2: when does fine-tuning pay?</h2>
@@ -121,7 +115,7 @@ Take the classifier of Chapter [[prompts]] with a fixed cost of {{ch10.be_fixed:
 </div>
 
 <p>
-The cache moves the point far away. A cheap base model moves it even farther. Before you train a model to save money, turn on the cache and try the smallest model that passes your test.
+The cache moves the point far away, and a cheap base model moves it even farther. Before you train a model to save money, turn on the cache and try the smallest model that passes your test.
 </p>
 
 <h2>Calculation 3: RAG, or everything in the prompt?</h2>
@@ -137,7 +131,7 @@ With 5 chunks of 200 tokens and the prices above, the corpus is $1{,}000 \times 
 </p>
 
 <p>
-Price is not the only reason. In Chapter [[rag]], the complete handbook of {{ch04.all_tok:,.0f}} tokens gave {{ch04.all_ok:.0%}} correct answers, and RAG with 5 chunks gave {{ch04.rag5_ok:.0%}}. So the short context was cheaper <em>and</em> not worse. A small model loses facts in a long text. A large model does this less, so test yours.
+In Chapter [[rag]], the complete handbook of {{ch04.all_tok:,.0f}} tokens gave {{ch04.all_ok:.0%}} correct answers, and RAG with 5 chunks gave {{ch04.rag5_ok:.0%}}. So the short context was cheaper and at least as good. A small model loses facts in a long text. A large model does this less, so test yours.
 </p>
 
 <h2>Calculation 4: the cascade</h2>
@@ -159,12 +153,11 @@ as the cheap model, and the language model of Chapter [[prompts]] as the expensi
 </div>
 
 <p>
-Read the names of the rows again. The "cheap" model is <em>better</em> than the "large" one here, because it learned from 960 labeled messages, and the language model saw only a few examples. So a cascade cannot gain much: each message that it sends up goes to a weaker judge. In the notebook, the accuracy falls when more than a few percent of the messages go up. The gain of the best threshold is two messages of 240, and
-the threshold was selected on the same messages. That is noise.
+Here the "cheap" model is <em>better</em> than the "large" one, because it learned from 960 labeled messages. The language model saw only a few examples. So a cascade cannot gain much: each message that it sends up goes to a weaker judge. In the notebook, the accuracy falls when more than a few percent of the messages go up. The best threshold gains two messages of 240, and it was selected on the same messages, so do not count it as a gain.
 </p>
 
 <p>
-The lesson is not that cascades are useless. They save money when the expensive model is really better on the difficult messages. Measure both models <strong>on the uncertain messages alone</strong> before you connect them.
+Cascades save money when the expensive model is really better on the difficult messages. Measure both models <strong>on the uncertain messages alone</strong> before you connect them.
 </p>
 
 <h2>Calculation 5: act, or ask a person?</h2>
@@ -190,8 +183,7 @@ $$(1 - p)\,C_{err} < C_{ask} \quad\Rightarrow\quad p > 1 - \frac{C_{ask}}{C_{err
 <div class="widget" data-widget="act-or-ask"></div>
 
 <p>
-Look at the last row. No language model gives you 0.9995. For this action, the solution is not a better prompt. It is a check in code, or a person. And there is a condition: the confidence must be honest.
-Chapter [[prompts]] showed a model that says 99% and is correct for {{ch01.conf_top_acc:.0%}} of these messages.
+No language model gives you the 0.9995 of the last row. A better prompt cannot solve this, so put a check in code or a person in front of the action. The formula also needs an honest confidence. Chapter [[prompts]] showed a model that says 99% and is correct for {{ch01.conf_top_acc:.0%}} of these messages.
 </p>
 
 <h2>How many tests do you need?</h2>
@@ -211,8 +203,7 @@ improvement        tests
  2 points          {{ch10.n_2:,}}</div>
 
 <p>
-Thus 30 labeled inputs show only large changes. That is sufficient at the start, because the first changes are large. When your changes become smaller, your test set must grow. If you cannot make it larger, stop turning small
-parameters.
+So 30 labeled inputs show only large changes. That is sufficient at the start, because the first changes are large. When your changes become smaller, your test set must grow. If you cannot make it larger, stop your work on small parameters.
 </p>
 
 <h2>Eight projects</h2>
@@ -259,24 +250,31 @@ parameters.
       <li><strong>Minutes 35 to 40: the release.</strong> 50 employees first. Their questions go into the test. Say which number stops the project, for example more than 5 wrong answers in 100.</li>
     </ol>
     <p><strong>The trap.</strong> You start with boxes and product names. Then you cannot say why the drawing has a reranker. The interviewer wants to hear questions, numbers and a decision that you change when a number changes.</p>
-    <p><strong>The next question: You have two weeks, and not three months. What do you remove?</strong> The reranker, a user interface of your own, and all documents except the policies. Do not remove the 100 questions, the rights and the sources. Without them, you cannot see that the answer came from 2023.</p>
+    <p><strong>The next question: You have only two weeks. What do you remove?</strong> The reranker, a user interface of your own, and all documents except the policies. Do not remove the 100 questions, the rights and the sources. Without them, you cannot see that the answer came from 2023.</p>
   </details>
 </div>
 
 <h2>The one-page form</h2>
 
+<div class="box source">
+  <span class="box-label">A real case · 45 jobs and a voice bot</span>
+  <p>In July 2025, the Commonwealth Bank of Australia announced that it did not need 45 roles in customer service. It said that automation had decreased the number of calls. The union said that the calls were increasing. In August, the bank reversed the decision and apologized (<a href="https://ia.acs.org.au/article/2025/cba-reverses-ai-driven-job-cuts--admits--error-.html">report</a>).</p>
+  <p>The bank said that its assessment "did not adequately consider all relevant business considerations and this error meant the roles were not redundant". So the bank put the error in its own plan. The reports do not say how well the bot worked.</p>
+  <p>The line "Today" of the form asks for the numbers that such a plan needs. Take an example: a bot answers 2,000 calls per week, and each call takes a person 6 minutes. The bot saves 200 hours per week. If a person is on the phone for 25 hours per week, that is the work of 8 people. The bot also takes the easy calls first, so the remaining calls are longer. Such a bot cannot replace 45 people.</p>
+</div>
+
 <p>
-Fill this form before you build. If you cannot fill a line, that line is your first task.
+Complete this form before you build. If you cannot complete a line, that line is your first task.
 </p>
 
 <ol>
   <li><strong>Job.</strong> One sentence: input, output, user.</li>
   <li><strong>Today.</strong> Who does it now, how long does it take, and how many errors are there?</li>
-  <li><strong>Test.</strong> Where do 50 real cases with correct answers come from?</li>
+  <li><strong>Test.</strong> Where do 50 real inputs with correct answers come from?</li>
   <li><strong>Errors.</strong> What does each kind of error cost? Which one must never happen?</li>
   <li><strong>Baseline.</strong> What does the simplest solution achieve?</li>
-  <li><strong>Limits.</strong> The longest waiting time, the highest price per case, and which data must not leave the company.</li>
-  <li><strong>Person.</strong> Who gets the uncertain cases, and how many can they do per day?</li>
+  <li><strong>Limits.</strong> The longest waiting time, the highest price per request, and which data must not leave the company.</li>
+  <li><strong>Person.</strong> Who gets the uncertain requests, and how many can they do per day?</li>
   <li><strong>Stop.</strong> Which result ends the project?</li>
 </ol>
 

@@ -34,7 +34,7 @@ make lab        # writes lab/data/, in about two seconds</code></pre>
 <h2>One test for each product</h2>
 
 <p>
-A demonstration shows the questions that work. So bring your own. These six need facts that no table contains. Ask them twice: first with the tables only, and then with the context.
+A demonstration shows the questions that work, so bring your own. These six need facts that no table contains. Ask them twice: first with the tables only, and then with the context.
 </p>
 
 <div class="table-wrap">
@@ -53,7 +53,7 @@ A demonstration shows the questions that work. So bring your own. These six need
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  A wrong number is a <strong>signature</strong>. If each absent fact gives its own wrong number, you do not only see <em>that</em> a product fails. You see <em>which fact</em> it needs. Build your own test questions in this way.
+Each absent fact gives its own wrong number, so a wrong number is a <strong>signature</strong>. It tells you <em>that</em> a product fails, and also <em>which fact</em> it needs. Build your own test questions in this way.
 </div>
 
 <h2>Step 1: your own AI and one MCP server</h2>
@@ -75,7 +75,7 @@ claude mcp add lantern -- \
 </ol>
 
 <p>
-The server opens the file for reading only. We sent it a <code>DELETE</code>, and it refused. That is the correct place for this rule: in the connection, and not in the prompt.
+The server opens the file for reading only. We sent it a <code>DELETE</code>, and it refused. The rule is in the connection, where no prompt can change it.
 </p>
 
 <h2>Step 2: an open-source context layer</h2>
@@ -96,7 +96,7 @@ ktx ingest --all                    # reads the tables, and builds the context
 ktx status</code></pre>
 
 <p>
-Now look at the folders <code>semantic-layer/</code> and <code>wiki/</code>. This is the "store" of Chapter [[layer]], as files that you can read. Two pages of our wiki disagree about "active player". Search for the place where ktx shows this conflict. Then ask the six questions through your agent.
+Open the folders <code>semantic-layer/</code> and <code>wiki/</code>. This is the "store" of Chapter [[layer]], as files that you can read. Two pages of our wiki disagree about "active player". Search for the place where ktx shows this conflict. Then ask the six questions through your agent.
 </p>
 
 <div class="box warn">
@@ -231,8 +231,15 @@ Then make the test that no other product in this chapter can take in the same fo
 <h2>Compare the results</h2>
 
 <p>
-Make one row for each product, with two runs. Write the reason next to each error. After three products, the last column is more useful than any price list:
+Make one row for each product, with two runs. Write the reason next to each error. After three products, the last column tells you more than a price list:
 </p>
+
+<div class="box source">
+  <span class="box-label">A real case · answer keys with errors</span>
+  <p>Public tests compare products for text-to-SQL, where a model turns a question into a query. In 2026, experts checked the "correct" answers of two such tests. In BIRD Mini-Dev, 52.8% of the examples had an error, and in Spider 2.0-Snow 62.8% (<a href="https://arxiv.org/abs/2601.08778">the study</a>).</p>
+  <p>The authors corrected a part of the first test, and ran 16 agents again. The scores changed by −7% to +31%, relative to the old score, and the order of the agents changed too. A buyer who took the first place of the old list could buy the wrong product.</p>
+  <p>Your six questions are few, but you can check each answer yourself. Let a second person calculate the numbers from the raw tables, without your SQL. If the two of you disagree, correct the key before you score a product.</p>
+</div>
 
 <div class="table-wrap">
 <table>

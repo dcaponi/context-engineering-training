@@ -4,7 +4,7 @@
 <h1>The Technical Round</h1>
 
 <p class="lede">
-In this round, an engineer checks if you know how the parts work and how they fail. The questions are short, and the interviewer often asks "why?" two times.
+In this round, an engineer checks if you know how the parts work and how they fail. The questions are short, and the interviewer often asks "why?" twice.
 </p>
 
 <p>
@@ -12,7 +12,7 @@ First read a question, and say your answer aloud. Then open it. Two or three sen
 </p>
 
 <p>
-The questions are typical ones. We collected the themes from public preparation guides (see the <a href="#reference">sources</a>), and not from the companies themselves. The answers are our own.
+We collected the themes from public preparation guides (see the <a href="#reference">sources</a>), because the companies do not publish their questions. The answers are our own.
 </p>
 
 <h2>Prompts and models</h2>
@@ -73,7 +73,7 @@ The questions are typical ones. We collected the themes from public preparation 
 
 <details class="quick">
   <summary>How do you select the chunk size for a machine manual, and how do you defend it?</summary>
-  <p>Start with 200 to 500 tokens, and cut at the headings, for example "4.2 Change the filter". Collect 50 real questions, each with its correct section. Then count for three chunk sizes how often this section is in the first five results. For example: 31, 41 and 38 of 50. Show the customer this table, and not an opinion.</p>
+  <p>Start with 200 to 500 tokens, and cut at the headings, for example "4.2 Change the filter". Collect 50 real questions, each with its correct section. Then count for three chunk sizes how often this section is in the first five results. For example: 31, 41 and 38 of 50. Show this table to the customer.</p>
   <p>Keep a table of error codes complete, also if it is longer. Add the title of the manual to each chunk.</p>
 </details>
 
@@ -148,7 +148,7 @@ The questions are typical ones. We collected the themes from public preparation 
 
 <details class="quick">
   <summary>The emails that you send to a model contain names, addresses and bank accounts. What do you do?</summary>
-  <p>Send only what the task needs. To decide on a refund, the model needs "order 7741, cracked jar", and not the address. Replace the rest before the call: "Dana Miller" becomes <code>[NAME_1]</code>. Put it back after the call.</p>
+  <p>Send only what the task needs. To decide on a refund, the model needs "order 7741, cracked jar". It does not need the address. Replace the rest before the call: "Dana Miller" becomes <code>[NAME_1]</code>. Put it back after the call.</p>
   <p>Read the contract of the provider: storage time, training, region. Do not forget your own logs. They are usually the largest copy.</p>
 </details>
 
@@ -160,7 +160,7 @@ The questions are typical ones. We collected the themes from public preparation 
 <h2>Two scenarios</h2>
 
 <p>
-A scenario has too little information on purpose. Each one shows one real item, so that you know what the numbers count. Use the five parts: ask, measure, calculate, decide in an order, name the failure.
+A scenario gives you too little information on purpose. Each one shows one real item, so that you know what the numbers count. Use the five parts: ask, measure, calculate, decide in an order, name the failure.
 </p>
 
 <div class="box interview" id="iq-insurance">

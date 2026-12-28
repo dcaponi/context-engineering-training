@@ -12,6 +12,9 @@ Each pamphlet ends with an interview round for AI engineers and forward deployed
 | **2. Agentic Patterns** | tools, MCP and A2A · patterns · choosing a pattern · document extraction · a personal assistant | the system design round |
 | **3. The Context Layer** | what it is · keep it true · what the industry builds · the brief and the proof · real products | the customer round |
 
+Most chapters also contain a real case with its source: a bank that reversed 45 job cuts, a trading company that lost
+460 million dollars in 45 minutes, scanners that changed the numbers in a table of costs.
+
 You can read them in any order. The first page of each one says which chapters to read for your goal.
 The interview rounds have 62 short questions, and each chapter has one or two longer ones with a folded discussion.
 
@@ -119,7 +122,7 @@ make lab            # the data of the invented studio
 make tablet         # the three PDFs
 ```
 
-Edit `notebooks_src/` and `book/chapters/`, and not the generated files. A prompt notebook with
+Edit `notebooks_src/` and `book/chapters/`. The other files are generated. A prompt notebook with
 uncommitted changes is never overwritten, because those changes are probably your work.
 
 `.github/workflows/pages.yml` builds the pamphlets and publishes them to GitHub Pages at each push to

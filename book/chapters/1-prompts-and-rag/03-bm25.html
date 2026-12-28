@@ -4,30 +4,23 @@
 <h1>BM25: Search by Words</h1>
 
 <p class="lede">
-Before you give documents to a model, you must find the correct ones. BM25 is a formula from the 1990s
-that ranks documents by the words of a query. It has two parameters and no training, and it answers in
-less than a millisecond. New systems still lose against it.
+Before you give documents to a model, you must find the correct ones. BM25 is a formula from the 1990s that ranks documents by the words of a query. It has two parameters, needs no training, and answers in less than a millisecond. New search systems still lose against it on many tests.
 </p>
 
 <h2>The problem</h2>
 
 <p>
-You have 5,183 scientific abstracts and one claim, for example "biomaterials show inductive
-properties". You want the abstracts that support or reject the claim, best first. The words in the claim
-are the only information that you have.
+You have 5,183 scientific abstracts and one claim, for example "biomaterials show inductive properties". You want the abstracts that support or reject the claim, with the best one first. The words of the claim are all that you have.
 </p>
 
 <p>
-A first idea is to count: how often do the words of the query occur in the document? That count has three
-faults. BM25 is the correction of the three faults, one after the other.
+A first idea is to count how often the words of the query occur in each document. That count has three faults, and BM25 corrects them one after the other.
 </p>
 
 <h2>Fault 1: not all words are equal</h2>
 
 <p>
-The word "show" is in 1,086 of the abstracts. The word "biomaterial" is in one. If a document contains
-"biomaterial", that tells you much more. The <strong>inverse document frequency</strong> (IDF) gives a
-weight to each word. Let $N$ be the number of documents, and $n$ the number that contain the word:
+The word "show" is in 1,086 of the abstracts, and the word "biomaterial" is in one. A document that contains "biomaterial" is therefore a much better candidate. The <strong>inverse document frequency</strong> (IDF) gives a weight to each word. Let $N$ be the number of documents, and $n$ the number that contain the word:
 </p>
 
 $$\text{idf}(w) = \ln\!\left(1 + \frac{N - n + 0.5}{n + 0.5}\right)$$
@@ -48,16 +41,13 @@ biomaterial            1           8.15</div>
 </div>
 
 <p>
-Think of the IDF as surprise. A word that is in almost each document gives almost no information, and its
-weight goes to zero.
+The IDF measures surprise. If a word is in almost every document, it tells you almost nothing, and its weight goes to zero.
 </p>
 
 <h2>Fault 2: the tenth repetition is worth less</h2>
 
 <p>
-A document that says "zinc" ten times is probably about zinc. A document that says it twenty times is not
-two times as much about zinc. The value of a repetition must decrease. This is
-<strong>saturation</strong>. Let $f$ be the count of the word in the document:
+A document that says "zinc" ten times is probably about zinc. If it says "zinc" twenty times, it is not twice as much about zinc, so each repetition must add less than the one before it. This is <strong>saturation</strong>. Let $f$ be the count of the word in the document:
 </p>
 
 $$\frac{f\,(k_1 + 1)}{f + k_1}$$
@@ -73,16 +63,13 @@ becomes flat. With $k_1 = 0$, only the presence of the word counts.
 <h2>Fault 3: long documents contain more of everything</h2>
 
 <p>
-A text of 2,000 words contains "zinc" more often than a text of 100 words, by accident. BM25 compares the
-length of the document $|d|$ with the average length. It makes $k_1$ larger for a long document, and thus
-each occurrence is worth less:
+A text of 2,000 words contains "zinc" more often than a text of 100 words, by accident. BM25 compares the length of the document $|d|$ with the average length. For a long document, it makes $k_1$ larger, so each occurrence is worth less:
 </p>
 
 $$k_1 \quad\longrightarrow\quad k_1\left(1 - b + b\,\frac{|d|}{\text{avg}}\right)$$
 
 <p>
-The parameter $b$ sets the strength. With $b = 0$, the length has no effect. With $b = 1$, the effect is
-complete. The usual value is 0.75.
+The parameter $b$ sets the strength of this correction, from $b = 0$ (no effect) to $b = 1$ (the complete effect). The usual value is 0.75.
 </p>
 
 <div class="widget" data-widget="bm25-saturation"></div>
@@ -93,17 +80,13 @@ $$\text{score}(q, d) = \sum_{w \in q} \text{idf}(w)\cdot\frac{f\,(k_1 + 1)}{f + 
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Read the formula from left to right. <strong>For each word of the query: how rare is it, and how much of it
-  does this document have, with a correction for repetition and length?</strong> Add the results. A word that
-  is not in the document adds zero.
+For each word of the query, the formula asks how rare the word is, and how much of it this document has after the corrections for repetition and length. The score is the sum. A word that is not in the document adds zero.
 </div>
 
 <h2>The inverted index</h2>
 
 <p>
-You do not calculate the score of all documents. Most of them contain no word of the query, and their
-score is zero. An <strong>inverted index</strong> stores, for each word, the list of documents that contain
-it. This list is the <strong>posting list</strong>.
+Most documents contain no word of the query, and their score is zero, so you do not calculate it. An <strong>inverted index</strong> stores, for each word, the list of documents that contain it. This list is the <strong>posting list</strong>.
 </p>
 
 <figure class="figure wide">
@@ -126,20 +109,28 @@ it. This list is the <strong>posting list</strong>.
     <text x="565" y="50" fill="var(--byhand)">query "cat" reads this line</text>
   </g>
 </svg>
-<figcaption><b>The index turns the table on its side.</b> A query with one word reads one list. Document 2 is
-never touched.</figcaption>
+<figcaption><b>The index turns the table on its side.</b> A query with one word reads one list, and never touches document 2.</figcaption>
 </figure>
 
 <p>
-With this structure, the notebook builds an index of {{ch03.vocab:,}} different words in
-{{ch03.build_s:.1f}} seconds. One query needs {{ch03.ms:.2f}} ms. There is no GPU.
+With this structure, the notebook builds an index of {{ch03.vocab:,}} different words in {{ch03.build_s:.1f}} seconds. One query needs {{ch03.ms:.2f}} ms on a laptop, without a GPU.
 </p>
+
+<div class="box source">
+  <span class="box-label">A real case · Cody went back from vectors to search</span>
+  <p>Cody, the coding assistant of Sourcegraph, first used embeddings to find code for the model. An embedding is a vector for the meaning of a text (Chapter [[rag]]). Sourcegraph later replaced the embeddings with its own code search engine, and gave three reasons (<a href="https://sourcegraph.com/blog/how-cody-understands-your-codebase">the article</a>):</p>
+  <ul>
+    <li>The code of the customer had to go to another company, which calculated the vectors.</li>
+    <li>An administrator had to keep the vectors current when the code changed.</li>
+    <li>A vector search over more than 100,000 repositories was complex and needed many resources.</li>
+  </ul>
+  <p>Compare the upkeep on an example. Your engineers change 2,000 files per day, and each file has ten chunks. A vector index needs 20,000 new embeddings each day, and all of them again if you change the encoder. A word index reads the 2,000 files again on one CPU, and no code leaves your network.</p>
+</div>
 
 <h2>The tokenizer decides what is equal</h2>
 
 <p>
-BM25 compares strings. For BM25, "cell" and "cells" are as different as "cell" and "zebra". Three
-decisions happen before the formula sees anything:
+BM25 compares strings, so "cell" and "cells" are as different as "cell" and "zebra". Before the formula sees a word, the tokenizer makes three decisions:
 </p>
 
 <ul>
@@ -150,15 +141,13 @@ decisions happen before the formula sees anything:
 </ul>
 
 <p>
-Use exactly the same tokenizer for the documents and for the query. If they are different, words never
-match, and there is no error message.
+  Use exactly the same tokenizer for the documents and for the query. If they are different, the words never match, and no error message tells you.
 </p>
 
 <h2>How good is a ranking?</h2>
 
 <p>
-SciFact contains 300 claims, and experts marked the relevant abstracts for each. Thus you can score a
-ranking. There are three usual metrics:
+SciFact contains 300 claims, and experts marked the relevant abstracts for each one. With these marks, you can score a ranking. There are three usual metrics:
 </p>
 
 <div class="table-wrap">
@@ -173,17 +162,13 @@ ranking. There are three usual metrics:
 </div>
 
 <p>
-Which one is important? If a person reads the list, use nDCG or MRR. If the list goes to a second step that
-reads all of it, use recall. A reranker can move a document up, but it cannot find a document that is not in
-the list. Chapter [[hybrid]] depends on this sentence.
+If a person reads the list, use nDCG or MRR. If a second step reads the complete list, use recall. That second step can move a document up, but it cannot find a document that is not in the list. Chapter [[hybrid]] depends on this fact.
 </p>
 
 <h2>The result, and what each part is worth</h2>
 
 <p>
-Your BM25 gets an nDCG@10 of <strong>{{ch03.ndcg:.3f}}</strong>. The published value for this benchmark is
-0.665. The scores also agree with the library <code>bm25s</code>. Thus the code is correct, and you can
-use it for experiments. Remove one part at a time:
+Your BM25 gets an nDCG@10 of <strong>{{ch03.ndcg:.3f}}</strong>, and the published value for this benchmark is 0.665. The scores also agree with the library <code>bm25s</code>, so you can trust the code in experiments. The notebook then removes one part at a time:
 </p>
 
 <div class="table-wrap">
@@ -202,38 +187,26 @@ use it for experiments. Remove one part at a time:
 </div>
 
 <p>
-Saturation and IDF do most of the work. The length correction does little here, because all abstracts have
-a similar length. The stemmer does not change the top of the list, but it finds more documents further
-down.
+Saturation and IDF do most of the work. The length correction does little here, because all abstracts have a similar length. The stemmer does not change the top of the list, but it finds more documents further down.
 </p>
 
 <p>
-Then the notebook tries 25 pairs of $k_1$ and $b$. The best pair has {{ch03.grid_best:.3f}}, and the default
-has {{ch03.ndcg:.3f}}. The worst pair has {{ch03.grid_worst:.3f}}. The parameters are almost irrelevant.
-Spend your time on the tokenizer and on the documents.
+The notebook also tries 25 pairs of $k_1$ and $b$. The best pair has {{ch03.grid_best:.3f}}, the default has {{ch03.ndcg:.3f}}, and the worst has {{ch03.grid_worst:.3f}}. On this data, you gain more from work on the tokenizer and on the documents than from these two parameters.
 </p>
 
 <h2>What BM25 cannot do</h2>
 
 <p>
-The queries have {{ch03.total_rel}} relevant abstracts together, and {{ch03.missed}} of them are not in the first 100 results. Look at
-them in the notebook. One claim says "cellular aging closely links to an older appearance". The
-correct abstract has the title "Perceived age as clinically useful biomarker of ageing". A person sees
-immediately that they belong together. BM25 sees one common word, "older". No value of $k_1$ or $b$ can
-correct this.
+The queries have {{ch03.total_rel}} relevant abstracts together, and {{ch03.missed}} of them are not in the first 100 results. One claim says "cellular aging closely links to an older appearance". The correct abstract has the title "Perceived age as clinically useful biomarker of ageing". A person sees immediately that they belong together, but BM25 sees one common word, "older". No value of $k_1$ or $b$ can correct this.
 </p>
 
 <p>
-This is the <strong>vocabulary gap</strong>. Chapter [[rag]] closes it with
-vectors that represent the meaning. But the strength of BM25 comes from the same property. If a user types
-the error code <code>E-4412</code>, they want exactly that string, and not one with a similar meaning.
+This is the <strong>vocabulary gap</strong>. Chapter [[rag]] closes it with vectors that represent the meaning. But BM25 is strong for the same reason. If a user types the error code <code>E-4412</code>, they want exactly that string, and a similar one is a wrong answer.
 </p>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  BM25 fails when the <strong>words are different and the meaning is the same</strong>. Vectors fail when the
-  <strong>meaning is similar and the words must be exact</strong>: codes, names, part numbers, versions.
-  These failures are independent, and that is why the combination is so strong.
+  BM25 fails when two texts use <strong>different words for the same meaning</strong>. Vectors fail when the <strong>exact string is important</strong>: codes, names, part numbers, versions. Most queries that defeat one of them do not defeat the other, so the combination is strong.
 </div>
 
 <div class="box interview" id="iq-error-codes">

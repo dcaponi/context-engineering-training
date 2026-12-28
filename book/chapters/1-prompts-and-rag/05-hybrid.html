@@ -4,8 +4,7 @@
 <h1>Hybrid Search and Reranking</h1>
 
 <p class="lede">
-BM25 finds the same words. Vectors find the same meaning. Run both, combine the two lists, and let a slow and careful
-model read the best candidates again. This is the standard search pipeline behind RAG. One of its stages does not pay for itself in this chapter, and you will see how to notice that.
+BM25 finds the same words, and vectors find the same meaning. The standard search behind RAG runs both, combines the two lists, and lets a slow and careful model read the best candidates again. In this chapter, one of these stages does not pay for itself, and you will see how to notice that.
 </p>
 
 <h2>Two searches that fail differently</h2>
@@ -27,9 +26,7 @@ compares embedding vectors is a <strong>dense</strong> search. Compare its avera
 </div>
 
 <p>
-The averages are near each other. Now compare one query at a time. BM25 is clearly better on {{ch05.bm25_wins}} of the 300
-queries, and the dense search is clearly better on {{ch05.dense_wins}}. The two systems do not make the same errors. This is
-the reason to combine them.
+The averages are near each other, but they hide a large difference on single queries. BM25 is clearly better on {{ch05.bm25_wins}} of the 300 queries, and the dense search is clearly better on {{ch05.dense_wins}}. Because the two systems make different errors, a combination can use the better one each time.
 </p>
 
 <figure class="figure wide">
@@ -54,17 +51,13 @@ the reason to combine them.
 <h2>Exact codes: the case for BM25</h2>
 
 <p>
-The notebook sends {{ch05.codes}} codes of the Larkfield handbook as queries, for example <code>E-4412</code>. BM25 finds the
-correct sentence at the first position for {{ch05.codes_bm25}} of them. The dense search finds {{ch05.codes_dense}}. For an
-encoder, the codes <code>E-4412</code> and <code>E-4417</code> are almost the same text. For your user, they are two different
-defects.
+The notebook sends {{ch05.codes}} codes of the Larkfield handbook as queries, for example <code>E-4412</code>. BM25 finds the correct sentence at the first position for {{ch05.codes_bm25}} of them, and the dense search for {{ch05.codes_dense}}. For an encoder, <code>E-4412</code> and <code>E-4417</code> are almost the same text. For the technician who repairs the instrument, they are two different defects.
 </p>
 
 <h2>Fusion by rank</h2>
 
 <p>
-How do you combine the two lists? You cannot add the scores: a BM25 score can be 14.2, and a cosine is never more than 1.
-<strong>Reciprocal rank fusion</strong> (RRF) ignores the scores and uses only the positions:
+You cannot add the scores of the two lists: a BM25 score can be 14.2, and a cosine is never more than 1. <strong>Reciprocal rank fusion</strong> (RRF) ignores the scores and uses only the positions:
 </p>
 
 $$\text{RRF}(d) = \sum_{\text{lists}} \frac{1}{k + \text{rank}(d)}$$
@@ -78,15 +71,13 @@ The usual constant is $k = 60$. A document that is not in a list gets nothing fr
 <h2>Fusion by score</h2>
 
 <p>
-Ranks discard information. If the first document is far better than the second, RRF does not see it. The other method
-uses the scores. First put both on the same scale, for each query:
+Ranks discard information. If the first document is far better than the second, RRF does not see it. The other method uses the scores. For each query, it first puts both on the same scale:
 </p>
 
 $$s' = \frac{s - \min}{\max - \min} \qquad\qquad \text{score} = (1 - w)\,s'_{\text{BM25}} + w\,s'_{\text{dense}}$$
 
 <p>
-Now there is a weight $w$, and somebody must select it. If you select it on the same queries that you report, you report a
-number that is too good. The notebook selects $w$ on 150 queries, and reports on the other 150:
+The weight $w$ is new, and somebody must select it. If you select it on the same queries that you report, the reported number is too good. The notebook selects $w$ on 150 queries, and reports on the other 150:
 </p>
 
 <div class="table-wrap">
@@ -102,16 +93,13 @@ number that is too good. The notebook selects $w$ on 150 queries, and reports on
 </div>
 
 <p>
-Both fusions beat both single systems. The weighted sum is a little better than RRF here, but it needs labeled queries to select $w$. RRF needs nothing. Its constant is almost irrelevant: with $k = 1$ the score is
-{{ch05.rrf1_ndcg:.3f}}, and with $k = 200$ it is {{ch05.rrf200_ndcg:.3f}}. Start with RRF.
+Both fusions beat both single systems. The weighted sum is a little better than RRF here, but it needs labeled queries to select $w$. RRF needs no labels. Its constant has little effect: with $k = 1$ the score is {{ch05.rrf1_ndcg:.3f}}, and with $k = 200$ it is {{ch05.rrf200_ndcg:.3f}}. Start with RRF.
 </p>
 
 <h2>The reranker</h2>
 
 <p>
-The encoder of the dense search is a <strong>bi-encoder</strong>. It makes the vector of a document before it knows the
-question. It must put everything about the document into 384 numbers. A <strong>cross-encoder</strong> reads the question
-and the document together, as one text, and gives one score. Each word of the question can look at each word of the document. That is usually more accurate.
+The encoder of the dense search is a <strong>bi-encoder</strong>. It makes the vector of a document before it knows the question, so it must put everything about the document into 384 numbers. A <strong>cross-encoder</strong> reads the question and the document together, as one text, and gives one score. Each word of the question can look at each word of the document, and this is usually more accurate.
 </p>
 
 <figure class="figure wide">
@@ -140,8 +128,7 @@ and the document together, as one text, and gives one score. Each word of the qu
 </figure>
 
 <p>
-The price is time. One pair needs {{ch05.ce_ms:.1f}} ms here. For all 5,183 documents, one query would need many seconds. Thus the
-reranker reads only a short list. The length of this list is the <strong>depth</strong>:
+One pair needs {{ch05.ce_ms:.1f}} ms here. For all 5,183 documents, one query would need almost a minute. So the reranker reads only a short list, and the length of this list is the <strong>depth</strong>:
 </p>
 
 <div class="table-wrap">
@@ -159,20 +146,17 @@ reranker reads only a short list. The length of this list is the <strong>depth</
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Look at recall@100: it is the same in each row. <strong>A reranker changes the order. It cannot add a document.</strong> The
-  first stage must find everything, and it can be untidy. The reranker makes it tidy.
+The recall@100 is the same in each row, because <strong>a reranker changes only the order and cannot add a document</strong>. The first stage must find everything, even in a poor order.
 </div>
 
 <p>
-The last column is the ceiling: the score of a reranker that never makes an error. If your reranker is near the ceiling, get
-a better first stage. If it is far below, as here, get a better reranker.
+The last column is the ceiling: the score of a reranker that never makes an error. If your reranker is near the ceiling, improve the first stage. If it is far below, as here, look for a better reranker.
 </p>
 
 <h2>Is each step real?</h2>
 
 <p>
-Use the paired bootstrap of Chapter [[prompts]]. The interval shows the range in which the true difference
-probably is. If it contains zero, you did not prove an improvement:
+The paired bootstrap of Chapter [[prompts]] answers this. The interval shows the range in which the true difference probably is. If it contains zero, you did not prove an improvement:
 </p>
 
 <div class="table-wrap">
@@ -189,21 +173,25 @@ probably is. If it contains zero, you did not prove an improvement:
 </div>
 
 <p>
-The fusion is a real improvement. The reranker is not: the interval contains zero, and the mean is even negative. That is a surprise if you read only product pages. But it is not an error in the code. The
-<a href="https://arxiv.org/abs/2104.08663">BEIR paper</a> tested a similar cross-encoder on this data after BM25, and it got 0.688, also without a large gain.
+The fusion is a real improvement. For the reranker, the interval contains zero, and the mean is even negative. Product pages do not prepare you for this result, but the code is correct. The <a href="https://arxiv.org/abs/2104.08663">BEIR paper</a> tested a similar cross-encoder on this data after BM25, and it got 0.688, also without a large gain.
 </p>
 
 <h3>Why the careful model does not help here</h3>
 
 <p>
-The cross-encoder learned from questions that people typed into a web search engine. A query here is a scientific claim, and the documents are abstracts. The model never saw this kind of pair. So the notebook tests the same reranker on
-{{ch05.hb_n}} ordinary questions about the Larkfield handbook. The correct section is at the first position for {{ch05.hb_rrf:.1%}} of the questions with RRF, and for {{ch05.hb_re:.1%}} with the reranker.
-The direction is now the expected one. The interval [{{ch05.hb_lo:+.3f}}, {{ch05.hb_hi:+.3f}}] says that {{ch05.hb_n}} questions are too few to prove it.
+The cross-encoder learned from questions that people typed into a web search engine. A query here is a scientific claim, and the documents are abstracts, so the model never saw this kind of pair. The notebook then tests the same reranker on {{ch05.hb_n}} ordinary questions about the Larkfield handbook. The correct section is first for {{ch05.hb_rrf:.1%}} of the questions with RRF, and for {{ch05.hb_re:.1%}} with the reranker. The direction is now the expected one. But the interval is [{{ch05.hb_lo:+.3f}}, {{ch05.hb_hi:+.3f}}], so {{ch05.hb_n}} questions are too few to prove it.
 </p>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
   A reranker is a trained model, and <strong>it is good at the kind of text that it learned from</strong>. Test it on 50 of your own queries before you pay for it with 100 times the latency.
+</div>
+
+<div class="box source">
+  <span class="box-label">A real case · the same pipeline, where the reranker pays</span>
+  <p>Anthropic measured this pipeline in 2024 on several collections, such as code and scientific papers. The metric was the failure rate: how often the relevant chunk is not in the first 20 results. Before the indexing, a language model also wrote one short context for each chunk, for example the company and the quarter of a number (<a href="https://www.anthropic.com/news/contextual-retrieval">the article</a>).</p>
+  <p>The failure rate was 5.7% with embeddings alone. It was 3.7% with the added contexts, 2.9% with BM25 as a second search, and 1.9% with a reranker. For a help desk with 10,000 questions per day, this is a decrease from 570 failed searches to 190. The reranker alone saves 100 of them.</p>
+  <p>On that data the reranker gave one point, and on SciFact it gave nothing. You cannot know from an article which result you will get. The article also gives a check to do before you build a search. If your documents have fewer than 200,000 tokens, approximately 500 pages, put all of them into the prompt.</p>
 </div>
 
 <h2>What it costs</h2>
@@ -223,8 +211,7 @@ The direction is now the expected one. The interval [{{ch05.hb_lo:+.3f}}, {{ch05
 </div>
 
 <p>
-The two first stages together need a few milliseconds. The reranker decides the total. In a RAG system, the language model then
-needs one second or more, so the reranker is often acceptable. In a search field that updates at each key, it is not.
+The two first stages together need a few milliseconds, so the reranker decides the total. In a RAG system, the language model then needs one second or more, and the reranker is often acceptable. In a search field that updates at each key, it is too slow.
 </p>
 
 <div class="box interview" id="iq-new-embeddings">
@@ -263,7 +250,7 @@ needs one second or more, so the reranker is often acceptable. In a search field
   <li>Build BM25. Measure recall@100 and nDCG@10.</li>
   <li>Add the dense search and RRF. Keep it if the interval says so, or if your users type both codes and sentences.</li>
   <li>Calculate the ceiling. If there is space, add a reranker.</li>
-  <li>Only then compare embedding models. Test them on your queries, and not on a public leaderboard.</li>
+  <li>Only then compare embedding models. Test them on your own queries, because a public leaderboard uses other text.</li>
 </ol>
 
 <div class="box library">

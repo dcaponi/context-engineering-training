@@ -4,14 +4,13 @@
 <h1>What the Industry Builds</h1>
 
 <p class="lede">
-Eight companies answer the same question in eight ways: where is the store, what changes it, and how does the model get it? This
-chapter compares them, and then looks at one design in detail.
+This chapter compares eight products. For each one, it asks where the store is, what changes it, and how the model gets it. Then it examines one design in detail.
 </p>
 
 <h2>Eight designs</h2>
 
 <p>
-There is no standard form yet. The table shows eight designs, as their owners describe them in December 2026:
+There is no standard form yet. These are the descriptions of the owners in December 2026:
 </p>
 
 <div class="table-wrap">
@@ -31,12 +30,12 @@ There is no standard form yet. The table shows eight designs, as their owners de
 </div>
 
 <p>
-Three ways to fill the store are visible:
+The products fill the store in three ways:
 </p>
 
 <ul>
   <li><strong>Written.</strong> A person writes each entry (dbt, Snowflake, Databricks, Omni, Hex). The quality is high, but the entries become old if nobody has time.</li>
-  <li><strong>Compiled.</strong> A program reads the sources and builds the entries (Atlan, OpenAI, DataBryte). This scales, but the program can misread a source. So it must show the source and the conflicts.</li>
+  <li><strong>Compiled.</strong> A program reads the sources and builds the entries (Atlan, OpenAI, DataBryte). This works for thousands of entries, but the program can misread a source. So it must show the source and the conflicts.</li>
   <li><strong>Learned.</strong> The system keeps corrections and good results (the memory of OpenAI). It finds facts that no document contains, and it can also learn an error.</li>
 </ul>
 
@@ -44,15 +43,21 @@ Three ways to fill the store are visible:
 Most teams need all three. A new file format, <a href="https://ossie.apache.org/">Apache Ossie</a>, tries to make the definitions portable. Its old name was Open Semantic Interchange.
 </p>
 
+<div class="box source">
+  <span class="box-label">A real case · which city had the most bookings?</span>
+  <p>The chief executive of Airbnb once asked which city had the most bookings in the previous week. The data science team and the finance team sometimes gave different answers. They used slightly different tables, definitions and rules (<a href="https://www.tomtunguz.com/metricflow/">an article that quotes Airbnb</a>).</p>
+  <p>"Bookings" can count the day of the request or the day of the payment, and it can include or exclude cancellations. These two choices already give four numbers for each city, and none of them is an SQL error.</p>
+  <p>Airbnb built a store of approved metrics with the name Minerva. According to the article, it contains more than 12,000 metrics and 4,000 dimensions from 200 producers of data. At that size, the work is the maintenance: if each metric changes once per year, somebody must review 46 changes on each working day.</p>
+</div>
+
 <p>
-Do you need a graph database? A paper from 2026 removed the graph from its context layer and kept the facts. On each of three databases, at most one question changed. But each query then cost 2.3 to 3.3 times as much
-(<a href="https://arxiv.org/abs/2611.20976">Living Context Graphs</a>). This agrees with the test of the placebo in Chapter [[layer]]: the facts give the accuracy, and the container gives the price.
+A paper from 2026 tested if a context layer needs a graph database. It removed the graph from its layer and kept the facts. On each of three databases, at most one question changed. But each query then cost 2.3 to 3.3 times as much (<a href="https://arxiv.org/abs/2611.20976">Living Context Graphs</a>). The placebo in Chapter [[layer]] agrees with the first part: the facts give the accuracy. The container changes the price.
 </p>
 
 <h2>A good example: DataBryte</h2>
 
 <p>
-For a study of context layer <em>management</em>, this pamphlet recommends <a href="https://databryte.io/">DataBryte</a>. Most products in the table help you to write context. DataBryte puts the maintenance in the center. It is made for teams with a mobile app, and its site describes each step of Chapter [[fresh]]:
+For a study of context layer <em>management</em>, this pamphlet recommends <a href="https://databryte.io/">DataBryte</a>. Most products in the table help you to write context, and DataBryte concentrates on the maintenance. It is made for teams with a mobile app, and its site describes each step of Chapter [[fresh]]:
 </p>
 
 <div class="table-wrap">
@@ -69,11 +74,11 @@ For a study of context layer <em>management</em>, this pamphlet recommends <a hr
 </div>
 
 <p>
-The central idea is the first row. A warehouse shows that 130 rows arrived. Only the code of the app shows that 40 of them are skipped levels. (The example is from the site. The numbers are invented.) A product that starts at the warehouse must wait until a person writes this fact down.
+The first row contains the central idea. A warehouse shows that 130 rows arrived. Only the code of the app shows that 40 of them are skipped levels. (The example is from the site. The numbers are invented.) A product that starts at the warehouse must wait until a person writes this fact down.
 </p>
 
 <p>
-DataBryte also does not replace the others. It reads the definitions of Omni, Looker or dbt as one of its sources. It is a natural candidate if you have a mobile app, frequent releases and a small data team. If your facts are mostly in contracts, or in the heads of the finance team, begin with a written layer.
+DataBryte works together with the others: it reads the definitions of Omni, Looker or dbt as one of its sources. It is a natural candidate if you have a mobile app, frequent releases and a small data team. If your facts are mostly in contracts, or in the heads of the finance team, begin with a written layer.
 </p>
 
 <div class="box warn">
@@ -89,7 +94,7 @@ DataBryte also does not replace the others. It reads the definitions of Omni, Lo
 </div>
 
 <p>
-Take one idea from each neighbor too. From Omni: put context at the smallest level where it is true. From Hex: divide "always read" from "search if needed", and test before you publish. From OpenAI: read the code that builds each table.
+The neighbors have good ideas too. From Omni: put context at the smallest level where it is true. From Hex: divide "always read" from "search if needed", and test before you publish. From OpenAI: read the code that builds each table.
 </p>
 
 <div class="box library">
@@ -101,7 +106,7 @@ Take one idea from each neighbor too. From Omni: put context at the smallest lev
       <tr><td><code>METRICS</code> and <code>gold()</code></td><td>dbt Semantic Layer (MetricFlow), Cube, LookML, the model of Omni</td><td>joins of many tables, time grains, access rights, a cache</td></tr>
       <tr><td><code>ENTRIES</code></td><td>guides of Hex, <code>ai_context</code> of Omni, a data catalog</td><td>an editor, permissions, search</td></tr>
       <tr><td><code>APPROVED</code></td><td>sample queries of Omni, approved examples in other tools</td><td>a user can save a good answer as an example</td></tr>
-      <tr><td><code>inspect()</code></td><td>a SQL parser such as <code>sqlglot</code></td><td>a real syntax tree, and not regular expressions</td></tr>
+      <tr><td><code>inspect()</code></td><td>a SQL parser such as <code>sqlglot</code></td><td>a real syntax tree in place of regular expressions</td></tr>
       <tr><td><code>stale()</code></td><td>data contracts, tests of dbt, observability tools</td><td>alarms, history, many kinds of change</td></tr>
       <tr><td><code>stale_code()</code>, <code>compile_layer()</code></td><td>the rebuild of DataBryte, the daily job of OpenAI</td><td>code in many languages, calls through many files, a model that explains the change</td></tr>
       <tr><td><code>gate()</code></td><td>an evaluation in the CI of the repository</td><td>it runs on each pull request</td></tr>
@@ -119,7 +124,7 @@ Take one idea from each neighbor too. From Omni: put context at the smallest lev
     <p class="iq-unit">One metric, and the work after a change</p>
     <dl>
       <dt>The metric in dbt</dt><dd><code>delivery_time</code> = time of delivery − <code>ordered_at</code></dd>
-      <dt>The change on December 1</dt><dd>The app now writes <code>ordered_at</code> when the kitchen accepts the order, and not when the customer pays.</dd>
+      <dt>The change on December 1</dt><dd>The app now writes <code>ordered_at</code> when the kitchen accepts the order. Before, it wrote the time of the payment.</dd>
       <dt>The effect</dt><dd>The average falls from 38 to 31 minutes, but no delivery is faster.</dd>
       <dt>The work</dt><dd>Notice the change, ask the owner, correct the entry, test it, release it.</dd>
     </dl>
@@ -132,7 +137,7 @@ Take one idea from each neighbor too. From Omni: put context at the smallest lev
     <ol>
       <li><strong>Separate the content from the machine.</strong> You must write "<code>ordered_at</code> starts at the kitchen" in both designs. Nobody sells this sentence.</li>
       <li><strong>You already have a part of it.</strong> 200 metrics in dbt are a semantic layer. An MCP server in front of them is a pilot of some days.</li>
-      <li><strong>Find the expensive part.</strong> It is usually the five kinds of work above, and not the chat window. So compare products with this change: which product notices it, and who gets a message?</li>
+      <li><strong>Find the expensive part.</strong> It is usually the five kinds of work above. The chat window is the small part. So compare products with this change: which product notices it, and who gets a message?</li>
       <li><strong>Calculate.</strong> One engineer for one day per week is about 40 days per year. Compare this with the price of the product and the days that it still needs.</li>
       <li><strong>Keep the exit open.</strong> You must be able to export the entries as files, with their history.</li>
     </ol>

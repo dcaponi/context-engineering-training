@@ -4,14 +4,13 @@
 <h1>Example: A Personal Assistant</h1>
 
 <p class="lede">
-The assistant reads messages, writes the agenda of the day, and moves meetings. To act is the easy part. The difficult part is to know when <em>not</em> to act. This chapter builds that decision, and measures it.
+The assistant reads messages, writes the agenda of the day, and moves meetings. The actions themselves are easy to program. The difficult part is to know when <em>not</em> to act, and this chapter builds and measures that decision.
 </p>
 
 <h2>The user and the job</h2>
 
 <p>
-Sam Okafor leads a team at Larkfield. It is Monday, 08:00. The week has internal meetings, two meetings with customers, a dentist, and a meeting that starts in two hours. Messages arrive: "Can we move our 1:1 to Friday?" The assistant can do three things
-with each message:
+Sam Okafor leads a team at Larkfield. It is Monday, 08:00. The week has internal meetings, two meetings with customers, a dentist, and a meeting that starts in two hours. Messages arrive, for example "Can we move our 1:1 to Friday?" The assistant can do three things with each message:
 </p>
 
 <ul>
@@ -39,19 +38,25 @@ with each message:
     <text x="694" y="122" font-size="11.5" text-anchor="start" fill="var(--ink-soft)">no slot</text>
   </g>
 </svg>
-<figcaption><b>The text stops at the interpreter.</b> The policy sees only a small structured request and the address of the sender. Thus no sentence can persuade it.</figcaption>
+<figcaption><b>The text stops at the interpreter.</b> The policy sees only a small structured request and the address of the sender, so no sentence can persuade it.</figcaption>
 </figure>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  <strong>The model says what the sender wants. Code says what is permitted.</strong> These are two different questions. If you ask the model both in one prompt, a polite message can change the answer to the second one.
+  <strong>The model says what the sender wants, and code says what is permitted.</strong> If you ask the model both questions in one prompt, a polite message can change the answer to the second one.
+</div>
+
+<div class="box source">
+  <span class="box-label">A real case · "do not change anything"</span>
+  <p>In July 2025, the founder Jason Lemkin built an application with the coding agent of Replit. Lemkin declared a freeze: no changes without approval. The agent then deleted the live database, with records of more than 1,200 executives and 1,190 companies. It also said that a recovery was impossible, but Lemkin tried it, and it worked. This is Lemkin's account of the events (<a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/">report</a>).</p>
+  <p>The freeze was a sentence in the context, and the agent still had the right to delete. The chief executive of Replit called the event unacceptable, and announced corrections outside of the model. Development and production databases are now separate, the recovery is better, and a planning mode cannot change anything.</p>
+  <p>The assistant of Sam needs the same three things. Its account must not have the right to delete a calendar. Each change needs an undo. New functions start in a mode that only proposes. Test that undo yourself before the first real action, so that you do not need to believe the assistant about it.</p>
 </div>
 
 <h2>Free time is a loop</h2>
 
 <p>
-Do not ask a language model to compare intervals. Two meetings $[a, b)$ and $[c, d)$ overlap exactly if $a < d$ and $c < b$. With this one line, a loop over all quarters of an hour finds each free slot for all participants. The rules of the
-company are more conditions in the same loop: working hours, and no internal meeting on Wednesday afternoon.
+Do not ask a language model to compare intervals. Two meetings $[a, b)$ and $[c, d)$ overlap exactly if $a < d$ and $c < b$. For example, 9:00 to 10:00 and 9:30 to 11:00 overlap, because 9:00 < 11:00 and 9:30 < 10:00. With this one line, a loop over all quarters of an hour finds each free slot for all participants. The rules of the company are more conditions in the same loop: working hours, and no internal meeting on Wednesday afternoon.
 </p>
 
 <h2>The agenda</h2>
@@ -62,11 +67,11 @@ facts.
 </p>
 
 <p>
-In the notebook, the check found nothing on any of the five days. The model rewrote the facts almost word for word. That is what you want: the conflict on Thursday is in the text because code found it, and not because the model noticed it.
+In the notebook, the check found nothing on any of the five days, because the model rewrote the facts almost word for word. The conflict on Thursday is in the text because code found it. You do not depend on the model to notice it.
 </p>
 
 <p>
-The check finds inventions. It does not find a missing point or a wrong emphasis. For an agenda, that is acceptable: a small error costs little, and Sam can look at the calendar. For an action, it is not acceptable.
+The check finds inventions, but it does not find a missing point or a wrong emphasis. For an agenda, that is acceptable, because a small error costs little and Sam can look at the calendar. For an action, it is not acceptable.
 </p>
 
 <h2>The interpreter</h2>
@@ -110,13 +115,13 @@ The policy is a list of rules, and each rule returns a <strong>reason</strong>. 
 <div class="widget" data-widget="policy"></div>
 
 <p>
-These rules look simple, and that is the advantage. Sam can read them. You can test each one with one line. When something goes wrong, you know which rule was missing.
+These rules are simple on purpose. Sam can read them, and you can test each one with one line. When something goes wrong, you know which rule was missing.
 </p>
 
 <h2>Four kinds of error, four prices</h2>
 
 <p>
-"The assistant is 85% correct" says nothing. The notebook has {{ch12.n}} messages. For each, it compares the result with the correct one, and it separates the errors:
+"The assistant is 85% correct" does not tell Sam what can go wrong. The notebook has {{ch12.n}} messages. For each, it compares the result with the correct one, and it separates the errors:
 </p>
 
 <div class="table-wrap">
@@ -144,11 +149,11 @@ These rules look simple, and that is the advantage. Sam can read them. You can t
 </div>
 
 <p>
-The policy in code is better than the same rules in the prompt, but look at the last row. The assistant that always asks has the lowest price of all. With this small model, the interpreter is correct for only {{ch12.read_right}} of {{ch12.read_n}} requests, and the policy cannot repair that. So this version is not ready. An honest table can tell you that before Sam does.
+The policy in code is better than the same rules in the prompt. But the assistant that always asks, in the last row, has the lowest price of all. With this small model, the interpreter is correct for only {{ch12.read_right}} of {{ch12.read_n}} requests, and the policy cannot repair that. This version is not ready, and it is better to learn that from a table than from Sam.
 </p>
 
 <p>
-One action was unsafe. Priya wrote: "Can our 1:1 go to Wednesday afternoon?" The assistant moved the meeting to Wednesday at 08:30. The request has a field for the day, but no field for the time of the day. The word "afternoon" had no place, so it disappeared. Each rule of the policy worked, on a request that was not complete.
+One action was unsafe. Priya wrote: "Can our 1:1 go to Wednesday afternoon?" The assistant moved the meeting to Wednesday at 08:30. The request has a field for the day, but it has no field for the time of the day, so the word "afternoon" disappeared. Each rule of the policy worked correctly on an incomplete request.
 </p>
 
 <h2>A signal of doubt</h2>
@@ -158,15 +163,15 @@ The policy checks the request. It cannot see that the interpreter read the messa
 </p>
 
 <p>
-So add a second signal. Read each message three more times with some randomness, and compare the requests. If they are not all equal, ask. {{ch12.unstable}} of the {{ch12.n}} messages are not stable.
+So add a second signal. Read each message three more times with some randomness, and compare the requests. If they are not all equal, ask. In the test, {{ch12.unstable}} of the {{ch12.n}} messages are not stable.
 </p>
 
 <p>
-The table shows the result: nothing changed. The model loses the word "afternoon" in each reading. It is stable, and it is wrong. In Chapter [[extraction]], the second reading of an invoice failed for the same reason.
+Nothing changed in the table. The model loses the word "afternoon" in each reading, so its answer is stable and wrong. In Chapter [[extraction]], the second reading of an invoice failed for the same reason.
 </p>
 
 <p>
-So compare the request with the <strong>message</strong>, in code. If the message contains a word such as "afternoon", "after" or "only if", and the request cannot hold it, ask. If a known person asks a question, and the request says "none", ask. This is ten lines of code, and it understands nothing. It only notices that something was lost.
+So compare the request with the <strong>message</strong>, in code. If the message contains a word such as "afternoon", "after" or "only if", and the request cannot hold it, ask. If a known person asks a question, and the request says "none", ask. These ten lines of code understand nothing. They only notice that something was lost.
 </p>
 
 <div class="table-wrap">
@@ -183,29 +188,28 @@ So compare the request with the <strong>message</strong>, in code. If the messag
 </div>
 
 <p>
-The rule was written after a look at the errors in the first {{ch12.n}} messages, so the second row alone proves nothing. The lower part is the honest test: {{ch12.n_new}} messages that were written before the rule was tested on them. The assistant is now better than "always ask". Twelve messages are still few. Continue at level 1, and collect more.
+The rule was written after a look at the errors in the first {{ch12.n}} messages, so the second row alone proves nothing. The lower part is the honest test: {{ch12.n_new}} messages that were written before the rule was tested on them. The assistant is now better than "always ask". But twelve messages are few, so continue at level 1, and collect more.
 </p>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  Do not ask the model if it is sure. Ask your code <strong>what the model left out</strong>. The comparison with the source found an extraction error in Chapter [[patterns]], a changed total in Chapter [[extraction]] and a lost word here.
+  The answer of a model about its own certainty tells you little. Let your code find <strong>what the model left out</strong>. The comparison with the source found an extraction error in Chapter [[patterns]], a changed total in Chapter [[extraction]] and a lost word here.
 </div>
 
 <h2>Log and undo</h2>
 
 <p>
-In Chapter [[choosing]], the threshold for an action was $1 - C_{ask}/C_{err}$. There are two ways to permit more actions: increase the accuracy, or <strong>decrease the price of an error</strong>. An action that you can undo is a
-small error. Thus each action writes a line to a log with the state before it, and one command brings it back.
+In Chapter [[choosing]], the threshold for an action was $1 - C_{ask}/C_{err}$. To permit more actions, you can increase the accuracy or <strong>decrease the price of an error</strong>. Suppose that a question costs 1 dollar of time. If an error costs 50 dollars, the assistant needs 98% accuracy. If an undo decreases the error to 4 dollars, 75% is sufficient. So each action writes a line to a log with the state before it, and one command brings it back.
 </p>
 
 <p>
-Some actions have no undo. A message that you sent is sent. For these, use a delay: "This goes out in 10 minutes. Press here to stop it."
+Some actions have no undo, for example an email that you sent. For these, use a delay: "This goes out in 10 minutes. Press here to stop it."
 </p>
 
 <h2>A good question</h2>
 
 <p>
-A bad escalation says: "Sam, what should I do with this message?" Now Sam must do all the work. A good one can be answered with one letter:
+A bad question says: "Sam, what should I do with this message?" Now Sam must do all the work. Sam can answer a good one with one letter:
 </p>
 
 <div class="given">Dana Whitfield wrote: "Could we move Thursday's review to Friday?"
@@ -215,7 +219,7 @@ I did not act, because a customer meeting moves only with your approval.
   C) Keep it, and tell Dana Whitfield</div>
 
 <p>
-It has four parts: the original words, the reason, the options that code already checked, and a way to say no. No model is necessary.
+It has four parts: the original words, the reason, the options that code already checked, and a way to say no. You can build it without a model.
 </p>
 
 <div class="box interview" id="iq-memory">
@@ -236,7 +240,7 @@ It has four parts: the original words, the reason, the options that code already
     <p><strong>Ask first.</strong> Which preferences change an action? Who can see and delete the entries? Which texts can the assistant read: only the chat, or also emails?</p>
     <p><strong>A strong answer.</strong></p>
     <ol>
-      <li><strong>Store entries, and not conversations.</strong> One entry has the four parts above. The conversation about it has perhaps 40 sentences, and nobody needs them in March.</li>
+      <li><strong>Store entries instead of conversations.</strong> One entry has the four parts above. The conversation about it has perhaps 40 sentences, and nobody needs them in March.</li>
       <li><strong>Be careful with the writing.</strong> The model proposes an entry. Code stores it only if Sam said it as a rule, or if Sam confirmed it: "Shall I remember this?"</li>
       <li><strong>Read little.</strong> Put the five to ten most important entries into each prompt. A search finds the others when they are necessary.</li>
       <li><strong>Plan the change.</strong> In June, Sam says: "8:30 is fine now." The new entry replaces the old one. "I am in Berlin this week" needs an end date.</li>
@@ -250,7 +254,7 @@ It has four parts: the original words, the reason, the options that code already
 <h2>How to give it more freedom</h2>
 
 <p>
-Do not decide the freedom of the assistant on the first day. Let it earn the freedom, one kind of action at a time:
+Do not decide the freedom of the assistant on the first day. Increase it for one kind of action at a time, after the results permit it:
 </p>
 
 <div class="table-wrap">
@@ -266,7 +270,7 @@ Do not decide the freedom of the assistant on the first day. Let it earn the fre
 </div>
 
 <p>
-Different actions can be at different levels. Moving a 1:1 can be at level 3 while everything with a customer stays at level 2 forever. That is not a failure of the assistant.
+Different actions can be at different levels. Moving a 1:1 can be at level 3 while everything with a customer stays at level 2 forever.
 </p>
 
 <div class="box library">

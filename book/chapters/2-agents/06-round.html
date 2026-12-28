@@ -4,7 +4,7 @@
 <h1>The System Design Round</h1>
 
 <p class="lede">
-In this round, you draw a system and defend it. The interviewer wants to see limits, failures and costs. A drawing with only boxes and arrows is not sufficient.
+In this round, you draw a system and defend it. The interviewer wants to see limits, failures and costs, so a drawing with only boxes and arrows is not sufficient.
 </p>
 
 <p>
@@ -12,7 +12,7 @@ First read a question, and say your answer aloud. Then open it. Two or three sen
 </p>
 
 <p>
-The questions are typical ones. We collected the themes from public preparation guides (see the <a href="#reference">sources</a>), and not from the companies themselves. The answers are our own.
+We collected the themes from public preparation guides (see the <a href="#reference">sources</a>), because the companies do not publish their questions. The answers are our own.
 </p>
 
 <h2>Architecture</h2>
@@ -86,7 +86,7 @@ The questions are typical ones. We collected the themes from public preparation 
 
 <details class="quick">
   <summary>At 10:00, the provider returns "429: too many requests" for your support bot. What is your plan?</summary>
-  <p>Try again after 1, 2 and 4 seconds, plus a random part, so that not all requests come back together. Customers in the chat go first, and the nightly summary of old chats waits. If it takes longer, use a second model. You tested your prompts on it last month, and not today.</p>
+  <p>Try again after 1, 2 and 4 seconds, plus a random part, so that not all requests come back together. Customers in the chat go first, and the nightly summary of old chats waits. If it takes longer, use a second model. You tested your prompts on the version of last month.</p>
   <p>For a refund, a clear message is better than a weak answer: "We will answer in two hours."</p>
 </details>
 
@@ -106,7 +106,7 @@ The questions are typical ones. We collected the themes from public preparation 
 <details class="quick">
   <summary>Users say: "The bot was better last month." How do you find out?</summary>
   <p>Run your fixed test again: the same 100 questions with the same correct answers. If the score is still 88, the bot did not change, but the questions did. For example, users now ask about a new product, and no document describes it. If the score fell to 79, compare the versions: model, prompt, tools, documents.</p>
-  <p>Without these 100 questions, you cannot answer. That is the real lesson.</p>
+  <p>Without these 100 questions, you cannot answer, so build them before you need them.</p>
 </details>
 
 <details class="quick">
@@ -157,7 +157,7 @@ You have 40 minutes in a real interview. Use the first five for questions. Do th
     <p><strong>A strong answer.</strong></p>
     <ol>
       <li><strong>Calculate first.</strong> 5,000 claims at 40 cents are 2,000 dollars per day. With an input price of 4 dollars per million tokens, 40 cents are 100,000 tokens. The documents of claim 20931 have perhaps 10,000. One reading is cheap, but 30 readings in a free loop are not.</li>
-      <li><strong>Draw a workflow, and not a free agent:</strong> receive, read the documents, check the policy, look for signs of fraud, propose, decide. The order is the same for each claim, so code controls it.</li>
+      <li><strong>Draw a workflow with fixed steps:</strong> receive, read the documents, check the policy, look for signs of fraud, propose, decide. The order is the same for each claim, so code controls it.</li>
       <li><strong>Let code calculate.</strong> The model reads "1,850" on the invoice and "water damage" in the form. Code compares them with the policy and calculates 1,850 − 250 = 1,600.</li>
       <li><strong>Divide by risk.</strong> Claims below 2,000 dollars with all documents can go through later. At the start, a person confirms each one, with a prepared summary.</li>
       <li><strong>Limit each claim:</strong> at most 12 calls and 60,000 tokens. At the limit, a person gets the claim, with everything that is already known.</li>

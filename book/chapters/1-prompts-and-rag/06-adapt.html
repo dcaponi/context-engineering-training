@@ -4,15 +4,13 @@
 <h1>Adapt the Model</h1>
 
 <p class="lede">
-Until now you changed what the model reads. Fine-tuning changes the model. It is excellent for behavior and poor for facts. This
-short chapter shows when to use it, where the new weights go, and how the old ones stay unchanged.
+Until now you changed what the model reads. Fine-tuning changes the model. It works well for behavior and poorly for facts. This short chapter shows when to use it, where the new weights go, and how the old ones stay unchanged.
 </p>
 
 <h2>What one training example is</h2>
 
 <p>
-<strong>Fine-tuning</strong> continues the training of a finished model on your own examples. The model learns one thing: predict the
-next token. So you join a prompt and the ideal answer. A second list, the <strong>labels</strong>, says which tokens count:
+<strong>Fine-tuning</strong> continues the training of a finished model on your own examples. The model learns one thing, which is to predict the next token. So you join a prompt and the ideal answer into one text. A second list, the <strong>labels</strong>, says which tokens count:
 </p>
 
 <figure class="figure wide">
@@ -36,8 +34,7 @@ next token. So you join a prompt and the ideal answer. A second list, the <stron
     <text x="270" y="165" font-family="ui-sans-serif, sans-serif" fill="var(--ink-soft)">no loss here</text><text x="565" y="165" font-family="ui-sans-serif, sans-serif" fill="var(--byhand)">the loss counts here</text>
   </g>
 </svg>
-<figcaption><b>The mask.</b> The number −100 tells PyTorch to ignore a place. The model learns to write the answer, and not to write
-messages of customers.</figcaption>
+<figcaption><b>The mask.</b> The number −100 tells PyTorch to ignore a place. The model learns to write the answer, and does not learn to write the messages of customers.</figcaption>
 </figure>
 
 <p>
@@ -49,8 +46,7 @@ writes your format without an instruction in the prompt.
 <h2>Facts are the wrong use</h2>
 
 <p>
-"We will fine-tune the model on our documentation, and then it knows our products." This is the most frequent plan, and it usually fails.
-The notebook trains a small model on 40 questions and answers of the Larkfield handbook, until the loss is almost zero:
+"We will fine-tune the model on our documentation, and then it knows our products." This plan is very common, and it usually fails. The notebook trains a small model on 40 questions and answers of the Larkfield handbook, until the loss is almost zero:
 </p>
 
 <div class="table-wrap">
@@ -65,14 +61,12 @@ The notebook trains a small model on 40 questions and answers of the Larkfield h
 </div>
 
 <p>
-The model learned the sentences and not the facts. The wrong answers have the same confident form as the correct ones. (The RAG row uses
-a larger model, so compare the direction and not the exact difference.)
+The model learned the sentences, but it did not learn the facts in them. Its wrong answers have the same confident form as the correct ones. (The RAG row uses a larger model, so compare the direction and ignore the exact difference.)
 </p>
 
 <div class="box concept">
   <span class="box-label">Key concept</span>
-  <strong>Put facts in the context, and put behavior in the weights.</strong> A fact in the context can be quoted, corrected in one second,
-  and hidden from a user who must not see it. A fact in the weights can do none of these things.
+  <strong>Put facts in the context, and put behavior in the weights.</strong> You can quote a fact in the context, correct it in one second, and hide it from a user who must not see it. You can do none of this with a fact in the weights.
 </div>
 
 <div class="box interview" id="iq-support-replies">
@@ -93,7 +87,7 @@ a larger model, so compare the direction and not the exact difference.)
     <p><strong>A strong answer.</strong></p>
     <ol>
       <li><strong>Build the baseline first.</strong> Put the rules for shipping and five good replies into the prompt. Add a tool that reads the state of order 88120. Try it on 100 new messages.</li>
-      <li><strong>Sort its bad replies.</strong> "It says 10 days, and not 4": a fact is absent, and a document repairs it. "It is correct, but stiff and too long": this is style, and a reason for fine-tuning.</li>
+      <li><strong>Sort its bad replies.</strong> "It says 10 days, but we have 4": a fact is absent, and a document repairs it. "It is correct, but stiff and too long": this is style, and a reason for fine-tuning.</li>
       <li><strong>Clean the pairs.</strong> Remove old prices, coupons and names. The model copies all of them. 2,000 good pairs are better than 50,000 mixed ones.</li>
       <li><strong>Divide by time.</strong> Train on the replies until June, and test on the messages of July. If messages of Dana are in both parts, the test is too easy.</li>
       <li><strong>Compare blind.</strong> A person of the support team sees two replies to the same message, without the names of the systems, and selects one. Do this 100 times.</li>
@@ -107,9 +101,7 @@ a larger model, so compare the direction and not the exact difference.)
 <h2>Try the simple classifier first</h2>
 
 <p>
-If the output is one of a fixed set of labels, there is a cheaper method. A <strong>logistic regression</strong> is one linear layer on
-the sentence vectors of Chapter [[rag]]. It trains in less than one second, without a GPU. The task here is 12 labels for the messages of
-bank customers:
+If the output is one of a fixed set of labels, there is a cheaper method. A <strong>logistic regression</strong> is one linear layer on the sentence vectors of Chapter [[rag]]. It trains in less than one second, without a GPU. The task here is again the 12 labels for the messages of bank customers:
 </p>
 
 <div class="table-wrap">
@@ -126,8 +118,7 @@ bank customers:
 </div>
 
 <p>
-With few examples, the simple classifier wins clearly. With 80 examples per label, the two are equal. Fine-tune a language model when the
-output is text, and not a label.
+With few examples, the simple classifier wins clearly. With 80 examples per label, the two are equal. So fine-tune a language model only when the output is text.
 </p>
 
 <h2>Where the new weights go</h2>
@@ -217,15 +208,13 @@ added. The gradient (dashed) goes through W, but only A and B change.</figcaptio
 </figure>
 
 <p>
-Start with the sizes. A matrix W of 576 × 576 has 331,776 numbers. With a width of $r = 8$, A has 8 × 576 numbers and B has 576 × 8. That
-is 9,216 numbers, or 2.8% of W. The layer then calculates:
+A matrix W of 576 × 576 has 331,776 numbers. With a width of $r = 8$, A has 8 × 576 numbers and B has 576 × 8. That is 9,216 numbers, or 2.8% of W. The layer then calculates:
 </p>
 
 $$h = Wx + \frac{\alpha}{r}\,B\,(A\,x)$$
 
 <p>
-The number $r$ is the <strong>rank</strong>, and $\alpha$ sets the size of the correction. B starts at zero. So before the first step, the new
-model is exactly the old model.
+The number $r$ is the <strong>rank</strong>, and $\alpha$ sets the size of the correction. B starts at zero, so before the first step the new model is exactly the old model.
 </p>
 
 <div class="table-wrap">
@@ -241,13 +230,13 @@ model is exactly the old model.
 </div>
 
 <p>
-A larger rank does not help here. More layers do. So add layers before you add rank.
+A larger rank does not help here, but more layers do. Add layers before you add rank.
 </p>
 
 <h2>How the pretrained weights stay unchanged</h2>
 
 <p>
-The training system does not know which weights are "pretrained". For PyTorch, all of them are parameters. You must tell it, with two switches:
+The training system does not know which weights are "pretrained". For PyTorch, all of them are parameters, and you must tell it with two switches:
 </p>
 
 <pre><code class="language-python"># switch 1: no gradient for any pretrained weight
@@ -264,7 +253,7 @@ opt = torch.optim.AdamW(trainable)</code></pre>
 </ol>
 
 <p>
-Then prove it. The notebook makes a hash of each pretrained tensor before and after five steps:
+To prove that W did not change, the notebook makes a hash of each pretrained tensor before and after five steps:
 </p>
 
 <div class="table-wrap">
@@ -279,9 +268,7 @@ Then prove it. The notebook makes a hash of each pretrained tensor before and af
 
 <div class="box warn">
   <span class="box-label">Frozen does not mean cut</span>
-  The gradient must still go <em>through</em> W to reach A and B in the earlier blocks. Do not run the frozen layers under
-  <code>torch.no_grad()</code>, and do not <code>detach()</code> their outputs. No error occurs, but the early blocks learn from a wrong gradient.
-  In the notebook, the gradient in block 1 is then wrong by {{ch15.cut_error:.0%}}.
+  The gradient must still go <em>through</em> W to reach A and B in the earlier blocks. Do not run the frozen layers under <code>torch.no_grad()</code>, and do not <code>detach()</code> their outputs. No error occurs, but the early blocks learn from a wrong gradient. In the notebook, the gradient in block 1 is then wrong by {{ch15.cut_error:.0%}}.
 </div>
 
 <p>
@@ -321,10 +308,15 @@ original weights frozen</a>. Its method <code>print_trainable_parameters()</code
 <h2>After the training</h2>
 
 <p>
-You can keep the correction as a separate file, an <strong>adapter</strong>. In the notebook it has {{ch07.adapter_mb:.1f}} MB, and the model has
-{{ch07.model_mb:.0f}} MB. One copy of the model can then serve many adapters. Or you can <strong>merge</strong> it: calculate W + α/r·BA one
-time, and store an ordinary model.
+You can keep the correction as a separate file, an <strong>adapter</strong>. In the notebook it has {{ch07.adapter_mb:.1f}} MB, and the model has {{ch07.model_mb:.0f}} MB, so one copy of the model can serve many adapters. Or you can <strong>merge</strong> it: calculate W + α/r·BA one time, and store an ordinary model.
 </p>
+
+<div class="box source">
+  <span class="box-label">A real case · one model and many adapters in a phone</span>
+  <p>In 2024, Apple described the language model that runs on its phones. It has approximately 3 billion parameters, and the system uses it for many functions, such as summaries and corrections of text. Each function has its own LoRA adapter with rank 16. An adapter needs some tens of megabytes, and the phone loads it when a function needs it (<a href="https://machinelearning.apple.com/research/introducing-apple-foundation-models">the article</a>).</p>
+  <p>The sizes explain the design. Apple stores each weight in 3.7 bits on average, so the model needs 3 × 10<sup>9</sup> × 3.7 / 8 bytes, or 1.4 GB. Ten functions with ten complete copies would need 14 GB. One copy and ten adapters of 40 MB (our example value) need 1.8 GB.</p>
+  <p>The adapters contain behavior, such as the form of a good summary. The text of the email or the notification comes in the prompt.</p>
+</div>
 
 <div class="box interview" id="iq-many-customers">
   <span class="box-label">An interviewer asks · 200 customers</span>
@@ -358,16 +350,13 @@ time, and store an ordinary model.
 <h2>QLoRA: the frozen weights in 4 bits</h2>
 
 <p>
-The frozen weights need no update, so you can store them less exactly. <strong>Quantization</strong> stores each number as an index into a
-short list of values. <strong>QLoRA</strong> stores W in 4 bits, and trains A and B in full precision. A model with 8 billion parameters then
-needs approximately 4 GB for its weights, and not 16 GB.
+The frozen weights need no update, so you can store them less exactly. <strong>Quantization</strong> stores each number as an index into a short list of values. <strong>QLoRA</strong> stores W in 4 bits, and trains A and B in full precision. The weights of a model with 8 billion parameters then need approximately 4 GB, where 16 bits need 16 GB.
 </p>
 
 <div class="widget" data-widget="qlora-memory"></div>
 
 <p>
-There is one trap. The adapter learned to work with the 4-bit weights. If you merge it into the original weights, you get a third model that
-nobody tested. In the notebook, the accuracy changes from {{ch07.acc_q_nf4:.3f}} to {{ch07.acc_moved:.3f}}. Test exactly the combination that you ship.
+  The adapter learned to work with the 4-bit weights. If you merge it into the original weights, you get a third model that nobody tested. In the notebook, the accuracy changes from {{ch07.acc_q_nf4:.3f}} to {{ch07.acc_moved:.3f}}. Test exactly the combination that you ship.
 </p>
 
 <h2>Which method, and which data?</h2>
@@ -386,8 +375,7 @@ nobody tested. In the notebook, the accuracy changes from {{ch07.acc_q_nf4:.3f}}
 </div>
 
 <p>
-Quality is more important than quantity. The model copies your examples exactly, and it also copies their errors. Read 100 of them yourself
-before you start.
+The model copies your examples exactly, and it also copies their errors. A small set of good examples is better than a large set of doubtful ones. Read 100 of them yourself before you start.
 </p>
 
 <div class="box library">
